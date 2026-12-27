@@ -82,10 +82,10 @@ type sourceState struct {
 	kind      string
 	job       Job
 	busy      atomic.Bool
-	started   bool // false until the first run starts
-	lastMono  time.Duration
-	lastWall  time.Time
-	factFails bool // the factory failed and the failure was logged
+	started   bool          // false until the first timer or manual run starts
+	lastMono  time.Duration // start of the last timer or manual run
+	lastWall  time.Time     // start of the last timer or manual run
+	factFails bool          // the factory failed and the failure was logged
 }
 
 // triggerReq is one request from Trigger or TriggerAll.
@@ -734,8 +734,12 @@ func (s *Scheduler) start(ctx context.Context, src store.Source, trig Trigger) b
 		return false // the factory can be slow: the cancel may have come meanwhile
 	}
 	st.busy.Store(true)
-	st.started = true
-	st.lastMono, st.lastWall = s.clock.Mono(), s.clock.Wall()
+	if trig != TriggerWatcher {
+		// A watcher run reads only the changed files. It must not take the
+		// place of a timer run, or constant activity postpones the full run.
+		st.started = true
+		st.lastMono, st.lastWall = s.clock.Mono(), s.clock.Wall()
+	}
 
 	job := st.job
 	s.jobStarted()

@@ -1,6 +1,7 @@
 package scheduler_test
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -86,5 +87,80 @@ func TestResultCountersStoredInSyncRun(t *testing.T) {
 	if run.SegmentsNew != 3 || run.SegmentsSkipped != 2 || run.LinesTotal != 40 || run.ParseErrors != 1 {
 		t.Fatalf("counters = new %d skipped %d lines %d parse %d, want 3 2 40 1",
 			run.SegmentsNew, run.SegmentsSkipped, run.LinesTotal, run.ParseErrors)
+	}
+}
+
+// triggersOf returns the stored triggers of the sync_runs rows of a source.
+func (r *runsHarness) triggersOf(id int64) []string {
+	r.t.Helper()
+	var out []string
+	for _, run := range r.runsOf(id) {
+		out = append(out, run.Trigger)
+	}
+	return out
+}
+
+// watcherRun sends a watcher trigger and waits until that run ended.
+func (r *runsHarness) watcherRun(id int64, got <-chan scheduler.Trigger) {
+	r.t.Helper()
+	r.sched.TriggerWith(id, scheduler.TriggerWatcher)
+	select {
+	case <-got:
+	case <-time.After(waitTimeout):
+		r.t.Fatal("the watcher run did not start")
+	}
+	if !r.sched.Wait(waitTimeout) {
+		r.t.Fatal("the watcher run did not end")
+	}
+}
+
+// TestWatcherRunBeforeFirstTickKeepsFirstTimerRun: a watcher run that comes
+// before the first tick does not take the place of the first timer run. The
+// watcher run reads only changed files; the timer run reads all files.
+//
+// @spec FR-027, FR-028
+func TestWatcherRunBeforeFirstTickKeepsFirstTimerRun(t *testing.T) {
+	r := newRunsHarness(t)
+	r.run()
+	r.tick() // no source yet: Run is active and accepts triggers
+	got := make(chan scheduler.Trigger, 4)
+	id := r.addJob("a", func(trig scheduler.Trigger) (scheduler.Result, error) {
+		got <- trig
+		return scheduler.Result{}, nil
+	})
+	r.watcherRun(id, got)
+
+	r.tickAndSettle()
+
+	want := []string{"watcher", "timer"}
+	if gotTrigs := r.triggersOf(id); fmt.Sprint(gotTrigs) != fmt.Sprint(want) {
+		t.Fatalf("triggers = %v, want %v", gotTrigs, want)
+	}
+}
+
+// TestWatcherRunDoesNotPostponeTimerRun: a watcher run does not move the time
+// of the next timer run. Otherwise constant activity in the watched files
+// postpones the full run forever.
+//
+// @spec FR-028, FR-030
+func TestWatcherRunDoesNotPostponeTimerRun(t *testing.T) {
+	r := newRunsHarness(t)
+	got := make(chan scheduler.Trigger, 4)
+	id := r.addJob("a", func(trig scheduler.Trigger) (scheduler.Result, error) {
+		got <- trig
+		return scheduler.Result{}, nil
+	})
+	r.run()
+	r.tickAndSettle() // the first timer run
+	<-got
+
+	r.clock.AdvanceMono(testInterval - time.Minute)
+	r.watcherRun(id, got)
+	r.clock.AdvanceMono(time.Minute)
+	r.tickAndSettle()
+
+	want := []string{"timer", "watcher", "timer"}
+	if gotTrigs := r.triggersOf(id); fmt.Sprint(gotTrigs) != fmt.Sprint(want) {
+		t.Fatalf("triggers = %v, want %v", gotTrigs, want)
 	}
 }

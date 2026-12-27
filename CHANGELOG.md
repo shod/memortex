@@ -7,6 +7,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The timer now starts the full sync of a source on time, also when its files change all the time.
+  Before, each run of the file watcher moved the next full sync.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added
