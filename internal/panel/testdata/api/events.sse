@@ -1,0 +1,12 @@
+id: 1
+event: hello
+data: {"time":"2026-11-07T09:30:00Z","version":"v0.1.0"}
+
+id: 2
+event: card.created
+data: {"time":"2026-11-07T09:30:12Z","card_id":512,"title":"Fix WAL busy error","project":"acme-store"}
+
+id: 3
+event: sync.finished
+data: {"time":"2026-11-07T09:31:00Z"}
+

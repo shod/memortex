@@ -1,0 +1,3 @@
+version: 1
+id: decision
+description: A decision with the chosen option, the rejected options, the reason and the spec or ADR ID.

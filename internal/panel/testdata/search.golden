@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"historyCacheSize":0,"allowEval":false}'>
+<title>Search - memortex panel</title>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="stylesheet" href="/static/panel.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/live.js" defer></script>
+</head>
+<body hx-boost="true">
+<div class="shell">
+<div class="side">
+<p class="side-name"><img src="/static/logo-mark.png" alt="" width="32" height="32"><span><span class="mono">memortex</span> <span class="mono faint">panel</span></span></p>
+<div class="side-nav">
+<nav class="nav">
+<a href="/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>Summary</a>
+<a href="/search" aria-current="page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>Search</a>
+<a href="/feed"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Feed</a>
+<a href="/quality"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.2 7.2 10l3.3-3.8"/></svg>Quality</a>
+<a href="/sources"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Sources</a>
+<a href="/queue"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14V7M14 14V2"/></svg>Queue and cost</a>
+<a href="/settings"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg>Settings</a>
+</nav>
+</div>
+<aside id="side-status" class="side-status" hx-get="/parts/side-status" hx-trigger="brain:daemon from:body, brain:sync.started from:body, brain:sync.finished from:body, brain:reload from:body" hx-swap="outerHTML"><p>Daemon: <span class="state state-ok">running</span></p><p>Sync: <span class="state state-ok">running</span></p><p class="mono">127.0.0.1:47900</p></aside>
+</div>
+<div class="main">
+<div id="status-banner" class="notice notice-fail" hx-get="/parts/status-banner" hx-trigger="brain:daemon from:body, brain:budget.exhausted from:body, brain:reload from:body" hx-swap="outerHTML" hidden></div>
+<header class="page-head">
+<h1>Search</h1>
+
+</header>
+<main>
+<form action="/search" method="get" class="search-form panel">
+<label>Query <input type="search" name="q" maxlength="1000" value="why sqlite"></label>
+<label>Project <select name="project">
+<option value="">all projects</option>
+<option value="alpha" selected>alpha</option>
+<option value="beta">beta</option>
+<option value="zeta">zeta</option>
+</select></label>
+<label>Type <select name="type">
+<option value="">all types</option>
+<option value="note">note</option>
+<option value="decision" selected>decision</option>
+<option value="task">task</option>
+<option value="error_fix">error_fix</option>
+<option value="howto">howto</option>
+<option value="person">person</option>
+<option value="idea">idea</option>
+<option value="run">run</option>
+<option value="outcome">outcome</option>
+</select></label>
+<label>From <input type="date" name="from" value="2026-03-01"></label>
+<label>To <input type="date" name="to" value="2026-03-10"></label>
+<button type="submit" class="primary">Search</button>
+</form>
+<section id="search-results">
+
+<div class="panel">
+<div class="panel-head"><h2>Results</h2><span>score</span></div>
+<div class="panel-body">
+<ol class="hits">
+<li class="hit">
+<span class="hit-rank">1</span>
+<div class="hit-card"><div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/300">Hit title A</a> <span class="muted">alpha</span> <span class="faint">2026-03-10 00:30</span></div>
+<p class="card-summary">Hit summary A</p>
+</div></div>
+<div class="hit-score"><span class="mono">0.90</span><meter min="0" max="0.9" value="0.9">0.90</meter></div>
+</li>
+<li class="hit">
+<span class="hit-rank">2</span>
+<div class="hit-card"><div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/299">Hit title B</a> <span class="muted">alpha</span> <span class="faint">2026-03-09 00:30</span></div>
+<p class="card-summary">Hit summary B</p>
+</div></div>
+<div class="hit-score"><span class="mono">0.85</span><meter min="0" max="0.9" value="0.85">0.85</meter></div>
+</li>
+<li class="hit">
+<span class="hit-rank">3</span>
+<div class="hit-card"><div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/298">Hit title C</a> <span class="muted">alpha</span> <span class="faint">2026-03-08 00:30</span></div>
+<p class="card-summary">Hit summary C</p>
+</div></div>
+<div class="hit-score"><span class="mono">0.80</span><meter min="0" max="0.9" value="0.8">0.80</meter></div>
+</li>
+<li class="hit">
+<span class="hit-rank">4</span>
+<div class="hit-card"><div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/297">Hit title D</a> <span class="muted">alpha</span> <span class="faint">2026-03-07 00:30</span></div>
+<p class="card-summary">Hit summary D</p>
+</div></div>
+<div class="hit-score"><span class="mono">0.75</span><meter min="0" max="0.9" value="0.75">0.75</meter></div>
+</li>
+<li class="hit">
+<span class="hit-rank">5</span>
+<div class="hit-card"><div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/296">Hit title E</a> <span class="muted">alpha</span> <span class="faint">2026-03-06 00:30</span></div>
+<p class="card-summary">Hit summary E</p>
+</div></div>
+<div class="hit-score"><span class="mono">0.70</span><meter min="0" max="0.9" value="0.7">0.70</meter></div>
+</li>
+<li class="hit">
+<span class="hit-rank">6</span>
+<div class="hit-card"><div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/295">Hit title F</a> <span class="muted">alpha</span> <span class="faint">2026-03-05 00:30</span></div>
+<p class="card-summary">Hit summary F</p>
+</div></div>
+<div class="hit-score"><span class="mono">0.65</span><meter min="0" max="0.9" value="0.65">0.65</meter></div>
+</li>
+<li class="hit">
+<span class="hit-rank">7</span>
+<div class="hit-card"><div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/294">Hit title G</a> <span class="muted">alpha</span> <span class="faint">2026-03-04 00:30</span></div>
+<p class="card-summary">Hit summary G</p>
+</div></div>
+<div class="hit-score"><span class="mono">0.60</span><meter min="0" max="0.9" value="0.6">0.60</meter></div>
+</li>
+<li class="hit">
+<span class="hit-rank">8</span>
+<div class="hit-card"><div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/293">Hit title H</a> <span class="muted">alpha</span> <span class="faint">2026-03-03 00:30</span></div>
+<p class="card-summary">Hit summary H</p>
+</div></div>
+<div class="hit-score"><span class="mono">0.55</span><meter min="0" max="0.9" value="0.55">0.55</meter></div>
+</li>
+</ol>
+</div>
+</div>
+<p class="more"><a class="more-link" href="/search?q=why&#43;sqlite&amp;project=alpha&amp;type=decision&amp;from=2026-03-01&amp;to=2026-03-10&amp;limit=20" hx-get="/search?q=why&#43;sqlite&amp;project=alpha&amp;type=decision&amp;from=2026-03-01&amp;to=2026-03-10&amp;limit=20" hx-target="#search-results" hx-swap="outerHTML" hx-push-url="true">More results</a></p>
+</section>
+
+</main>
+</div>
+</div>
+</body>
+</html>

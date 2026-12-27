@@ -1,0 +1,42 @@
+{{/* settings-save: the count row with the primary Save button. It shows above and under the form. @created-by T047 @spec FR-039 */}}
+{{define "settings-save"}}<div class="settings-count"><span class="muted">{{.ChangedCount}} {{if eq .ChangedCount 1}}setting differs{{else}}settings differ{{end}} from {{if eq .ChangedCount 1}}its default{{else}}their defaults{{end}}.</span><button type="submit" class="primary">Save</button></div>{{end}}
+{{define "content"}}{{with .Data}}{{if .Saved}}<p class="notice" role="status">Saved</p>
+{{end}}{{if .NoChanges}}<p class="notice" role="status">No changes</p>
+{{end}}{{if .Msg}}<p class="notice" role="alert">{{.Msg}}</p>
+{{end}}{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>
+{{end}}{{with .Info}}<section class="panel info" aria-labelledby="info-title">
+<div class="panel-head"><h2 id="info-title">Files and locations</h2></div>
+<div class="panel-body">
+{{if .Missing}}<p>info: not available (update the daemon)</p>
+{{else}}<dl>{{range .Lines}}
+<dt>{{.Label}}</dt><dd>{{if .Code}}{{if eq .Label "exchange"}}{{.Note}} {{end}}<code>{{.Value}}</code>{{if and .Note (ne .Label "exchange")}} {{.Note}}{{end}}{{else}}{{.Value}}{{end}}</dd>{{end}}
+</dl>
+{{end}}</div>
+</section>
+{{end}}{{if .Fields}}<form method="post" action="/settings" hx-boost="false" class="settings">
+{{template "settings-save" .}}
+{{range .Groups}}<section class="panel">
+<div class="panel-head"><h2>{{.Title}}</h2></div>
+<div class="panel-body">
+{{range .Fields}}<div id="setting-{{.Key}}" class="setting">
+<div class="setting-text">
+<label for="field-{{.Key}}">{{.Label}}</label>
+<p class="meta mono muted">Default: {{.Default}}{{if and .ShowRange (or .Min .Max)}} · Range: {{.Min}} to {{.Max}}{{end}}{{if .Values}} · Values: {{.Values}}{{end}}</p>
+</div>
+<div class="setting-control">
+{{if .Changed}}<span class="state state-changed">changed</span>
+{{end}}{{if eq .Type "int"}}<input id="field-{{.Key}}" type="number" step="1"{{if .Min}} min="{{.Min}}"{{end}}{{if .Max}} max="{{.Max}}"{{end}} name="{{.Key}}" value="{{.Input}}"{{if .Changed}} class="changed"{{end}}>
+{{else if eq .Type "float"}}<input id="field-{{.Key}}" type="number" step="any"{{if .Min}} min="{{.Min}}"{{end}}{{if .Max}} max="{{.Max}}"{{end}} name="{{.Key}}" value="{{.Input}}"{{if .Changed}} class="changed"{{end}}>
+{{else if eq .Type "bool"}}<input id="field-{{.Key}}" type="checkbox" name="{{.Key}}"{{if .Checked}} checked{{end}}{{if .Changed}} class="changed"{{end}}>
+{{else if eq .Type "enum"}}<select id="field-{{.Key}}" name="{{.Key}}"{{if .Changed}} class="changed"{{end}}>{{range .Options}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Value}}</option>{{end}}</select>
+{{else}}<input id="field-{{.Key}}" type="text" name="{{.Key}}" value="{{.Input}}"{{if .Changed}} class="changed"{{end}}>
+{{end}}<input type="hidden" name="shown.{{.Key}}" value="{{.Shown}}">
+<button type="submit" name="reset" value="{{.Key}}" class="ghost"{{if not .Changed}} disabled{{end}}>Reset to default</button>
+</div>
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>
+{{end}}</div>
+{{end}}</div>
+</section>
+{{end}}{{template "settings-save" .}}
+</form>{{else}}<p>No settings to show.</p>{{end}}{{end}}
+{{end}}

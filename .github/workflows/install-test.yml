@@ -1,0 +1,294 @@
+name: install-test
+
+# Tests every way to install a published release: install scripts, archives,
+# Scoop (Windows) and Homebrew (macOS). Run it by hand after a release.
+# The defaults are the production names; a staging run changes the inputs.
+# See docs/releasing.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: Code repository (owner/name)
+        default: shod/memortex
+      version:
+        description: Release tag, for example v0.1.0 (empty = latest release)
+        default: ""
+      from_version:
+        description: Old release tag for the upgrade test (empty = no upgrade test)
+        default: ""
+      scoop_bucket:
+        description: Scoop bucket (owner/name)
+        default: shod/scoop-bucket
+      homebrew_tap:
+        description: Homebrew tap (owner/repo-name)
+        default: shod/homebrew-tap
+
+permissions:
+  contents: read
+
+jobs:
+  meta:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Find the release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ inputs.repo }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          tag="$VERSION"
+          if [ -z "$tag" ]; then
+            tag=$(gh release view --repo "$REPO" --json tagName --jq .tagName)
+          fi
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+          echo "Testing $REPO $tag"
+
+  install:
+    needs: meta
+    name: ${{ matrix.os }} / ${{ matrix.method }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, method: script, goos: linux, goarch: amd64 }
+          - { os: ubuntu-latest, method: archive, goos: linux, goarch: amd64 }
+          - { os: macos-15, method: script, goos: darwin, goarch: arm64 }
+          - { os: macos-15, method: archive, goos: darwin, goarch: arm64 }
+          - { os: macos-15, method: brew, goos: darwin, goarch: arm64 }
+          - { os: windows-latest, method: script, goos: windows, goarch: amd64 }
+          - { os: windows-latest, method: archive, goos: windows, goarch: amd64 }
+          - { os: windows-latest, method: scoop, goos: windows, goarch: amd64 }
+    env:
+      REPO: ${{ inputs.repo }}
+      TAG: ${{ needs.meta.outputs.tag }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install with the script (Linux, macOS)
+        if: matrix.method == 'script' && matrix.goos != 'windows'
+        env:
+          MEMORTEX_REPO: ${{ inputs.repo }}
+          MEMORTEX_VERSION: ${{ needs.meta.outputs.tag }}
+          MEMORTEX_INSTALL_DIR: ${{ runner.temp }}/bin
+        run: |
+          sh scripts/install.sh
+          echo "BIN=$MEMORTEX_INSTALL_DIR/memortex" >>"$GITHUB_ENV"
+
+      - name: Install with the script (Windows)
+        if: matrix.method == 'script' && matrix.goos == 'windows'
+        shell: pwsh
+        env:
+          MEMORTEX_REPO: ${{ inputs.repo }}
+          MEMORTEX_VERSION: ${{ needs.meta.outputs.tag }}
+          MEMORTEX_INSTALL_DIR: ${{ runner.temp }}\bin
+          MEMORTEX_NO_PATH: "1"
+        run: |
+          & scripts/install.ps1
+          "BIN=$env:MEMORTEX_INSTALL_DIR\memortex.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Install from the archive
+        if: matrix.method == 'archive'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          version=${TAG#v}
+          ext=tar.gz
+          [ "$GOOS" = windows ] && ext=zip
+          archive="memortex_${version}_${GOOS}_${GOARCH}.${ext}"
+          dir="$RUNNER_TEMP/archive"
+          mkdir -p "$dir/x"
+          gh release download "$TAG" --repo "$REPO" --dir "$dir" --pattern "$archive" --pattern checksums.txt
+          cd "$dir"
+          grep " $archive\$" checksums.txt >one.txt
+          if [ "$GOOS" = darwin ]; then shasum -a 256 -c one.txt; else sha256sum -c one.txt; fi
+          if [ "$ext" = zip ]; then unzip -q "$archive" -d x; else tar -xzf "$archive" -C x; fi
+          ls -l x
+          bin="$dir/x/memortex"
+          [ "$GOOS" = windows ] && bin="$bin.exe"
+          echo "BIN=$bin" >>"$GITHUB_ENV"
+
+      - name: Install with Homebrew
+        if: matrix.method == 'brew'
+        env:
+          TAP: ${{ inputs.homebrew_tap }}
+        run: |
+          # "shod/homebrew-tap" is the tap "shod/tap".
+          tap_owner=${TAP%%/*}
+          tap_name=${TAP#*/}
+          tap_name=${tap_name#homebrew-}
+          brew tap "$tap_owner/$tap_name"
+          brew install --cask "$tap_owner/$tap_name/memortex"
+          echo "BIN=$(command -v memortex)" >>"$GITHUB_ENV"
+
+      - name: Install with Scoop
+        if: matrix.method == 'scoop'
+        shell: pwsh
+        env:
+          BUCKET: ${{ inputs.scoop_bucket }}
+        run: |
+          if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+            iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+            $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          }
+          scoop bucket add memortex-test "https://github.com/$env:BUCKET"
+          scoop install memortex-test/memortex
+          $bin = (Get-Command memortex).Source
+          "BIN=$bin" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Smoke test
+        run: |
+          echo "Binary: $BIN"
+          sh scripts/install-smoke.sh "$BIN" "${TAG#v}"
+
+      - name: Check the other binaries
+        run: |
+          dir=$(dirname "$BIN")
+          for name in memortex-tui memortex-panel; do
+            f="$dir/$name"
+            [ -f "$f" ] || f="$f.exe"
+            [ -f "$f" ] || { echo "missing $name next to $BIN" >&2; exit 1; }
+            echo "found $f"
+          done
+
+      - name: Uninstall (script and archive)
+        if: matrix.method == 'script' || matrix.method == 'archive'
+        run: |
+          # The docs say: delete the install folder.
+          rm -rf "$(dirname "$BIN")"
+          [ ! -e "$BIN" ] && [ ! -e "$BIN.exe" ]
+
+      - name: Uninstall (Homebrew)
+        if: matrix.method == 'brew'
+        run: |
+          brew uninstall --cask memortex
+          for name in memortex memortex-tui; do
+            if command -v "$name"; then echo "$name is still installed" >&2; exit 1; fi
+          done
+
+      - name: Uninstall (Scoop)
+        if: matrix.method == 'scoop'
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop uninstall memortex
+          if (Get-Command memortex -ErrorAction SilentlyContinue) { throw 'memortex is still installed' }
+          if (Get-Command memortex-tui -ErrorAction SilentlyContinue) { throw 'memortex-tui is still installed' }
+
+  # Upgrade test: install the old release, then update to the new one in the same way.
+  # Homebrew and Scoop publish only the latest version, so the job moves the tap or the
+  # bucket back to the commit of the old release first.
+  upgrade:
+    needs: meta
+    if: inputs.from_version != ''
+    name: upgrade ${{ matrix.os }} / ${{ matrix.method }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, method: script }
+          - { os: macos-15, method: script }
+          - { os: macos-15, method: brew }
+          - { os: windows-latest, method: script }
+          - { os: windows-latest, method: scoop }
+    env:
+      REPO: ${{ inputs.repo }}
+      TAG: ${{ needs.meta.outputs.tag }}
+      FROM: ${{ inputs.from_version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Upgrade with the install script (Linux, macOS)
+        if: matrix.method == 'script' && matrix.os != 'windows-latest'
+        env:
+          MEMORTEX_REPO: ${{ inputs.repo }}
+          MEMORTEX_INSTALL_DIR: ${{ runner.temp }}/bin
+        run: |
+          MEMORTEX_VERSION="$FROM" sh scripts/install.sh
+          "$MEMORTEX_INSTALL_DIR/memortex" version | grep -q "memortex ${FROM#v} "
+          MEMORTEX_VERSION="$TAG" sh scripts/install.sh
+          echo "BIN=$MEMORTEX_INSTALL_DIR/memortex" >>"$GITHUB_ENV"
+
+      - name: Upgrade with the install script (Windows)
+        if: matrix.method == 'script' && matrix.os == 'windows-latest'
+        shell: pwsh
+        env:
+          MEMORTEX_REPO: ${{ inputs.repo }}
+          MEMORTEX_INSTALL_DIR: ${{ runner.temp }}\bin
+          MEMORTEX_NO_PATH: "1"
+        run: |
+          $env:MEMORTEX_VERSION = $env:FROM
+          & scripts/install.ps1
+          if ((& "$env:MEMORTEX_INSTALL_DIR\memortex.exe" version) -notmatch "memortex $($env:FROM -replace '^v','') ") { throw 'old version not installed' }
+          $env:MEMORTEX_VERSION = $env:TAG
+          & scripts/install.ps1
+          "BIN=$env:MEMORTEX_INSTALL_DIR\memortex.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Upgrade with Homebrew
+        if: matrix.method == 'brew'
+        env:
+          TAP: ${{ inputs.homebrew_tap }}
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          tap_owner=${TAP%%/*}
+          tap_name=${TAP#*/}
+          tap_name=${tap_name#homebrew-}
+          brew tap "$tap_owner/$tap_name"
+          dir=$(brew --repository "$tap_owner/$tap_name")
+          branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD)
+          old=$(git -C "$dir" log --grep="memortex $FROM" -1 --format=%H)
+          [ -n "$old" ] || { echo "no tap commit for $FROM" >&2; exit 1; }
+          git -C "$dir" checkout -q "$old"
+          brew install --cask "$tap_owner/$tap_name/memortex"
+          memortex version | grep -q "memortex ${FROM#v} "
+          git -C "$dir" checkout -q "$branch"
+          brew upgrade --cask "$tap_owner/$tap_name/memortex"
+          echo "BIN=$(command -v memortex)" >>"$GITHUB_ENV"
+
+      - name: Upgrade with Scoop
+        if: matrix.method == 'scoop'
+        shell: pwsh
+        env:
+          BUCKET: ${{ inputs.scoop_bucket }}
+        run: |
+          if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+            iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+            $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          }
+          scoop bucket add memortex-test "https://github.com/$env:BUCKET"
+          $dir = "$env:USERPROFILE\scoop\buckets\memortex-test"
+          $branch = git -C $dir rev-parse --abbrev-ref HEAD
+          $old = git -C $dir log --grep="memortex $env:FROM" -1 --format=%H
+          if (-not $old) { throw "no bucket commit for $env:FROM" }
+          git -C $dir checkout -q $old
+          scoop install memortex-test/memortex
+          if ((memortex version) -notmatch "memortex $($env:FROM -replace '^v','') ") { throw 'old version not installed' }
+          git -C $dir checkout -q $branch
+          scoop update memortex
+          $bin = (Get-Command memortex).Source
+          "BIN=$bin" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Smoke test of the new version
+        run: |
+          echo "Binary: $BIN"
+          sh scripts/install-smoke.sh "$BIN" "${TAG#v}"

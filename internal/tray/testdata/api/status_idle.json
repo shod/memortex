@@ -1,0 +1,13 @@
+{
+  "state": "running",
+  "version": "0.8.0",
+  "started_at": "2026-11-08T08:00:00Z",
+  "pid": 4242,
+  "cards_total": 120,
+  "queue": {"pending": 0, "processing": 0, "failed": 0},
+  "carder": {"state": "idle", "today_cards": 3, "today_usd": 0.02},
+  "paused": false,
+  "api": {"state": "on", "addr": "127.0.0.1:7421"},
+  "last_sync_at": "2026-11-08T09:30:00Z",
+  "warnings": []
+}

@@ -1,0 +1,6 @@
+version: 1
+id: ci-log
+profile_version: 1
+instructions: |
+  The record is a CI log. Make one card per failure and its fix.
+card_types: [error_fix, note]

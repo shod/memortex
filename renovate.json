@@ -1,0 +1,51 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Dependency updates for memortex. Renovate only opens PRs; the gate is mise run check in CI.",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "timezone": "Europe/Warsaw",
+  "schedule": ["before 9am on monday"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "labels": ["dependencies"],
+  "postUpdateOptions": ["gomodTidy"],
+  "packageRules": [
+    {
+      "description": "Tools from mise.toml: one PR per week",
+      "matchManagers": ["mise"],
+      "groupName": "mise tools"
+    },
+    {
+      "description": "GitHub Actions: one PR, pinned by SHA",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    },
+    {
+      "description": "Major versions: only after approval in the Dependency Dashboard",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "hk version in the Pkl package URL (hk.pkl)",
+      "managerFilePatterns": ["/^hk\\.pkl$/"],
+      "matchStrings": ["jdx/hk/releases/download/v(?<currentValue>[0-9.]+)/hk@[0-9.]+"],
+      "depNameTemplate": "jdx/hk",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "description": "Spec Kit CLI version in the setup:speckit task (mise.toml)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^mise\\.toml$/"],
+      "matchStrings": ["github/spec-kit\\.git@(?<currentValue>v[0-9.]+)"],
+      "depNameTemplate": "github/spec-kit",
+      "datasourceTemplate": "github-tags"
+    }
+  ]
+}

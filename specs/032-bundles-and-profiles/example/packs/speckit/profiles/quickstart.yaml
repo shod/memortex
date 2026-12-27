@@ -1,0 +1,10 @@
+version: 1
+id: quickstart
+profile_version: 1
+title: Spec Kit quickstart and checklists
+instructions: |
+  The record is a quickstart guide (quickstart.md) or a checklist (a file in
+  checklists/) of a Spec Kit feature.
+  - Make one howto card per numbered procedure. Keep the commands as they are.
+  - Make one acceptance card per checklist with the open items.
+card_types: [howto, acceptance]

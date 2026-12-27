@@ -1,0 +1,1599 @@
+{
+ "_comment": "Labeled cards for card quality tests (feature 028, research R2, SC-001). Fields: id, project, namespace, title, summary, atoms, pinned. expected is one of thin, duplicate, normal. dup_of is the id of the other card of a duplicate pair (both cards point to each other), else null. Duplicates share project and namespace and differ by one word. Pinned cards are never thin. Cards with the same text in another namespace or project are normal. The pairs with ids 33-42 are near-miss pairs (same topic, low overlap): normal.",
+ "cards": [
+  {
+   "id": 1,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Pooled tree footer",
+   "summary": "The index batches decorator while semaphore rotates strict retry. Check header first.",
+   "atoms": [
+    "index batches decorator"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 2
+  },
+  {
+   "id": 2,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Pooled tree footer",
+   "summary": "The index batches decorator while semaphore rotates strict facade. Check header first.",
+   "atoms": [
+    "index batches decorator"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 1
+  },
+  {
+   "id": 3,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Sluggish catalogue relic",
+   "summary": "Module span tightens majority, whereas summit scrubs common slope. Inspect exclusion initially.",
+   "atoms": [
+    "span tightens majority"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 4
+  },
+  {
+   "id": 4,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Sluggish catalogue relic",
+   "summary": "Module span tightens reservoir, whereas summit scrubs common slope. Inspect exclusion initially.",
+   "atoms": [
+    "span tightens reservoir"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 3
+  },
+  {
+   "id": 5,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Sticky scheduler decorator",
+   "summary": "The graph samples artifact while locale tags opaque lease. Check checkpoint first.",
+   "atoms": [
+    "graph samples artifact"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 6
+  },
+  {
+   "id": 6,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Sticky scheduler decorator",
+   "summary": "The graph samples artifact while digest tags opaque lease. Check checkpoint first.",
+   "atoms": [
+    "graph samples artifact"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 5
+  },
+  {
+   "id": 7,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Single catalogue mockup",
+   "summary": "Module summit labels zipper, whereas observer obscures bytewise badge. Inspect portion initially.",
+   "atoms": [
+    "summit labels zipper"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 8
+  },
+  {
+   "id": 8,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Single catalogue mockup",
+   "summary": "Module summit labels span, whereas observer obscures bytewise badge. Inspect portion initially.",
+   "atoms": [
+    "summit labels span"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 7
+  },
+  {
+   "id": 9,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Bounded stream filter",
+   "summary": "The inventory shadows migrator while wrapper drains ranked gauge. Check trace first.",
+   "atoms": [
+    "inventory shadows migrator"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 10
+  },
+  {
+   "id": 10,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Bounded stream filter",
+   "summary": "The inventory shadows handler while wrapper drains ranked gauge. Check trace first.",
+   "atoms": [
+    "inventory shadows handler"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 9
+  },
+  {
+   "id": 11,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Memoized restrainer icon",
+   "summary": "Module pillar labels badge, whereas nucleus scrubs sleeping transferer. Inspect diagram initially.",
+   "atoms": [
+    "pillar labels badge"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 12
+  },
+  {
+   "id": 12,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Memoized restrainer icon",
+   "summary": "Module pillar labels badge, whereas nucleus scrubs sleeping gateway. Inspect diagram initially.",
+   "atoms": [
+    "pillar labels badge"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 11
+  },
+  {
+   "id": 13,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Shared warehouse router",
+   "summary": "The epoch pins retry while journal throttles verbose service. Check mapper first.",
+   "atoms": [
+    "epoch pins retry"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 14
+  },
+  {
+   "id": 14,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Shared warehouse router",
+   "summary": "The epoch pins bridge while journal throttles verbose service. Check mapper first.",
+   "atoms": [
+    "epoch pins bridge"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 13
+  },
+  {
+   "id": 15,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Concurrent span tower",
+   "summary": "Module analyzer registers bunch, whereas processor scans detailed forest. Inspect portion initially.",
+   "atoms": [
+    "analyzer registers bunch"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 16
+  },
+  {
+   "id": 16,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Concurrent span tower",
+   "summary": "Module pillar registers bunch, whereas processor scans detailed forest. Inspect portion initially.",
+   "atoms": [
+    "pillar registers bunch"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 15
+  },
+  {
+   "id": 17,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Silent pool cipher",
+   "summary": "The importer seeds replica while gradient rotates frozen view. Check cookie first.",
+   "atoms": [
+    "importer seeds replica"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 18
+  },
+  {
+   "id": 18,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Silent pool cipher",
+   "summary": "The migrator seeds replica while gradient rotates frozen view. Check cookie first.",
+   "atoms": [
+    "migrator seeds replica"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 17
+  },
+  {
+   "id": 19,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Quiet chronicle badge",
+   "summary": "Module sensor divides uploader, whereas easel tastes scattered repeat. Inspect era initially.",
+   "atoms": [
+    "sensor divides uploader"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 20
+  },
+  {
+   "id": 20,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Quiet chronicle badge",
+   "summary": "Module sensor divides uploader, whereas easel tastes scattered repeat. Inspect pile initially.",
+   "atoms": [
+    "sensor divides uploader"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 19
+  },
+  {
+   "id": 21,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Ordered reducer renderer",
+   "summary": "The catalog indexes palette while jitter probes hashed token. Check pipeline first.",
+   "atoms": [
+    "catalog indexes palette"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 22
+  },
+  {
+   "id": 22,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Ordered reducer renderer",
+   "summary": "The catalog indexes palette while jitter probes hashed token. Check receipt first.",
+   "atoms": [
+    "catalog indexes palette"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 21
+  },
+  {
+   "id": 23,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Embedded era follower",
+   "summary": "Module slope fastens lattice, whereas route tastes greedy measure. Inspect assembly initially.",
+   "atoms": [
+    "slope fastens lattice"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 24
+  },
+  {
+   "id": 24,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Embedded era follower",
+   "summary": "Module slope fastens activator, whereas route tastes greedy measure. Inspect assembly initially.",
+   "atoms": [
+    "slope fastens activator"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 23
+  },
+  {
+   "id": 25,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Nested journal canvas",
+   "summary": "The digest rotates metric while shipment seeds merged graph. Check barrier first.",
+   "atoms": [
+    "digest rotates metric"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 26
+  },
+  {
+   "id": 26,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Nested journal canvas",
+   "summary": "The digest rotates metric while shipment seeds merged graph. Check stack first.",
+   "atoms": [
+    "digest rotates metric"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 25
+  },
+  {
+   "id": 27,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Obsolete tenancy majority",
+   "summary": "Module gadget blends ornament, whereas terminus redrafts scrambled span. Inspect zipper initially.",
+   "atoms": [
+    "gadget blends ornament"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 28
+  },
+  {
+   "id": 28,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Obsolete tenancy majority",
+   "summary": "Module gadget blends ornament, whereas terminus redrafts scrambled nucleus. Inspect zipper initially.",
+   "atoms": [
+    "gadget blends ornament"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 27
+  },
+  {
+   "id": 29,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Dormant reducer policy",
+   "summary": "The header drains bridge while planner replays partial widget. Check generator first.",
+   "atoms": [
+    "header drains bridge"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 30
+  },
+  {
+   "id": 30,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Dormant reducer policy",
+   "summary": "The header drains bridge while planner replays partial widget. Check cursor first.",
+   "atoms": [
+    "header drains bridge"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 29
+  },
+  {
+   "id": 31,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Rigid gadget summit",
+   "summary": "Module clone redrafts catalogue, whereas beat tastes graded heading. Inspect gateway initially.",
+   "atoms": [
+    "clone redrafts catalogue"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 32
+  },
+  {
+   "id": 32,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Rigid gadget summit",
+   "summary": "Module clone redrafts catalogue, whereas beat tastes graded pillar. Inspect gateway initially.",
+   "atoms": [
+    "clone redrafts catalogue"
+   ],
+   "pinned": false,
+   "expected": "duplicate",
+   "dup_of": 31
+  },
+  {
+   "id": 33,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "SQLite WAL checkpoint tuning",
+   "summary": "Checkpoint the write ahead log after every batch. Large batches grow the file quickly.",
+   "atoms": [
+    "sqlite wal checkpoint tuning"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 34,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "SQLite WAL growth monitoring",
+   "summary": "Monitor the write ahead log size each hour. Alerts fire when the file grows past limits.",
+   "atoms": [
+    "sqlite wal growth monitoring"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 35,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Retry policy for the summarizer",
+   "summary": "Summarizer calls retry three times with growing delay. Permanent errors stop immediately.",
+   "atoms": [
+    "retry policy for the summarizer"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 36,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Summarizer timeout handling",
+   "summary": "Every summarizer call has a ninety second timeout. Timeouts count as transient errors.",
+   "atoms": [
+    "summarizer timeout handling"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 37,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Selection models for cardsets",
+   "summary": "For cardsets take cheap modeling Haiku. Grade inspecting on annotated sampling.",
+   "atoms": [
+    "selection models for cardsets"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 38,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Selection models for ratings",
+   "summary": "For ratings grades take modeling stronger. Outcomes comparing manually every week.",
+   "atoms": [
+    "selection models for ratings"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 39,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Console: sequence cardsets",
+   "summary": "Cardlets in dashboards proceed by fresh to ancients. Fastened cardlets remain above listing.",
+   "atoms": [
+    "console: sequence cardsets"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 40,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Console: sieves cardsets",
+   "summary": "Sieves dashboards operate by venture and domain. Fastened cardlets sieves not conceal.",
+   "atoms": [
+    "console: sieves cardsets"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 41,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Boarding pass redaction rules",
+   "summary": "Redact passenger names before storing any boarding pass text. Flight numbers stay readable.",
+   "atoms": [
+    "boarding pass redaction rules"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 42,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Boarding pass export format",
+   "summary": "Export boarding passes as markdown files. Flight numbers and gates go into the front matter.",
+   "atoms": [
+    "boarding pass export format"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 43,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Cache invalidation after schema migration",
+   "summary": "Drop every cached card after a schema migration runs. Rebuild the cache lazily on the next read request.",
+   "atoms": [
+    "cache invalidation after schema migration"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 44,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Cache invalidation after schema migration",
+   "summary": "Drop every cached card after a schema migration runs. Rebuild the cache lazily on the next read request.",
+   "atoms": [
+    "cache invalidation after schema migration"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 45,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Webhook signature verification",
+   "summary": "Verify the webhook signature before parsing the payload. Reject requests older than five minutes always.",
+   "atoms": [
+    "webhook signature verification"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 46,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Webhook signature verification",
+   "summary": "Verify the webhook signature before parsing the payload. Reject requests older than five minutes always.",
+   "atoms": [
+    "webhook signature verification"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 47,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Principle labeling transferals",
+   "summary": "Transfers naming by ordinals and subject. Ordinal expands on unit, blanks in numbering forbidden.",
+   "atoms": [
+    "principle labeling transferals"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 48,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Principle labeling transferals",
+   "summary": "Transfers naming by ordinals and subject. Ordinal expands on unit, blanks in numbering forbidden.",
+   "atoms": [
+    "principle labeling transferals"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 49,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Cyclic importer policy",
+   "summary": "Fixed receipt workflow.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 50,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Gliding voucher lattice",
+   "summary": "Repaired assembler builder.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 51,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Partial trigger packet",
+   "summary": "Fixed importer nonce.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 52,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Bytewise terminus painter",
+   "summary": "Repaired hauler connector.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 53,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Pooled migrator latch",
+   "summary": "Fixed lease reporter.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 54,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Bytewise envelope tinter",
+   "summary": "Repaired stopwatch assembly.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 55,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Silent segment ledger",
+   "summary": "Fixed queue channel.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 56,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Ancient slope diagram",
+   "summary": "Repaired span processor.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 57,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Bounded index canvas",
+   "summary": "Fixed metric importer.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 58,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Detailed sheet lattice",
+   "summary": "Repaired beat clone.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 59,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Signed latch quorum",
+   "summary": "Fixed compiler reducer.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 60,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Looping slip dealer",
+   "summary": "Repaired allowance relic.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 61,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Bounded courier trace",
+   "summary": "Fixed index cursor.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 62,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Concurrent assembly translator",
+   "summary": "Repaired beat string.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 63,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Sticky view slab loader checkpoint drains overview",
+   "summary": "Sticky view slab loader checkpoint drains overview",
+   "atoms": [
+    "decoder drains loader"
+   ],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 64,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Veiled depot badge radiator span survey blueprints jobs",
+   "summary": "Veiled depot badge radiator span survey blueprints jobs",
+   "atoms": [
+    "pilot discards radiator"
+   ],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 65,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Native artifact quota planner handler tags overview",
+   "summary": "Native artifact quota planner handler tags overview",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 66,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Chilled diagram voucher badge gateway survey blueprints jobs",
+   "summary": "Chilled diagram voucher badge gateway survey blueprints jobs",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 67,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Async vertex texture frame renderer drains overview",
+   "summary": "Async vertex texture frame renderer drains overview",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 68,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Verbose replica vertex",
+   "summary": "",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 69,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Sluggish pile nucleus",
+   "summary": "ok",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 70,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Hidden locale daemon",
+   "summary": "cf. memo",
+   "atoms": [],
+   "pinned": false,
+   "expected": "thin",
+   "dup_of": null
+  },
+  {
+   "id": 71,
+   "project": "acme-store",
+   "namespace": "person",
+   "title": "About Alex: working hours",
+   "summary": "Works mornings, reviews late.",
+   "atoms": [],
+   "pinned": true,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 72,
+   "project": "acme-api",
+   "namespace": "person",
+   "title": "Of Alex: tongue dialogue",
+   "summary": "Russian and english.",
+   "atoms": [],
+   "pinned": true,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 73,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Dormant ledger emitter",
+   "summary": "Fixed heap linker.",
+   "atoms": [
+    "heap fixed"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 74,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Pooled tokenizer limiter",
+   "summary": "Fixed cache locale.",
+   "atoms": [
+    "cache fixed"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 75,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Sluggish parcel tenancy",
+   "summary": "Repaired frontage solver.",
+   "atoms": [
+    "frontage fixed"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 76,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Closed span uploader",
+   "summary": "Module abstract tightens parcel, whereas beat spins sluggish pointer. Inspect condenser initially.",
+   "atoms": [
+    "abstract tightens parcel"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 77,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Remote visitor cluster",
+   "summary": "The exporter flushes basket while carrier hydrates silent plugin. Check timer first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 78,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Native cluster arena",
+   "summary": "The compiler prunes shard while frame indexes hidden quota. Check theme first.",
+   "atoms": [
+    "compiler prunes shard"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 79,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Endorsed assembly connector",
+   "summary": "Module gadget forwards milestone, whereas follower registers sluggish summit. Inspect restrainer initially.",
+   "atoms": [
+    "gadget forwards milestone"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 80,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Lazy canvas watcher",
+   "summary": "The retry throttles resolver while loader batches pooled tracker. Check lexer first.",
+   "atoms": [
+    "retry throttles resolver"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 81,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Stale runner lock",
+   "summary": "The parser indexes latch while emitter rewrites dormant frame. Check bundler first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 82,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Scattered pilot conduit",
+   "summary": "Module code spins folder, whereas padlock forwards graded era. Inspect envelope initially.",
+   "atoms": [
+    "code spins folder"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 83,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Eager decoder linker",
+   "summary": "The metric drains mapper while stream rewrites async gauge. Check proxy first.",
+   "atoms": [
+    "metric drains mapper"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 84,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Cyclic table workflow",
+   "summary": "The breaker merges pixel while migrator indexes unified gauge. Check proxy first.",
+   "atoms": [
+    "breaker merges pixel"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 85,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Standalone mockup follower",
+   "summary": "Module tinter redrafts code, whereas badge tightens scattered voucher. Inspect buffer initially.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 86,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Cyclic barrier canvas",
+   "summary": "The packet batches parser while facade rotates nested journal. Check slab first.",
+   "atoms": [
+    "packet batches parser"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 87,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Remote migrator courier",
+   "summary": "The facade seeds slab while daemon flushes hidden widget. Check jitter first.",
+   "atoms": [
+    "facade seeds slab"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 88,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Quiet painter processor",
+   "summary": "Module manifest scrubs terminus, whereas cubicle divides sorted sensor. Inspect solver initially.",
+   "atoms": [
+    "manifest scrubs terminus"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 89,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Frozen timer shipment",
+   "summary": "The workflow samples rollback while queue prunes eager shard. Check index first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 90,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Lazy footer parser",
+   "summary": "The mapper flushes facade while scheduler batches eager receipt. Check handler first.",
+   "atoms": [
+    "mapper flushes facade"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 91,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Inborn walker conduit",
+   "summary": "Module translator fastens sleeve, whereas gateway tightens scrambled blueprint. Inspect abstract initially.",
+   "atoms": [
+    "translator fastens sleeve"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 92,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Native stream registry",
+   "summary": "The segment hydrates theme while pipeline batches strict filter. Check compiler first.",
+   "atoms": [
+    "segment hydrates theme"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 93,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Sticky broker layout",
+   "summary": "The registry mirrors cipher while decorator seeds cyclic iterator. Check scheduler first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 94,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Atomic stadium assembly",
+   "summary": "Module line reflects addon, whereas relic tastes greedy ticket. Inspect messenger initially.",
+   "atoms": [
+    "line reflects addon"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 95,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Binary gradient sampler",
+   "summary": "The service hydrates lexer while ring probes partial epoch. Check trigger first.",
+   "atoms": [
+    "service hydrates lexer"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 96,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Shared checkpoint snapshot",
+   "summary": "The gauge pins ledger while vertex probes verbose packet. Check selector first.",
+   "atoms": [
+    "gauge pins ledger"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 97,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Embedded terminus analyzer",
+   "summary": "Module ticket reruns repeat, whereas assembler spins sluggish outlet. Inspect follower initially.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 98,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Hashed savepoint footer",
+   "summary": "The payload tags journal while bundle splits bounded sprite. Check lexer first.",
+   "atoms": [
+    "payload tags journal"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 99,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Sticky service archiver",
+   "summary": "The journal mirrors slab while row replays lazy footer. Check latch first.",
+   "atoms": [
+    "journal mirrors slab"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 100,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Memoized service repeat",
+   "summary": "Module translator brakes stadium, whereas frontage blends scrambled chronicle. Inspect buffer initially.",
+   "atoms": [
+    "translator brakes stadium"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 101,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Cyclic queue row",
+   "summary": "The checkpoint tags rollback while fence rotates native sprite. Check segment first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 102,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Hidden replica archiver",
+   "summary": "The compiler replays pixel while profiler throttles sticky pipeline. Check broker first.",
+   "atoms": [
+    "compiler replays pixel"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 103,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Standalone uploader pilot",
+   "summary": "Module zipper scrubs scanner, whereas condenser groups distant padlock. Inspect pile initially.",
+   "atoms": [
+    "zipper scrubs scanner"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 104,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Legacy wrapper widget",
+   "summary": "The kernel splits index while shard mirrors lazy graph. Check resolver first.",
+   "atoms": [
+    "kernel splits index"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 105,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Nested tree driver",
+   "summary": "The theme splits probe while pixel drains lazy latch. Check epoch first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 106,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Bytewise slope stadium",
+   "summary": "Module radiator obscures sensor, whereas builder plants looping outlet. Inspect string initially.",
+   "atoms": [
+    "radiator obscures sensor"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 107,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Verbose quota cipher",
+   "summary": "The mapper compacts router while header throttles hashed latch. Check barrier first.",
+   "atoms": [
+    "mapper compacts router"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 108,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Async semaphore inventory",
+   "summary": "The ledger throttles facade while adapter flushes bounded socket. Check locale first.",
+   "atoms": [
+    "ledger throttles facade"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 109,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Sleeping activator diagram",
+   "summary": "Module icon forwards tally, whereas envelope labels tacky padlock. Inspect tower initially.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 110,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Cached replica bundler",
+   "summary": "The migrator pins loader while renderer throttles async policy. Check decoder first.",
+   "atoms": [
+    "migrator pins loader"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 111,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Verbose endpoint epoch",
+   "summary": "The snapshot pins invoice while clock seeds bounded tokenizer. Check encoder first.",
+   "atoms": [
+    "snapshot pins invoice"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 112,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Greedy lag dispatcher",
+   "summary": "Module blueprint reruns padlock, whereas pillar scans graded repeat. Inspect solver initially.",
+   "atoms": [
+    "blueprint reruns padlock"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 113,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Dormant journal tree",
+   "summary": "The packet hydrates scheduler while heap prunes ordered bundler. Check stream first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 114,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Eager loader schema",
+   "summary": "The coupon flushes shard while invoice pins strict barrier. Check tracker first.",
+   "atoms": [
+    "coupon flushes shard"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 115,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Ancient portion timetabler",
+   "summary": "Module manifest spins burden, whereas bunch reflects obsolete pile. Inspect span initially.",
+   "atoms": [
+    "manifest spins burden"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 116,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Partial runner worker",
+   "summary": "The timer shadows coupon while limiter tags offline semaphore. Check savepoint first.",
+   "atoms": [
+    "timer shadows coupon"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 117,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Dormant header inventory",
+   "summary": "The latch samples shader while semaphore batches partial driver. Check watcher first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 118,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Chilled roster restrainer",
+   "summary": "Module parcel obscures depot, whereas portal registers bytewise solver. Inspect majority initially.",
+   "atoms": [
+    "parcel obscures depot"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 119,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Remote visitor session",
+   "summary": "The checkpoint prunes runner while journal batches shared replica. Check cluster first.",
+   "atoms": [
+    "checkpoint prunes runner"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 120,
+   "project": "stargazer-app",
+   "namespace": "project",
+   "title": "Binary queue wrapper",
+   "summary": "The bundler splits decorator while breaker shadows rolling runner. Check quota first.",
+   "atoms": [
+    "bundler splits decorator"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 121,
+   "project": "acme-store",
+   "namespace": "decisions",
+   "title": "Capped chronicle surface",
+   "summary": "Module tally scans transferer, whereas stopwatch groups veiled follower. Inspect creator initially.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 122,
+   "project": "acme-api",
+   "namespace": "decisions",
+   "title": "Cyclic lexer cache",
+   "summary": "The shader drains shipment while epoch batches nested semaphore. Check column first.",
+   "atoms": [
+    "shader drains shipment"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 123,
+   "project": "stargazer-app",
+   "namespace": "decisions",
+   "title": "Unified compiler payload",
+   "summary": "The parser rotates tokenizer while inventory mirrors binary proxy. Check shipment first.",
+   "atoms": [
+    "parser rotates tokenizer"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 124,
+   "project": "acme-store",
+   "namespace": "notes",
+   "title": "Rigid slope icon",
+   "summary": "Module bunch registers era, whereas scanner tastes bytewise abstract. Inspect pointer initially.",
+   "atoms": [
+    "bunch registers era"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 125,
+   "project": "acme-api",
+   "namespace": "notes",
+   "title": "Shared gradient row",
+   "summary": "The selector prunes tree while basket mirrors ordered footer. Check cursor first.",
+   "atoms": [],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 126,
+   "project": "stargazer-app",
+   "namespace": "notes",
+   "title": "Frozen pipeline mesh",
+   "summary": "The epoch drains tracker while column splits strict replica. Check carrier first.",
+   "atoms": [
+    "epoch drains tracker"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 127,
+   "project": "acme-store",
+   "namespace": "project",
+   "title": "Closed solver timetabler",
+   "summary": "Module manifest spins translator, whereas milestone redrafts capped icon. Inspect assembly initially.",
+   "atoms": [
+    "manifest spins translator"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  },
+  {
+   "id": 128,
+   "project": "acme-api",
+   "namespace": "project",
+   "title": "Unified basket token",
+   "summary": "The runner hydrates sampler while queue seeds partial emitter. Check sprite first.",
+   "atoms": [
+    "runner hydrates sampler"
+   ],
+   "pinned": false,
+   "expected": "normal",
+   "dup_of": null
+  }
+ ]
+}

@@ -1,0 +1,214 @@
+# memortex
+
+![memortex: a second brain for AI agents](https://raw.githubusercontent.com/shod/memortex/main/assets/brand/github-banner.png)
+
+Local memory for AI coding agents that builds itself.
+
+A background daemon reads your Claude Code and Codex sessions, turns them into short search cards
+with a cheap LLM, and serves them to any agent over MCP. You do not write notes, and the
+agent does not have to remember to save anything. Secrets are masked before they reach
+the database or the LLM.
+
+## Why
+
+Each new agent session starts from zero. The agent does not know your projects, your past
+decisions or the bugs you already fixed. Claude Code also deletes old session files after
+30 days, so this history is lost.
+
+memortex keeps that history and makes it searchable:
+
+- **It works on its own.** After you install it, the daemon collects finished sessions in the
+  background. Nobody has to call a "save" tool.
+- **It keeps your old history.** On the first start it reads the sessions that are already on
+  disk.
+- **Search is fast and local.** SQLite FTS5 with BM25, card importance and freshness. No
+  embeddings, no network and no LLM call at search time.
+- **Secrets stay out.** Tokens, keys and passwords are replaced with `[REDACTED:<type>]`
+  before the text goes to the database, the LLM, a log or an export.
+- **Costs are under control.** Daily limits on cards and on money. Each card records its model,
+  tokens and cost.
+
+## How it works
+
+```text
+Claude Code (~/.claude/projects) and Codex (~/.codex/sessions) session files
+        │  collector: incremental read, split into dialogs and runs
+        ▼
+   secret masking ──► queue ──► cheap LLM (claude -p or Anthropic API) ──► cards
+                                                                            │
+                                SQLite + FTS5 (one local file) ◄────────────┘
+                                         │
+        ┌──────────────┬─────────────────┼──────────────┬──────────────┐
+        ▼              ▼                 ▼              ▼              ▼
+   MCP server     local HTTP API      terminal UI    web panel     Obsidian export
+   (any agent)    (+ SSE events)      (memortex-tui)    (memortex-panel) (Markdown vault)
+```
+
+A card has a title, a summary, keywords, likely questions, facts, entities and a link to
+the source session. The daemon links related cards and marks cards that contradict each other.
+
+## How it compares
+
+| | memortex | Agent-written memory (for example Engram) |
+|---|---|---|
+| Who writes the memory | The daemon, after each session | The agent, during the session |
+| Old sessions | Imported on the first start | Not imported |
+| Agent effort | None: the agent only searches | The agent must follow a save protocol |
+| Extra LLM calls | Yes, a cheap model, with daily limits | No |
+| Sources today | Claude Code, Codex, Markdown folders | Any agent that saves memory |
+
+Choose an agent-written memory if you want no extra LLM cost and you work in many different
+agents. Choose memortex if you want memory that fills itself from the work you already do.
+
+## Install
+
+Release builds: Windows amd64, Linux amd64 and macOS arm64 (preview, no tray app yet).
+The package commands work after the first release. All ways, upgrade and uninstall:
+[`docs/installation.md`](https://github.com/shod/memortex/blob/main/docs/installation.md).
+
+| System | Command |
+|---|---|
+| Windows (Scoop) | `scoop bucket add shod https://github.com/shod/scoop-bucket` then `scoop install shod/memortex` |
+| Windows (script) | `irm https://raw.githubusercontent.com/shod/memortex/main/scripts/install.ps1 \| iex` |
+| macOS (Homebrew) | `brew install --cask shod/tap/memortex` |
+| macOS, Linux (script) | `curl -fsSL https://raw.githubusercontent.com/shod/memortex/main/scripts/install.sh \| sh` |
+
+## Quick start
+
+1. Check the install: `memortex version`.
+2. Start the daemon: `memortex run`. On Windows, `memortex install-autostart` starts it
+   at each logon.
+3. Connect the MCP server to Claude Code:
+
+   ```text
+   claude mcp add --scope user memortex -- "<full path to memortex>" mcp
+   ```
+
+4. Start a new agent session and ask: "What did I decide about X last week?"
+
+Other agents and details: [`docs/mcp-setup.md`](https://github.com/shod/memortex/blob/main/docs/mcp-setup.md).
+
+### LLM for cards
+
+The default provider is `claude-cli`. It runs `claude -p` with the `haiku` model, so a Claude
+subscription is enough. The other provider is `anthropic-api`, which needs an API key.
+Change the provider, the model and the daily limits in the panel settings or through the
+local API (`/settings`).
+
+## MCP tools
+
+| Tool | What it does |
+|---|---|
+| `search` | Finds cards by a natural-language query, with filters by project, type and period |
+| `search_context` | The same ranked search, for the specify stage of a new feature |
+| `get_card` | Returns one full card with its facts and a link to the source |
+| `recent` | Returns the latest cards of all projects or of one project |
+| `about_me` | Returns the user profile and the active projects of the last 30 days |
+| `get_project_summary` | Returns one project in depth: path, active period, technologies, decisions, latest work |
+| `get_decisions` | Returns the decisions of a project, newest first |
+| `find_similar_features` | Finds similar features or fixes in other projects |
+| `record_outcome` | Saves the result of a finished task through the daemon |
+| `record_note` | Saves a short decision or note through the daemon |
+| `rate_card` | Marks a card as useful or wrong; search uses this mark |
+
+## Command line
+
+`memortex [--config <path>] [--data-dir <path>] [--log-level <level>] <command>`
+
+| Command | What it does |
+|---|---|
+| `run` | Runs the daemon until it is stopped (one instance per data folder) |
+| `status [--json]` | Shows whether the daemon runs, the queue, costs and card quality |
+| `stop` | Stops the running daemon and waits until it stops (exit code 5 when no daemon runs) |
+| `doctor [--json] [--llm]` | Checks why the agent does not see the memory and gives a fix for each problem ([troubleshooting](docs/setup.md#12-troubleshooting-with-memortex-doctor)) |
+| `search <query>` | Searches the cards |
+| `recent`, `decisions`, `card <id>` | Prints the latest cards, the decisions of a project, one card |
+| `note`, `rate`, `reject-link` | Saves a note, rates a card, removes a contradiction link |
+| `mcp` | Serves MCP on stdin and stdout |
+| `export` | Exports the cards to an Obsidian folder |
+| `exchange` | Runs the card exchange with your other machines now |
+| `backfill-projects` | Links old sessions and cards to projects (stop the daemon first) |
+| `install-autostart`, `uninstall-autostart` | Turns the start at logon on or off |
+| `version` | Prints the version |
+
+More programs: `memortex-tui` (terminal UI), `memortex-panel` (web panel on `127.0.0.1`) and
+`memortex-tray` (tray icon with the daemon state).
+
+Default paths:
+
+| What | Windows | Linux and macOS |
+|---|---|---|
+| Configuration | `%APPDATA%\memortex\config.toml` | `~/.config/memortex/config.toml` |
+| Data (`memortex.db`, `logs/`) | `%LOCALAPPDATA%\memortex\` | `~/.local/share/memortex/` |
+
+Environment variables: `MEMORTEX_CONFIG`, `MEMORTEX_DATA_DIR` and `MEMORTEX_LOG_LEVEL`. A flag wins over
+a variable, and a variable wins over the file.
+
+## Privacy
+
+- All data stays on your machine. Only the LLM provider and the sources you connect get
+  requests.
+- The local API listens on `127.0.0.1` only and checks a token. CORS is closed.
+- Secret masking covers common token and key formats. Tests cover each type.
+- The sessions that the daemon starts to make cards are not collected again.
+
+## Status
+
+The project is in active development and has one main user so far. Windows 11 is the main
+platform, macOS and Linux work with a few gaps (no tray on macOS, no autostart on Linux).
+
+Collected today: Claude Code sessions, Codex sessions and Markdown folders.
+
+Planned: more sources (git and Spec Kit, Cursor), a graph view of cards.
+
+## Limitations
+
+memortex does not do everything yet. Know these limits before you depend on it.
+
+- **Sources:** only Claude Code sessions, Codex sessions and Markdown folders. Other agents and
+  tools are not collected yet.
+- **MCP transport:** the MCP server uses stdio only. There is no HTTP transport.
+- **LLM for cards:** cards need the `claude` CLI (a Claude subscription) or an Anthropic API key.
+  Search itself makes no LLM calls.
+- **No graph view:** you cannot see the cards as a graph.
+- **Platforms:** Windows 11 is the main platform. Linux and macOS have no autostart at login. macOS is a
+  preview and has no `memortex-tray`.
+- **Not code-signed:** Windows SmartScreen and macOS Gatekeeper can show a warning on the first
+  start. See the
+  [troubleshooting](https://github.com/shod/memortex/blob/main/docs/installation.md#troubleshooting).
+- **One maintainer:** the project is before 1.0. A minor version can have breaking changes. See the
+  [release policy](https://github.com/shod/memortex/blob/main/docs/release-policy.md).
+
+## Build from source
+
+```bash
+mise install        # Go and all check tools in the pinned versions
+mise run setup      # git hooks (hk) and the Spec Kit CLI
+mise run check      # all checks, the same as in CI
+mise run build      # bin/memortex, bin/memortex-tui, bin/memortex-panel, bin/memortex-tray
+```
+
+## Editions
+
+This repository builds the open-source edition. It is complete and works on its own.
+Enterprise modules plug in through the extension API `ext`. How to write a module:
+[`docs/modules.md`](https://github.com/shod/memortex/blob/main/docs/modules.md).
+
+## Documentation
+
+- Why and success criteria: [`docs/intent.md`](https://github.com/shod/memortex/blob/main/docs/intent.md)
+- Requirements: [`docs/prd.md`](https://github.com/shod/memortex/blob/main/docs/prd.md)
+- Architecture: [`docs/design/architecture.md`](https://github.com/shod/memortex/blob/main/docs/design/architecture.md)
+- Install, upgrade, uninstall: [`docs/installation.md`](https://github.com/shod/memortex/blob/main/docs/installation.md)
+- MCP setup: [`docs/mcp-setup.md`](https://github.com/shod/memortex/blob/main/docs/mcp-setup.md)
+- Developer setup: [`docs/setup.md`](https://github.com/shod/memortex/blob/main/docs/setup.md)
+- Releases: [`docs/releasing.md`](https://github.com/shod/memortex/blob/main/docs/releasing.md)
+- Release policy (versions, upgrade, rollback): [`docs/release-policy.md`](https://github.com/shod/memortex/blob/main/docs/release-policy.md)
+- Changes: [`CHANGELOG.md`](https://github.com/shod/memortex/blob/main/CHANGELOG.md)
+- Contributing: [`CONTRIBUTING.md`](https://github.com/shod/memortex/blob/main/CONTRIBUTING.md)
+- Security: [`SECURITY.md`](https://github.com/shod/memortex/blob/main/SECURITY.md)
+- Code of Conduct: [`CODE_OF_CONDUCT.md`](https://github.com/shod/memortex/blob/main/CODE_OF_CONDUCT.md)
+
+## License
+
+[MIT](https://github.com/shod/memortex/blob/main/LICENSE)

@@ -1,0 +1,37 @@
+{
+  "cards": [
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for note",
+          "type": "fact"
+        }
+      ],
+      "card_type": "note",
+      "confidence": 0.9,
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "note"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this note card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for note card, long enough to pass the minimum length check.",
+      "title": "Note with an unknown field"
+    }
+  ],
+  "skip": false,
+  "skip_reason": null
+}

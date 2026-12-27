@@ -1,0 +1,49 @@
+╭─ memortex-tui  1 Search  2 Recent  3 Status  ── ● connected 127.0.0.1:47821 ─╮
+│ ╭──────────────────────────────────────────────────────────────────────────╮ │
+│ │ /                                                              4 results │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+│   project: all ▾   type: all ▾                                 p / t filter  │
+│                                                                              │
+│   TITLE                        PROJECT    TYPE        DATE       SCORE       │
+│ ▌ 🚀 Launch notes              acme-store ○ note      2026-11-08 ▮▮▮▮▯ 0.88  │
+│   検索の設計と実装のメモ       acme-store ○ note      2026-11-07 ▮▮▮▮▯ 0.72  │
+│   Plain ASCII title            acme-store ○ note      2026-11-01 ▮▮▯▯▯ 0.40  │
+│   検索の設計と実装のメモ検索…  acme-store ◆ decision  2026-10-30 ▮▮▯▯▯ 0.35  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰─ enter search  tab focus  p project  t type  + more  ? help  q quit ─── 1/4 ─╯
+=== recent ===
+╭─ memortex-tui  1 Search  2 Recent  3 Status  ── ● connected 127.0.0.1:47821 ─╮
+│ project  all projects ▾                                              4 cards │
+│                                                                              │
+│   today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ ▌ 🚀 Launch notes                              acme-store ○ note      10:00  │
+│   yesterday ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│   検索の設計と実装のメモ                       acme-store ○ note      11:30  │
+│   2026-11-01 (Sun) ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│   Plain ASCII title                            acme-store ○ note      09:00  │
+│   2026-10-30 (Fri) ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│   検索の設計と実装のメモ検索の設計と実装のメ…  acme-store ◆ decision  09:00  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰─ ↑↓ move  enter open  p project  ? help  q quit ─────────────────────── 1/4 ─╯

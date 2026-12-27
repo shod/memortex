@@ -1,0 +1,144 @@
+# Release build: GoReleaser runs it from .github/workflows/release.yml on a v* tag.
+# Local test without a tag and without an upload: `mise run release:snapshot` (output in dist/).
+# Platforms (issue #49): Windows amd64, Linux amd64, macOS arm64.
+# memortex-tray is not built for macOS: fyne.io/systray needs CGO there (NFR-04, feature 021).
+version: 2
+
+project_name: memortex
+
+env:
+  - CGO_ENABLED=0
+  # The core builds alone, without go.work and without any nested module (FR-020).
+  - GOWORK=off
+
+before:
+  hooks:
+    - go mod download
+
+builds:
+  - id: memortex
+    main: ./cmd/memortex
+    binary: memortex
+    flags: [-trimpath]
+    # The same version stamp as `mise run build`, so `memortex version` shows the tag.
+    ldflags:
+      - &ldflags >-
+        -s -w
+        -X github.com/shod/memortex/internal/version.Version={{ .Version }}
+        -X github.com/shod/memortex/internal/version.Commit={{ .ShortCommit }}
+        -X github.com/shod/memortex/internal/version.BuildDate={{ .Date }}
+    goos: [windows, linux, darwin]
+    goarch: [amd64, arm64]
+    ignore: &no-extra-targets
+      - { goos: windows, goarch: arm64 }
+      - { goos: linux, goarch: arm64 }
+      - { goos: darwin, goarch: amd64 }
+  - id: memortex-tui
+    main: ./cmd/memortex-tui
+    binary: memortex-tui
+    flags: [-trimpath]
+    ldflags: [*ldflags]
+    goos: [windows, linux, darwin]
+    goarch: [amd64, arm64]
+    ignore: *no-extra-targets
+  - id: memortex-panel
+    main: ./cmd/memortex-panel
+    binary: memortex-panel
+    flags: [-trimpath]
+    ldflags: [*ldflags]
+    goos: [windows, linux, darwin]
+    goarch: [amd64, arm64]
+    ignore: *no-extra-targets
+  # Windows: GUI subsystem, no console window (R13).
+  - id: memortex-tray-windows
+    main: ./cmd/memortex-tray
+    binary: memortex-tray
+    flags: [-trimpath]
+    ldflags:
+      - *ldflags
+      - -H=windowsgui
+    goos: [windows]
+    goarch: [amd64]
+  - id: memortex-tray-linux
+    main: ./cmd/memortex-tray
+    binary: memortex-tray
+    flags: [-trimpath]
+    ldflags: [*ldflags]
+    goos: [linux]
+    goarch: [amd64]
+
+archives:
+  - id: memortex
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    # macOS has no memortex-tray yet, so its archive has 3 binaries, not 4.
+    allow_different_binary_count: true
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - README.md
+      - docs/installation.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs"
+      - "^test"
+      - "^chore"
+      - "^ci"
+      - "^style"
+
+# The release goes to the repository of the git remote "origin", so the same file
+# works for a staging repository and for production. Staging and production differ only
+# in the variables below (set in Settings > Variables of the GitHub repository).
+release:
+  # v1.0.0-rc1 and similar tags become a pre-release.
+  prerelease: auto
+
+# PACKAGES_TOKEN: a GitHub token with write access to the Scoop bucket and the Homebrew tap.
+# Without the token, GoReleaser does not publish the manifests (the release itself still works).
+# Optional variables (defaults are the production names):
+#   MEMORTEX_REPO            owner/name of the code repository (default shod/memortex), for the homepage
+#   MEMORTEX_PACKAGES_OWNER  owner of the Scoop bucket and the Homebrew tap (default shod)
+#   MEMORTEX_SCOOP_BUCKET    Scoop bucket repository (default scoop-bucket)
+#   MEMORTEX_HOMEBREW_TAP    Homebrew tap repository (default homebrew-tap)
+scoops:
+  - name: memortex
+    repository:
+      owner: '{{ envOrDefault "MEMORTEX_PACKAGES_OWNER" "shod" }}'
+      name: '{{ envOrDefault "MEMORTEX_SCOOP_BUCKET" "scoop-bucket" }}'
+      token: '{{ .Env.PACKAGES_TOKEN }}'
+    homepage: 'https://github.com/{{ envOrDefault "MEMORTEX_REPO" "shod/memortex" }}'
+    description: Local second brain for AI agents (daemon, TUI, panel, tray).
+    skip_upload: '{{ if eq (envOrDefault "PACKAGES_TOKEN" "") "" }}true{{ else }}auto{{ end }}'
+    commit_msg_template: "chore(scoop): memortex {{ .Tag }}"
+
+homebrew_casks:
+  - name: memortex
+    repository:
+      owner: '{{ envOrDefault "MEMORTEX_PACKAGES_OWNER" "shod" }}'
+      name: '{{ envOrDefault "MEMORTEX_HOMEBREW_TAP" "homebrew-tap" }}'
+      token: '{{ .Env.PACKAGES_TOKEN }}'
+    directory: Casks
+    homepage: 'https://github.com/{{ envOrDefault "MEMORTEX_REPO" "shod/memortex" }}'
+    description: Local second brain for AI agents (daemon, TUI, panel).
+    # Without this list, the cask links a binary named after the project, which does not exist.
+    binaries: [memortex, memortex-tui, memortex-panel]
+    skip_upload: '{{ if eq (envOrDefault "PACKAGES_TOKEN" "") "" }}true{{ else }}auto{{ end }}'
+    commit_msg_template: "chore(brew): memortex {{ .Tag }}"
+    # The binaries are not signed or notarized: remove the quarantine attribute,
+    # otherwise macOS Gatekeeper blocks them.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}"]
+          end

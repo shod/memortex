@@ -1,0 +1,25 @@
+{
+  "is_error": false,
+  "structured": {
+    "cards": [
+      {
+        "date": "2026-11-29",
+        "id": 6,
+        "project": "",
+        "summary": "Prefers small deploys with a retry plan.",
+        "title": "Working style",
+        "type": "person"
+      },
+      {
+        "date": "2026-11-26",
+        "id": 3,
+        "project": "",
+        "summary": "Team notes about deploy and retry: Deploy retry budget",
+        "title": "Deploy retry budget",
+        "type": "note"
+      }
+    ],
+    "count": 2,
+    "query": "deploy retry"
+  }
+}

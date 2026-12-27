@@ -1,0 +1,2 @@
+log_max_size_mb  = 0
+shutdown_timeout = "500ms"

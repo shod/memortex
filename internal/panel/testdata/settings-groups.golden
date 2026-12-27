@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"historyCacheSize":0,"allowEval":false}'>
+<title>Settings - memortex panel</title>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="stylesheet" href="/static/panel.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/live.js" defer></script>
+</head>
+<body hx-boost="true">
+<div class="shell">
+<div class="side">
+<p class="side-name"><img src="/static/logo-mark.png" alt="" width="32" height="32"><span><span class="mono">memortex</span> <span class="mono faint">panel</span></span></p>
+<div class="side-nav">
+<nav class="nav">
+<a href="/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>Summary</a>
+<a href="/search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>Search</a>
+<a href="/feed"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Feed</a>
+<a href="/quality"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.2 7.2 10l3.3-3.8"/></svg>Quality</a>
+<a href="/sources"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Sources</a>
+<a href="/queue"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14V7M14 14V2"/></svg>Queue and cost</a>
+<a href="/settings" aria-current="page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg>Settings</a>
+</nav>
+</div>
+<aside id="side-status" class="side-status" hx-get="/parts/side-status" hx-trigger="brain:daemon from:body, brain:sync.started from:body, brain:sync.finished from:body, brain:reload from:body" hx-swap="outerHTML"><p>Daemon: <span class="state state-ok">running</span></p><p>Sync: <span class="state state-ok">running</span></p><p class="mono">127.0.0.1:47900</p></aside>
+</div>
+<div class="main">
+<div id="status-banner" class="notice notice-fail" hx-get="/parts/status-banner" hx-trigger="brain:daemon from:body, brain:budget.exhausted from:body, brain:reload from:body" hx-swap="outerHTML" hidden></div>
+<header class="page-head">
+<h1>Settings</h1>
+
+</header>
+<main>
+<section class="panel info" aria-labelledby="info-title">
+<div class="panel-head"><h2 id="info-title">Files and locations</h2></div>
+<div class="panel-body">
+<p>info: not available (update the daemon)</p>
+</div>
+</section>
+<form method="post" action="/settings" hx-boost="false" class="settings">
+<div class="settings-count"><span class="muted">2 settings differ from their defaults.</span><button type="submit" class="primary">Save</button></div>
+<section class="panel">
+<div class="panel-head"><h2>LLM</h2></div>
+<div class="panel-body">
+<div id="setting-llm.provider" class="setting">
+<div class="setting-text">
+<label for="field-llm.provider">llm.provider</label>
+<p class="meta mono muted">Default: claude-cli · Values: claude-cli, anthropic-api</p>
+</div>
+<div class="setting-control">
+<select id="field-llm.provider" name="llm.provider"><option value="claude-cli" selected>claude-cli</option><option value="anthropic-api">anthropic-api</option></select>
+<input type="hidden" name="shown.llm.provider" value="claude-cli">
+<button type="submit" name="reset" value="llm.provider" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-llm.model" class="setting">
+<div class="setting-text">
+<label for="field-llm.model">llm.model</label>
+<p class="meta mono muted">Default: haiku</p>
+</div>
+<div class="setting-control">
+<span class="state state-changed">changed</span>
+<input id="field-llm.model" type="text" name="llm.model" value="sonnet" class="changed">
+<input type="hidden" name="shown.llm.model" value="sonnet">
+<button type="submit" name="reset" value="llm.model" class="ghost">Reset to default</button>
+</div>
+</div>
+<div id="setting-llm.timeout_s" class="setting">
+<div class="setting-text">
+<label for="field-llm.timeout_s">llm.timeout_s</label>
+<p class="meta mono muted">Default: 300 · Range: 30 to 1800</p>
+</div>
+<div class="setting-control">
+<input id="field-llm.timeout_s" type="number" step="1" min="30" max="1800" name="llm.timeout_s" value="300">
+<input type="hidden" name="shown.llm.timeout_s" value="300">
+<button type="submit" name="reset" value="llm.timeout_s" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-llm.max_card_chars" class="setting">
+<div class="setting-text">
+<label for="field-llm.max_card_chars">llm.max_card_chars</label>
+<p class="meta mono muted">Default: 12000 · Range: 2000 to 100000</p>
+</div>
+<div class="setting-control">
+<input id="field-llm.max_card_chars" type="number" step="1" min="2000" max="100000" name="llm.max_card_chars" value="12000">
+<input type="hidden" name="shown.llm.max_card_chars" value="12000">
+<button type="submit" name="reset" value="llm.max_card_chars" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Cost and limits</h2></div>
+<div class="panel-body">
+<div id="setting-llm.price_in_usd_per_mtok" class="setting">
+<div class="setting-text">
+<label for="field-llm.price_in_usd_per_mtok">llm.price_in_usd_per_mtok</label>
+<p class="meta mono muted">Default: 0.1 · Range: 0 to 100</p>
+</div>
+<div class="setting-control">
+<input id="field-llm.price_in_usd_per_mtok" type="number" step="any" min="0" max="100" name="llm.price_in_usd_per_mtok" value="0.1">
+<input type="hidden" name="shown.llm.price_in_usd_per_mtok" value="0.1">
+<button type="submit" name="reset" value="llm.price_in_usd_per_mtok" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-llm.price_out_usd_per_mtok" class="setting">
+<div class="setting-text">
+<label for="field-llm.price_out_usd_per_mtok">llm.price_out_usd_per_mtok</label>
+<p class="meta mono muted">Default: 0.5 · Range: 0 to 500</p>
+</div>
+<div class="setting-control">
+<input id="field-llm.price_out_usd_per_mtok" type="number" step="any" min="0" max="500" name="llm.price_out_usd_per_mtok" value="0.5">
+<input type="hidden" name="shown.llm.price_out_usd_per_mtok" value="0.5">
+<button type="submit" name="reset" value="llm.price_out_usd_per_mtok" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-budget.daily_cards" class="setting">
+<div class="setting-text">
+<label for="field-budget.daily_cards">budget.daily_cards</label>
+<p class="meta mono muted">Default: 300 · Range: 1 to 10000</p>
+</div>
+<div class="setting-control">
+<input id="field-budget.daily_cards" type="number" step="1" min="1" max="10000" name="budget.daily_cards" value="300">
+<input type="hidden" name="shown.budget.daily_cards" value="300">
+<button type="submit" name="reset" value="budget.daily_cards" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-budget.daily_usd" class="setting">
+<div class="setting-text">
+<label for="field-budget.daily_usd">budget.daily_usd</label>
+<p class="meta mono muted">Default: 1 · Range: 0 to 1000</p>
+</div>
+<div class="setting-control">
+<input id="field-budget.daily_usd" type="number" step="any" min="0" max="1000" name="budget.daily_usd" value="1">
+<input type="hidden" name="shown.budget.daily_usd" value="1">
+<button type="submit" name="reset" value="budget.daily_usd" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-contradict.daily_usd" class="setting">
+<div class="setting-text">
+<label for="field-contradict.daily_usd">contradict.daily_usd</label>
+<p class="meta mono muted">Default: 0.2 · Range: 0 to 100</p>
+</div>
+<div class="setting-control">
+<input id="field-contradict.daily_usd" type="number" step="any" min="0" max="100" name="contradict.daily_usd" value="0.2">
+<input type="hidden" name="shown.contradict.daily_usd" value="0.2">
+<button type="submit" name="reset" value="contradict.daily_usd" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Search</h2></div>
+<div class="panel-body">
+<div id="setting-search.top_k" class="setting">
+<div class="setting-text">
+<label for="field-search.top_k">search.top_k</label>
+<p class="meta mono muted">Default: 8 · Range: 1 to 50</p>
+</div>
+<div class="setting-control">
+<span class="state state-changed">changed</span>
+<input id="field-search.top_k" type="number" step="1" min="1" max="50" name="search.top_k" value="12" class="changed">
+<input type="hidden" name="shown.search.top_k" value="12">
+<button type="submit" name="reset" value="search.top_k" class="ghost">Reset to default</button>
+</div>
+</div>
+<div id="setting-search.half_life_days" class="setting">
+<div class="setting-text">
+<label for="field-search.half_life_days">search.half_life_days</label>
+<p class="meta mono muted">Default: 120 · Range: 1 to 3650</p>
+</div>
+<div class="setting-control">
+<input id="field-search.half_life_days" type="number" step="1" min="1" max="3650" name="search.half_life_days" value="120">
+<input type="hidden" name="shown.search.half_life_days" value="120">
+<button type="submit" name="reset" value="search.half_life_days" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Sessions and cards</h2></div>
+<div class="panel-body">
+<div id="setting-cc.idle_minutes" class="setting">
+<div class="setting-text">
+<label for="field-cc.idle_minutes">cc.idle_minutes</label>
+<p class="meta mono muted">Default: 30 · Range: 1 to 10080</p>
+</div>
+<div class="setting-control">
+<input id="field-cc.idle_minutes" type="number" step="1" min="1" max="10080" name="cc.idle_minutes" value="30">
+<input type="hidden" name="shown.cc.idle_minutes" value="30">
+<button type="submit" name="reset" value="cc.idle_minutes" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-cc.min_user_turns" class="setting">
+<div class="setting-text">
+<label for="field-cc.min_user_turns">cc.min_user_turns</label>
+<p class="meta mono muted">Default: 2 · Range: 0 to 1000</p>
+</div>
+<div class="setting-control">
+<input id="field-cc.min_user_turns" type="number" step="1" min="0" max="1000" name="cc.min_user_turns" value="2">
+<input type="hidden" name="shown.cc.min_user_turns" value="2">
+<button type="submit" name="reset" value="cc.min_user_turns" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-cc.min_chars" class="setting">
+<div class="setting-text">
+<label for="field-cc.min_chars">cc.min_chars</label>
+<p class="meta mono muted">Default: 500 · Range: 0 to 1000000</p>
+</div>
+<div class="setting-control">
+<input id="field-cc.min_chars" type="number" step="1" min="0" max="1000000" name="cc.min_chars" value="500">
+<input type="hidden" name="shown.cc.min_chars" value="500">
+<button type="submit" name="reset" value="cc.min_chars" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-cc.run_min_tool_calls" class="setting">
+<div class="setting-text">
+<label for="field-cc.run_min_tool_calls">cc.run_min_tool_calls</label>
+<p class="meta mono muted">Default: 40 · Range: 1 to 100000</p>
+</div>
+<div class="setting-control">
+<input id="field-cc.run_min_tool_calls" type="number" step="1" min="1" max="100000" name="cc.run_min_tool_calls" value="40">
+<input type="hidden" name="shown.cc.run_min_tool_calls" value="40">
+<button type="submit" name="reset" value="cc.run_min_tool_calls" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-cc.run_min_minutes" class="setting">
+<div class="setting-text">
+<label for="field-cc.run_min_minutes">cc.run_min_minutes</label>
+<p class="meta mono muted">Default: 30 · Range: 1 to 10080</p>
+</div>
+<div class="setting-control">
+<input id="field-cc.run_min_minutes" type="number" step="1" min="1" max="10080" name="cc.run_min_minutes" value="30">
+<input type="hidden" name="shown.cc.run_min_minutes" value="30">
+<button type="submit" name="reset" value="cc.run_min_minutes" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-contradict.max_pairs" class="setting">
+<div class="setting-text">
+<label for="field-contradict.max_pairs">contradict.max_pairs</label>
+<p class="meta mono muted">Default: 3 · Range: 0 to 10</p>
+</div>
+<div class="setting-control">
+<input id="field-contradict.max_pairs" type="number" step="1" min="0" max="10" name="contradict.max_pairs" value="3">
+<input type="hidden" name="shown.contradict.max_pairs" value="3">
+<button type="submit" name="reset" value="contradict.max_pairs" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Quality</h2></div>
+<div class="panel-body">
+<div id="setting-quality.thin_chars" class="setting">
+<div class="setting-text">
+<label for="field-quality.thin_chars">quality.thin_chars</label>
+<p class="meta mono muted">Default: 40 · Range: 0 to 500</p>
+</div>
+<div class="setting-control">
+<input id="field-quality.thin_chars" type="number" step="1" min="0" max="500" name="quality.thin_chars" value="40">
+<input type="hidden" name="shown.quality.thin_chars" value="40">
+<button type="submit" name="reset" value="quality.thin_chars" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-quality.dup_threshold_pct" class="setting">
+<div class="setting-text">
+<label for="field-quality.dup_threshold_pct">quality.dup_threshold_pct</label>
+<p class="meta mono muted">Default: 80 · Range: 50 to 100</p>
+</div>
+<div class="setting-control">
+<input id="field-quality.dup_threshold_pct" type="number" step="1" min="50" max="100" name="quality.dup_threshold_pct" value="80">
+<input type="hidden" name="shown.quality.dup_threshold_pct" value="80">
+<button type="submit" name="reset" value="quality.dup_threshold_pct" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-quality.unused_days" class="setting">
+<div class="setting-text">
+<label for="field-quality.unused_days">quality.unused_days</label>
+<p class="meta mono muted">Default: 30 · Range: 1 to 3650</p>
+</div>
+<div class="setting-control">
+<input id="field-quality.unused_days" type="number" step="1" min="1" max="3650" name="quality.unused_days" value="30">
+<input type="hidden" name="shown.quality.unused_days" value="30">
+<button type="submit" name="reset" value="quality.unused_days" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-quality.worst_limit" class="setting">
+<div class="setting-text">
+<label for="field-quality.worst_limit">quality.worst_limit</label>
+<p class="meta mono muted">Default: 20 · Range: 1 to 200</p>
+</div>
+<div class="setting-control">
+<input id="field-quality.worst_limit" type="number" step="1" min="1" max="200" name="quality.worst_limit" value="20">
+<input type="hidden" name="shown.quality.worst_limit" value="20">
+<button type="submit" name="reset" value="quality.worst_limit" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-search.feedback_wrong_pct" class="setting">
+<div class="setting-text">
+<label for="field-search.feedback_wrong_pct">search.feedback_wrong_pct</label>
+<p class="meta mono muted">Default: 30 · Range: 0 to 100</p>
+</div>
+<div class="setting-control">
+<input id="field-search.feedback_wrong_pct" type="number" step="1" min="0" max="100" name="search.feedback_wrong_pct" value="30">
+<input type="hidden" name="shown.search.feedback_wrong_pct" value="30">
+<button type="submit" name="reset" value="search.feedback_wrong_pct" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-search.feedback_useful_pct" class="setting">
+<div class="setting-text">
+<label for="field-search.feedback_useful_pct">search.feedback_useful_pct</label>
+<p class="meta mono muted">Default: 120 · Range: 100 to 300</p>
+</div>
+<div class="setting-control">
+<input id="field-search.feedback_useful_pct" type="number" step="1" min="100" max="300" name="search.feedback_useful_pct" value="120">
+<input type="hidden" name="shown.search.feedback_useful_pct" value="120">
+<button type="submit" name="reset" value="search.feedback_useful_pct" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+<div id="setting-feedback.reason_max" class="setting">
+<div class="setting-text">
+<label for="field-feedback.reason_max">feedback.reason_max</label>
+<p class="meta mono muted">Default: 500 · Range: 50 to 2000</p>
+</div>
+<div class="setting-control">
+<input id="field-feedback.reason_max" type="number" step="1" min="50" max="2000" name="feedback.reason_max" value="500">
+<input type="hidden" name="shown.feedback.reason_max" value="500">
+<button type="submit" name="reset" value="feedback.reason_max" class="ghost" disabled>Reset to default</button>
+</div>
+</div>
+</div>
+</section>
+<div class="settings-count"><span class="muted">2 settings differ from their defaults.</span><button type="submit" class="primary">Save</button></div>
+</form>
+
+</main>
+</div>
+</div>
+</body>
+</html>

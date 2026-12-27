@@ -1,0 +1,2 @@
+# Keep line endings byte for byte: one fixture has CRLF on purpose.
+*.jsonl -text

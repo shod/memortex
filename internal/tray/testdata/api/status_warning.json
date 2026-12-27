@@ -1,0 +1,15 @@
+{
+  "state": "running",
+  "version": "0.8.0",
+  "started_at": "2026-11-08T08:00:00Z",
+  "pid": 4242,
+  "cards_total": 120,
+  "queue": {"pending": 2, "processing": 0, "failed": 1},
+  "carder": {"state": "paused_budget", "resume_at": "2026-11-09T00:00:00Z", "today_cards": 40, "today_usd": 1.0},
+  "paused": false,
+  "api": {"state": "on", "addr": "127.0.0.1:7421"},
+  "last_sync_at": "2026-11-08T09:30:00Z",
+  "warnings": [
+    {"source": "claude-code", "kind": "format", "message": "unknown session record format", "raised_at": "2026-11-08T09:00:00Z"}
+  ]
+}

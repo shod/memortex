@@ -1,0 +1,5 @@
+{"timestamp":"2026-11-27T09:00:00.000Z","type":"session_meta","payload":{"base_instructions":"Fixture base instructions.","cli_version":"0.99.0","cwd":"C:\\Projects\\demo-app","id":"00000000-0000-4000-8000-000000000012","originator":"Codex Desktop","runtime_workspace_roots":["C:\\Projects\\demo-app"],"source":"vscode"},"metadata":{"source":"fixture"}}
+{"timestamp":"2026-11-27T09:00:03.000Z","type":"turn_context","payload":{"approval_policy":"never","cwd":"C:\\Projects\\demo-app","model":"fixture-model"},"metadata":{"source":"fixture"}}
+{"timestamp":"2026-11-27T09:00:06.000Z","type":"event_msg","payload":{"turn_id":"turn-1","type":"task_started"},"metadata":{"source":"fixture"}}
+{"timestamp":"2026-11-27T09:00:09.000Z","type":"event_msg","payload":{"item":{"content":[{"text":"Hello.","type":"text"}],"type":"UserMessage"},"type":"item_completed"},"metadata":{"source":"fixture"}}
+{"timestamp":"2026-11-27T09:00:12.000Z","type":"event_msg","payload":{"item":{"content":[{"text":"Hi.","type":"text"}],"phase":"final_answer","type":"AgentMessage"},"type":"item_completed"},"metadata":{"source":"fixture"}}

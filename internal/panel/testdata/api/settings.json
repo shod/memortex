@@ -1,0 +1,2 @@
+{"settings":[{"key":"carder.daily_usd","type":"float","value":1.0,"default":1.0,"min":0,"max":100,"label":"Daily budget"},
+ {"key":"carder.model","type":"enum","value":"cheap","default":"cheap","values":["cheap","fast"],"label":"Model"}]}

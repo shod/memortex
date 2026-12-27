@@ -1,0 +1,33 @@
+{{define "search-results"}}<section id="search-results">
+{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}
+{{range .Data.Messages}}<p class="note">{{.}}</p>
+{{end}}{{if .Data.Hits}}<div class="panel">
+<div class="panel-head"><h2>Results</h2><span>score</span></div>
+<div class="panel-body">
+<ol class="hits">
+{{range .Data.Hits}}<li class="hit">
+<span class="hit-rank">{{.Rank}}</span>
+<div class="hit-card">{{template "card-row" .}}</div>
+<div class="hit-score"><span class="mono">{{score .Score}}</span><meter min="0" max="{{$.Data.MeterMax}}" value="{{.Score}}">{{score .Score}}</meter></div>
+</li>
+{{end}}</ol>
+</div>
+</div>
+{{if .Data.MoreURL}}<p class="more"><a class="more-link" href="{{.Data.MoreURL}}" hx-get="{{.Data.MoreURL}}" hx-target="#search-results" hx-swap="outerHTML" hx-push-url="true">More results</a></p>{{end}}{{else if .Data.Searched}}<p>No cards found.</p>{{end}}
+</section>{{end}}
+{{define "content"}}{{with .Data}}<form action="/search" method="get" class="search-form panel">
+<label>Query <input type="search" name="q" maxlength="1000" value="{{.Data.Query}}"></label>
+<label>Project <select name="project">
+<option value="">all projects</option>
+{{$sel := .Data.Project}}{{range .Data.Projects}}<option value="{{.}}"{{if eq . $sel}} selected{{end}}>{{.}}</option>
+{{end}}</select></label>
+<label>Type <select name="type">
+<option value="">all types</option>
+{{$ty := .Data.Type}}{{range .Data.Types}}<option value="{{.}}"{{if eq . $ty}} selected{{end}}>{{.}}</option>
+{{end}}</select></label>
+<label>From <input type="date" name="from" value="{{.Data.From}}"></label>
+<label>To <input type="date" name="to" value="{{.Data.To}}"></label>
+<button type="submit" class="primary">Search</button>
+</form>
+{{template "search-results" .}}
+{{end}}{{end}}

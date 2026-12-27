@@ -1,0 +1,69 @@
+{{/* sources-list: the sync bar and the "Collectors" panel and the "Internal sources" panel. A source of an off collector shows no sync state, error, warning or button. @modified-by T036, T024, T003 @spec FR-035 */}}
+{{define "sources-list"}}<section id="sources-list" hx-get="/parts/sources-list" hx-trigger="brain:sync.started from:body, brain:sync.finished from:body, brain:warning from:body, brain:reload from:body" hx-swap="outerHTML">
+{{if .Msg}}<p class="notice" role="status">{{.Msg}}</p>{{end}}
+{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}
+{{if .Data.Paused}}<div class="notice sync-bar" role="status">
+<span>Syncing is paused. No source will sync until you resume.</span>
+<div class="sync-actions">
+<form action="/resume" method="post" hx-post="/resume" hx-target="#sources-list" hx-swap="outerHTML"><button type="submit" class="primary">Resume</button></form>
+<form action="/sync" method="post" hx-post="/sync" hx-target="#sources-list" hx-swap="outerHTML"><input type="hidden" name="source" value=""><button type="submit" disabled>Sync all sources</button></form>
+</div>
+</div>
+{{else}}<div class="sync-bar">
+<div class="sync-actions">
+<form action="/pause" method="post" hx-post="/pause" hx-target="#sources-list" hx-swap="outerHTML"><button type="submit">Pause</button></form>
+<form action="/sync" method="post" hx-post="/sync" hx-target="#sources-list" hx-swap="outerHTML"><input type="hidden" name="source" value=""><button type="submit" class="primary">Sync all sources</button></form>
+</div>
+</div>
+{{end}}<section class="panel">
+<div class="panel-head"><h2>Collectors</h2><span class="mono muted">{{if .Data.Paused}}<span class="state state-warn">Paused</span> {{end}}{{len .Data.Rows}}</span></div>
+<div class="panel-body">
+{{if or .Data.Rows .Data.OffNoSource}}<div class="table-wrap"><table>
+<thead><tr><th scope="col">Source</th><th scope="col">State</th><th scope="col">Interval</th><th scope="col">Last sync</th><th scope="col">Result</th><th scope="col">Warnings</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+<tbody>
+{{range .Data.Rows}}{{$off := .DisabledByConfig}}<tr>
+<td><div class="source-main"><span class="source-name">{{.Name}}</span> <span class="meta muted">{{.Kind}}</span></div></td>
+<td>{{if $off}}{{template "state" stateOf "disabled (config)"}}{{else if .Enabled}}{{template "state" stateOf "enabled"}}{{else}}{{template "state" stateOf "disabled"}}{{end}}</td>
+<td class="mono">{{.Interval}}</td>
+{{with .LastSync}}<td class="mono">{{if .FinishedAt}}{{date .FinishedAt.Time}}{{else}}{{date .StartedAt.Time}}{{end}}</td>
+<td>{{if $off}}{{template "sync-counts" .}}{{else}}{{if .FinishedAt}}{{template "state" stateOf .Status}}{{template "sync-counts" .}}{{else}}<span class="state state-ok">syncing</span>{{end}}{{if .Error}}<div class="meta muted">{{.Error}}</div>{{end}}{{end}}</td>{{else}}<td class="faint">-</td>
+<td>{{template "state" stateOf "never synced"}}</td>{{end}}
+<td>{{if $off}}<span class="faint">-</span>{{else}}{{range .Warnings}}<div class="warning">{{.Kind}}: {{.Message}} <span class="meta muted">{{date .RaisedAt.Time}}</span></div>{{else}}<span class="faint">-</span>{{end}}{{end}}</td>
+<td>{{if and .Enabled (not $off)}}<form action="/sync" method="post" hx-post="/sync" hx-target="#sources-list" hx-swap="outerHTML"><input type="hidden" name="source" value="{{.Name}}"><button type="submit"{{if $.Data.Paused}} disabled{{end}}>Sync now</button></form>{{end}}</td>
+</tr>
+{{with .Stored}}<tr><td colspan="7" class="meta muted">{{template "off-stored" .}}</td></tr>
+{{end}}{{end}}{{range .Data.OffNoSource}}<tr>
+<td><div class="source-main"><span class="source-name">-</span> <span class="meta muted">{{.Kind}}</span></div></td>
+<td>{{template "state" stateOf "disabled (config)"}}</td>
+<td class="faint">-</td>
+<td class="faint">-</td>
+<td>no source yet</td>
+<td class="faint">-</td>
+<td></td>
+</tr>
+{{end}}</tbody>
+</table></div>{{else if not .Data.Internal}}<p>No sources yet.</p>{{else}}<p>No collectors yet.</p>{{end}}
+</div>
+</section>
+{{if .Data.Internal}}<section class="panel">
+<div class="panel-head"><h2>Internal sources</h2><span class="mono muted">{{len .Data.Internal}}</span></div>
+<div class="panel-body">
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Source</th><th scope="col">State</th><th scope="col">Cards</th><th scope="col">Last write</th><th scope="col">Warnings</th></tr></thead>
+<tbody>
+{{range .Data.Internal}}<tr>
+<td><div class="source-main"><span class="source-name">{{.Name}}</span> <span class="meta muted">{{.Kind}}</span></div></td>
+<td>{{template "state" stateOf "internal"}}</td>
+<td class="mono">{{.Cards}}</td>
+<td>{{with .LastWriteAt}}<span class="mono">{{date .Time}}</span>{{else}}<span class="faint">no writes yet</span>{{end}}</td>
+<td>{{range .Warnings}}<div class="warning">{{.Kind}}: {{.Message}} <span class="meta muted">{{date .RaisedAt.Time}}</span></div>{{else}}<span class="faint">-</span>{{end}}</td>
+</tr>
+{{end}}</tbody>
+</table></div>
+</div>
+</section>
+{{end}}</section>{{end}}
+{{/* sync-counts: the counters of the last sync. Input: a SyncInfo. @created-by T024 */}}
+{{define "sync-counts"}}<div class="meta muted">items {{.ItemsNew}} · segments {{.SegmentsNew}} · cards {{.CardsCreated}} · parse errors {{.ParseErrors}}</div>{{end}}
+{{define "content"}}{{template "sources-list" .Data}}
+{{end}}

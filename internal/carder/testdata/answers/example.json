@@ -1,0 +1,40 @@
+{
+  "skip": false,
+  "skip_reason": null,
+  "cards": [
+    {
+      "card_type": "error_fix",
+      "title": "TripBOT: the Telegram webhook kept failing because it waited for the LLM synchronously",
+      "summary": "The bot stopped replying: the webhook handler waited synchronously for the LLM answer, Telegram dropped the request and retried the update. We decided to answer Telegram with 200 OK at once and process updates through a Redis queue; the LLM HTTP client timeout was raised to 60 s. Deploy and verification are left to the user.",
+      "keywords": [
+        "tripbot", "bot", "bots", "telegram", "webhook", "webhooks",
+        "timeout", "timeouts", "context deadline exceeded", "queue", "queues", "redis",
+        "worker", "workers", "error", "errors"
+      ],
+      "questions": [
+        "why did the tripbot bot stop replying in telegram?",
+        "how was the telegram webhook failure fixed?",
+        "where are telegram updates processed in tripbot?",
+        "what is the timeout of the LLM HTTP client in the bot?"
+      ],
+      "atoms": [
+        { "type": "error",    "text": "context deadline exceeded (Client.Timeout exceeded while awaiting headers)" },
+        { "type": "decision", "text": "answer Telegram with 200 OK at once and move the processing to a queue" },
+        { "type": "fix",      "text": "the webhook answers 200 at once, the update goes to the Redis queue updates, a worker processes it" },
+        { "type": "config",   "text": "Raised the LLM HTTP client timeout to 60s" },
+        { "type": "fact",     "text": "Bot token: [REDACTED:telegram_token]" },
+        { "type": "todo",     "text": "I will deploy it and check later" }
+      ],
+      "entities": [
+        { "kind": "tech",  "name": "telegram bot api" },
+        { "kind": "tech",  "name": "redis" },
+        { "kind": "topic", "name": "webhook" },
+        { "kind": "topic", "name": "task queue" },
+        { "kind": "file",  "name": "internal/bot/webhook.go" },
+        { "kind": "file",  "name": "internal/queue/worker.go" }
+      ],
+      "importance": 2,
+      "project_hint": "tripbot"
+    }
+  ]
+}

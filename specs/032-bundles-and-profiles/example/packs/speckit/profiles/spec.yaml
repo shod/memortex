@@ -1,0 +1,14 @@
+version: 1
+id: spec
+profile_version: 1
+title: Spec Kit feature specification
+instructions: |
+  The record is a Spec Kit feature specification (spec.md). It describes what the
+  feature does and why, not how.
+  - Make one requirement card per FR-n or NFR-n. Put the ID first in the title.
+  - Make one acceptance card per user story, with its acceptance scenarios and the
+    SC-n success criteria that it covers.
+  - Make an open-question card for each [NEEDS CLARIFICATION] marker or open point.
+  - Make a decision card for each answer in the Clarifications section.
+  Keep the feature number and name (for example 032-bundles-and-profiles) in every card.
+card_types: [requirement, acceptance, open-question, decision]

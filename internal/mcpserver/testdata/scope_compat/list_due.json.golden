@@ -1,0 +1,46 @@
+{
+  "is_error": false,
+  "structured": {
+    "counts": {
+      "bad_dates": 0,
+      "due_today": 0,
+      "overdue": 2,
+      "stalled": 0,
+      "upcoming": 0
+    },
+    "days": 30,
+    "items": [
+      {
+        "changed": "2026-11-29",
+        "days_late": 1,
+        "due_date": "2026-11-28",
+        "marks": [
+          "overdue"
+        ],
+        "next_action": "ship the private deploy",
+        "owner": "oleg",
+        "path": "plans/personal-release.md",
+        "scope": "personal",
+        "source": "scope-notes",
+        "title": "plans/personal-release.md"
+      },
+      {
+        "changed": "2026-11-29",
+        "days_late": 1,
+        "due_date": "2026-11-28",
+        "marks": [
+          "overdue"
+        ],
+        "next_action": "ship the team deploy",
+        "owner": "oleg",
+        "path": "plans/team-release.md",
+        "scope": "team",
+        "source": "scope-notes",
+        "title": "plans/team-release.md"
+      }
+    ],
+    "scope": "all",
+    "today": "2026-11-29",
+    "total": 2
+  }
+}

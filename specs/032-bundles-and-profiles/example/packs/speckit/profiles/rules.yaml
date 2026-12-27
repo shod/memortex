@@ -1,0 +1,20 @@
+version: 1
+rules:
+  - glob: "specs/*/spec.md"
+    profile: spec
+  - glob: "specs/*/plan.md"
+    profile: plan
+  - glob: "specs/*/research.md"
+    profile: plan
+  - glob: "specs/*/data-model.md"
+    profile: plan
+  - glob: "specs/*/tasks.md"
+    profile: tasks
+  - glob: "specs/*/contracts/*.md"
+    profile: contract
+  - glob: "specs/*/reviews/*.md"
+    profile: review
+  - glob: "specs/*/quickstart.md"
+    profile: quickstart
+  - glob: "specs/*/checklists/*.md"
+    profile: quickstart

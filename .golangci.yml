@@ -1,0 +1,64 @@
+# golangci-lint v2. Linters are chosen on purpose (dev-quality-gates: "choose linters deliberately").
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard            # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - depguard                 # core must not import nested modules (FR-020)
+    - bodyclose                # unclosed HTTP response bodies (API, LLM client)
+    - contextcheck
+    - errorlint                # correct handling of wrapped errors
+    - gocritic
+    - gosec                    # security: paths, exec, file permissions
+    - misspell
+    - noctx                    # HTTP requests without a context
+    - nolintlint               # //nolint only with a reason and a specific linter
+    - rowserrcheck             # rows.Err() after iteration
+    - sqlclosecheck            # closing of rows/stmt
+    - unconvert
+    - unparam
+    - revive
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+    depguard:
+      rules:
+        # The core never imports the Enterprise module or the example module (FR-020, research R16).
+        core-alone:
+          files:
+            - "$all"
+            - "!**/examples/module/**"
+          deny:
+            - pkg: github.com/shod/memortex-example-module
+              desc: the core must not import the example module
+        # Only test files may use the signature gate (feature 044, T037, review round 1).
+        sigcheck-tests-only:
+          files:
+            - "$all"
+            - "!$test"
+          deny:
+            - pkg: github.com/shod/memortex/internal/sigcheck
+              desc: only test files may import the signature gate
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec, unparam]
+
+formatters:
+  enable:
+    - gofumpt
+    - gci
+  settings:
+    gci:
+      # Not `localmodule`: the root and the nested modules are separate Go modules, and `localmodule`
+      # gives a different order when fmt runs from the root and when lint runs in a nested module.
+      # The prefix covers github.com/shod/memortex and every module path that starts with it.
+      sections: [standard, default, prefix(github.com/shod/memortex)]

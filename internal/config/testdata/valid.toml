@@ -1,0 +1,5 @@
+data_dir         = 'D:\brain data\tést'
+log_level        = "debug"
+log_max_size_mb  = 20
+log_max_files    = 7
+shutdown_timeout = "15s"

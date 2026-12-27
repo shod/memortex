@@ -1,0 +1,29 @@
+{
+  "is_error": false,
+  "structured": {
+    "atoms": [],
+    "date": "2026-11-26",
+    "entities": [
+      {
+        "kind": "tech",
+        "name": "deploy"
+      }
+    ],
+    "id": 4,
+    "importance": 2,
+    "keywords": "deploy retry",
+    "pinned": false,
+    "project": "",
+    "related": [],
+    "source": {
+      "location": "",
+      "record_id": "scope-personal-1",
+      "record_kind": "session",
+      "record_title": "Deploy retry private rewrite",
+      "source": "scope-claude"
+    },
+    "summary": "Personal notes about deploy and retry: Deploy retry private rewrite",
+    "title": "Deploy retry private rewrite",
+    "type": "note"
+  }
+}

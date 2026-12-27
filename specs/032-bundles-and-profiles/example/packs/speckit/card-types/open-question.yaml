@@ -1,0 +1,3 @@
+version: 1
+id: open-question
+description: A question that the spec or the plan leaves open, with who must answer it.

@@ -1,0 +1,5 @@
+version: 1
+id: speckit-team
+name: Spec Kit team bundle
+packs:
+  - speckit

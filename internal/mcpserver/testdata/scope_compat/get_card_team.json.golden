@@ -1,0 +1,49 @@
+{
+  "is_error": false,
+  "structured": {
+    "atoms": [],
+    "date": "2026-11-26",
+    "entities": [
+      {
+        "kind": "tech",
+        "name": "deploy"
+      }
+    ],
+    "id": 1,
+    "importance": 2,
+    "keywords": "deploy retry",
+    "pinned": false,
+    "project": "",
+    "related": [
+      {
+        "date": "2026-11-26",
+        "id": 5,
+        "project": "",
+        "summary": "Personal notes about deploy and retry: Deploy retry private journal",
+        "title": "Deploy retry private journal",
+        "type": "note"
+      },
+      {
+        "date": "2026-11-26",
+        "id": 2,
+        "project": "",
+        "summary": "Team notes about deploy and retry: Deploy rollback and retry checklist",
+        "title": "Deploy rollback and retry checklist",
+        "type": "note"
+      }
+    ],
+    "source": {
+      "location": "",
+      "record_id": "scope-team-1",
+      "record_kind": "session",
+      "record_title": "Deploy retry policy",
+      "source": "scope-claude"
+    },
+    "summary": "Team notes about deploy and retry: Deploy retry policy",
+    "superseded_by": [
+      4
+    ],
+    "title": "Deploy retry policy",
+    "type": "note"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "cards": [
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for run",
+          "type": "fact"
+        }
+      ],
+      "card_type": "run",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "run"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this run card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for run card, long enough to pass the minimum length check.",
+      "title": "Run summary: refactor of the card validator"
+    },
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for decision",
+          "type": "fact"
+        }
+      ],
+      "card_type": "decision",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "decision"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this decision card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for decision card, long enough to pass the minimum length check.",
+      "title": "Decision: validate answers by rune length"
+    }
+  ],
+  "skip": false,
+  "skip_reason": null
+}

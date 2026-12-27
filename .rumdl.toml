@@ -1,0 +1,18 @@
+[global]
+# Long lines in specs and the PRD are normal (tables, links).
+disable = ["MD013"]
+# Fixtures of the profile parser: they must keep their exact content (no top heading,
+# duplicate headings, fenced "##" lines, an empty file), so the linter must not rewrite them.
+# Golden notes of the Obsidian exporter: the test compares their exact bytes, and MD025 reads the
+# frontmatter `title:` as a second H1 (approved 2026-11-14, feature 020 T018).
+# Fixtures of the markdown collector: they are broken on purpose (invalid UTF-8, no top heading,
+# unclosed frontmatter) and the fixer damages them (approved 2026-11-28, feature 031 T003).
+# Git worktrees of other agent sessions: a full copy of the repository, linted in that session.
+exclude = [
+  ".specify/**",
+  ".claude/worktrees/**",
+  ".claude/skills/speckit-*/**",
+  "internal/collector/profile/testdata/**",
+  "internal/export/obsidian/testdata/**",
+  "internal/collector/markdown/testdata/**",
+]

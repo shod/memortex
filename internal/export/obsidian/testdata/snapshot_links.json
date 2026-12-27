@@ -1,0 +1,787 @@
+{
+ "Cards": [
+  {
+   "Card": {
+    "ID": 1,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Choose FTS5",
+    "Summary": "Summary of Choose FTS5",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 1,
+   "EntityIDs": [
+    1,
+    3
+   ],
+   "Links": [
+    {
+     "OtherID": 2,
+     "Relation": "related",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 8,
+     "Relation": "same_topic",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s1",
+    "RecordTitle": "Choose FTS5",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 2,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Fix lock timeout",
+    "Summary": "Summary of Fix lock timeout",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 2,
+   "EntityIDs": [
+    2,
+    4
+   ],
+   "Links": [
+    {
+     "OtherID": 3,
+     "Relation": "same_topic",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 9,
+     "Relation": "supersedes",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s2",
+    "RecordTitle": "Fix lock timeout",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 3,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Plan: export?",
+    "Summary": "Summary of Plan: export?",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 3,
+   "EntityIDs": [
+    3,
+    5
+   ],
+   "Links": [
+    {
+     "OtherID": 4,
+     "Relation": "supersedes",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 10,
+     "Relation": "caused_by",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s3",
+    "RecordTitle": "Plan: export?",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 4,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Daily notes",
+    "Summary": "Summary of Daily notes",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": null,
+   "EntityIDs": [
+    4,
+    6
+   ],
+   "Links": [
+    {
+     "OtherID": 5,
+     "Relation": "caused_by",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 11,
+     "Relation": "related",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s4",
+    "RecordTitle": "Daily notes",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 5,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Review the diff",
+    "Summary": "Summary of Review the diff",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 1,
+   "EntityIDs": [
+    5,
+    1
+   ],
+   "Links": [
+    {
+     "OtherID": 6,
+     "Relation": "related",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 12,
+     "Relation": "same_topic",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s5",
+    "RecordTitle": "Review the diff",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 6,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Cache design",
+    "Summary": "Summary of Cache design",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 2,
+   "EntityIDs": [
+    6,
+    2
+   ],
+   "Links": [
+    {
+     "OtherID": 7,
+     "Relation": "same_topic",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 13,
+     "Relation": "supersedes",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s6",
+    "RecordTitle": "Cache design",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 7,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Use a/b paths",
+    "Summary": "Summary of Use a/b paths",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 3,
+   "EntityIDs": [
+    1,
+    3
+   ],
+   "Links": [
+    {
+     "OtherID": 8,
+     "Relation": "supersedes",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 14,
+     "Relation": "caused_by",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s7",
+    "RecordTitle": "Use a/b paths",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 8,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Schema v2",
+    "Summary": "Summary of Schema v2",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": null,
+   "EntityIDs": [
+    2,
+    4
+   ],
+   "Links": [
+    {
+     "OtherID": 9,
+     "Relation": "caused_by",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 15,
+     "Relation": "related",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s8",
+    "RecordTitle": "Schema v2",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 9,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Error: nil map",
+    "Summary": "Summary of Error: nil map",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 1,
+   "EntityIDs": [
+    3,
+    5
+   ],
+   "Links": [
+    {
+     "OtherID": 10,
+     "Relation": "related",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 16,
+     "Relation": "same_topic",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s9",
+    "RecordTitle": "Error: nil map",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 10,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Release checklist",
+    "Summary": "Summary of Release checklist",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 2,
+   "EntityIDs": [
+    4,
+    6
+   ],
+   "Links": [
+    {
+     "OtherID": 11,
+     "Relation": "same_topic",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 17,
+     "Relation": "supersedes",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s10",
+    "RecordTitle": "Release checklist",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 11,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Plain card",
+    "Summary": "Summary of Plain card",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 3,
+   "EntityIDs": [
+    5,
+    1
+   ],
+   "Links": [
+    {
+     "OtherID": 12,
+     "Relation": "supersedes",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 18,
+     "Relation": "caused_by",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s11",
+    "RecordTitle": "Plain card",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 12,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Same title",
+    "Summary": "Summary of Same title",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": null,
+   "EntityIDs": [
+    6,
+    2
+   ],
+   "Links": [
+    {
+     "OtherID": 13,
+     "Relation": "caused_by",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 19,
+     "Relation": "related",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s12",
+    "RecordTitle": "Same title",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 13,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Same title",
+    "Summary": "Summary of Same title",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 1,
+   "EntityIDs": [
+    1,
+    3
+   ],
+   "Links": [
+    {
+     "OtherID": 14,
+     "Relation": "related",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 20,
+     "Relation": "same_topic",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s13",
+    "RecordTitle": "Same title",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 14,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Naming rules",
+    "Summary": "Summary of Naming rules",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 2,
+   "EntityIDs": [
+    2,
+    4
+   ],
+   "Links": [
+    {
+     "OtherID": 15,
+     "Relation": "same_topic",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 1,
+     "Relation": "supersedes",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s14",
+    "RecordTitle": "Naming rules",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 15,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Link check",
+    "Summary": "Summary of Link check",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 3,
+   "EntityIDs": [
+    3,
+    5
+   ],
+   "Links": [
+    {
+     "OtherID": 16,
+     "Relation": "supersedes",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 2,
+     "Relation": "caused_by",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s15",
+    "RecordTitle": "Link check",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 16,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Vault layout",
+    "Summary": "Summary of Vault layout",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": null,
+   "EntityIDs": [
+    4,
+    6
+   ],
+   "Links": [
+    {
+     "OtherID": 17,
+     "Relation": "caused_by",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 3,
+     "Relation": "related",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s16",
+    "RecordTitle": "Vault layout",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 17,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Redact before write",
+    "Summary": "Summary of Redact before write",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 1,
+   "EntityIDs": [
+    5,
+    1
+   ],
+   "Links": [
+    {
+     "OtherID": 18,
+     "Relation": "related",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 4,
+     "Relation": "same_topic",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s17",
+    "RecordTitle": "Redact before write",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 18,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Atomic writes",
+    "Summary": "Summary of Atomic writes",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 2,
+   "EntityIDs": [
+    6,
+    2
+   ],
+   "Links": [
+    {
+     "OtherID": 19,
+     "Relation": "same_topic",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 5,
+     "Relation": "supersedes",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s18",
+    "RecordTitle": "Atomic writes",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 19,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Manifest format",
+    "Summary": "Summary of Manifest format",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": 3,
+   "EntityIDs": [
+    1,
+    3
+   ],
+   "Links": [
+    {
+     "OtherID": 20,
+     "Relation": "supersedes",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 6,
+     "Relation": "caused_by",
+     "Outgoing": false
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s19",
+    "RecordTitle": "Manifest format",
+    "Location": "C:/work"
+   }
+  },
+  {
+   "Card": {
+    "ID": 20,
+    "Namespace": "personal",
+    "Type": "decision",
+    "Title": "Dangling target",
+    "Summary": "Summary of Dangling target",
+    "Keywords": "export,obsidian",
+    "OccurredAt": "2026-11-10T08:30:00Z",
+    "Importance": 2
+   },
+   "ProjectID": null,
+   "EntityIDs": [
+    2,
+    4
+   ],
+   "Links": [
+    {
+     "OtherID": 1,
+     "Relation": "caused_by",
+     "Outgoing": true
+    },
+    {
+     "OtherID": 7,
+     "Relation": "related",
+     "Outgoing": false
+    },
+    {
+     "OtherID": 999,
+     "Relation": "related",
+     "Outgoing": true
+    }
+   ],
+   "Source": {
+    "SourceName": "claude-code",
+    "RecordKind": "session",
+    "RecordID": "s20",
+    "RecordTitle": "Dangling target",
+    "Location": "C:/work"
+   }
+  }
+ ],
+ "Entities": [
+  {
+   "ID": 1,
+   "Kind": "tech",
+   "Name": "sqlite",
+   "DisplayName": "SQLite"
+  },
+  {
+   "ID": 2,
+   "Kind": "tech",
+   "Name": "go",
+   "DisplayName": "Go"
+  },
+  {
+   "ID": 3,
+   "Kind": "person",
+   "Name": "anna lead",
+   "DisplayName": "Anna [Lead]"
+  },
+  {
+   "ID": 4,
+   "Kind": "topic",
+   "Name": "a|b: export",
+   "DisplayName": "a|b: export"
+  },
+  {
+   "ID": 5,
+   "Kind": "org",
+   "Name": "obsidian",
+   "DisplayName": "Obsidian"
+  },
+  {
+   "ID": 6,
+   "Kind": "tech",
+   "Name": "sqlite",
+   "DisplayName": "sqlite"
+  }
+ ],
+ "Projects": [
+  {
+   "ID": 1,
+   "Slug": "scribe",
+   "Name": "Scribe",
+   "Namespace": "personal"
+  },
+  {
+   "ID": 2,
+   "Slug": "acme-store",
+   "Name": "Brain",
+   "Namespace": "personal"
+  },
+  {
+   "ID": 3,
+   "Slug": "brain-2",
+   "Name": "Brain",
+   "Namespace": "personal"
+  }
+ ]
+}

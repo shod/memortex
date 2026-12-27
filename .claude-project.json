@@ -1,0 +1,31 @@
+{
+  "_comment": "Config for workflow-kit (phase-runner, task-work, review). Commands go only through mise, so the versions match CI. arch covers every module with a layer config; test covers every Go module; lint and core-alone run the hk steps of CI.",
+  "project": "memortex",
+  "commands": {
+    "format": "mise exec -- golangci-lint fmt 2>&1",
+    "lint": "mise exec -- hk check --all -S go-lint 2>&1",
+    "arch": "mise run check:arch 2>&1",
+    "core-alone": "mise exec -- hk check --all -S core-alone 2>&1",
+    "test": "mise run test 2>&1",
+    "test:filter": "mise exec -- go test -p 2 ./... -run '{FILTER}' 2>&1",
+    "test:guard": "mise run check:arch 2>&1",
+    "check": "mise run check 2>&1",
+    "build": "mise run build 2>&1"
+  },
+  "checks": ["format", "lint", "arch", "core-alone", "test"],
+  "commit": {
+    "scope_case": "lower",
+    "wrapper": "mise exec --",
+    "retry": { "on": "typos", "env": { "HK_JOBS": "32" } },
+    "trailer": "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+  },
+  "paths": {
+    "tasks_md": "specs/*/tasks.md",
+    "task_branch_prefix": "task/",
+    "phase_branch_prefix": "phase/"
+  },
+  "review": {
+    "mode": "report",
+    "rules": ["memortex-review"]
+  }
+}

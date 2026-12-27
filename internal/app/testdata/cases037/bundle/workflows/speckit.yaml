@@ -1,0 +1,65 @@
+# Fixture for the case MCP tools and CLI (spec 037).
+# The life cycle of a Spec Kit feature: specify → clarify → plan → tasks → implement → merged.
+# The key `feature` is the three-digit feature number; it links all traces to one case.
+id: speckit-feature
+version: 1
+title: Spec Kit feature life cycle
+grace: 1d
+stall_after: 14d
+
+match:
+  any:
+    - source: markdown
+      path: "specs/*/*.md"
+  llm_hint: "Work on one numbered Spec Kit feature"
+
+correlation:
+  keys:
+    - name: feature
+      regex: 'specs/(\d{3})-[a-z0-9-]+/'
+  open_new_on: specify
+
+nodes:
+  - id: specify
+    title: Spec written
+    evidence:
+      - { source: markdown, path: "specs/{feature}-*/spec.md" }
+    sla: 2d
+  - id: clarify
+    title: Open questions answered
+    required: false
+    evidence:
+      - { source: markdown, path: "specs/{feature}-*/spec.md", contains: "## Clarifications" }
+  - id: plan
+    title: Plan written
+    evidence:
+      - { source: markdown, path: "specs/{feature}-*/plan.md" }
+    sla: 3d
+  - id: tasks
+    title: Tasks listed
+    evidence:
+      - { source: markdown, path: "specs/{feature}-*/tasks.md" }
+    sla: 2d
+  - id: implement
+    title: Code written
+    evidence:
+      - { source: claude_code, contains: "phase-runner" }
+    sla: 7d
+    allow:
+      - type: skipped       # a small fix can go from plan to code without tasks
+        missing: [tasks]
+  - id: merged
+    title: Merged into main
+    terminal: true
+    evidence:
+      - { source: claude_code, contains: "Merge pull request" }
+
+transitions:
+  - specify -> clarify
+  - clarify -> clarify
+  - clarify -> plan
+  - specify -> plan
+  - plan -> tasks
+  - tasks -> implement
+  - implement -> implement
+  - implement -> merged

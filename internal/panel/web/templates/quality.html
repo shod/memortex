@@ -1,0 +1,70 @@
+{{/* quality: the card quality report. The form keeps the filter in the URL; the part "quality" reloads on the quality events. @created-by T046 @spec FR-091 */}}
+{{define "quality"}}<section id="quality" hx-get="{{.Data.PartURL}}" hx-trigger="brain:quality.built from:body, brain:feedback.recorded from:body, brain:reload from:body" hx-swap="outerHTML">
+{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}
+{{with .Data}}{{if .Unavailable}}<p>The quality report is not available now. Try again when the daemon runs.</p>
+{{else}}<div class="sync-bar">
+<span class="muted">{{.Built}}</span>
+<div class="sync-actions"><form action="/quality/rebuild" method="post">{{if .Project}}<input type="hidden" name="project" value="{{.Project}}">{{end}}{{if .Namespace}}<input type="hidden" name="namespace" value="{{.Namespace}}">{{end}}<button type="submit" class="primary">Rebuild now</button></form></div>
+</div>
+{{if eq .Notice "failed"}}<div class="notice notice-fail" role="status">The rebuild did not start. Try again.</div>{{end}}
+{{if eq .Report.Status "failed"}}<div class="notice notice-fail" role="status">The last build failed. The numbers may be old.</div>{{end}}
+{{if eq .Report.Status "never"}}<p class="muted">The report has not been built. Select "Rebuild now" to build it.</p>
+{{else if eq .Report.Total 0}}<p>No cards yet.</p>
+{{else}}<div class="tiles">
+<div class="tile"><div class="tile-label">Total</div><div class="tile-value">{{.Report.Total}}</div></div>
+<div class="tile"><div class="tile-label">Thin</div><div class="tile-value{{if eq .Report.Thin 0}} faint{{end}}">{{.Report.Thin}}</div><div class="tile-sub">{{.ThinPct}}% of cards</div></div>
+<div class="tile"><div class="tile-label">Duplicate groups</div><div class="tile-value{{if eq .Report.DupGroups 0}} faint{{end}}">{{.Report.DupGroups}}</div><div class="tile-sub">{{.Report.DupCards}} cards</div></div>
+<div class="tile"><div class="tile-label">Unused</div><div class="tile-value{{if eq .Report.Unused 0}} faint{{end}}">{{.Report.Unused}}</div><div class="tile-sub">older than {{.Report.UnusedDays}} days</div></div>
+<div class="tile"><div class="tile-label">Marked wrong</div><div class="tile-value{{if eq .Report.Wrong 0}} faint{{end}}">{{.Report.Wrong}}</div><div class="tile-sub">{{.Report.Useful}} marked useful</div></div>
+</div>
+<div class="panel">
+<div class="panel-head"><h2>By origin</h2></div>
+<div class="panel-body table-wrap">
+<table>
+<thead><tr><th>Origin</th><th>Total</th><th>Thin</th><th>In duplicates</th><th>Unused</th><th>Wrong</th></tr></thead>
+<tbody>
+{{range .Origins}}<tr>
+<td class="mono">{{.Name}}</td>
+<td>{{.Total}}</td>
+<td>{{.Thin}}</td>
+<td>{{.DupCards}}</td>
+<td>{{.Unused}}</td>
+<td>{{.Wrong}}</td>
+</tr>
+{{end}}</tbody>
+</table>
+</div>
+</div>
+<div class="panel">
+<div class="panel-head"><h2>Worst cards</h2></div>
+<div class="panel-body">
+{{range .Report.Worst}}<div class="card-row">
+<div class="card-meta">{{template "card-type" (cardType .Type)}}<a href="/cards/{{.ID}}">{{.Title}}</a>{{if .Project}} <span class="muted">{{.Project}}</span>{{end}} <span class="faint">{{date .Date.Time}}</span> <span class="chips">{{range .Reasons}}<span class="chip chip-{{.}}">{{.}}</span>{{end}}</span></div>
+</div>
+{{else}}<p>No weak cards.</p>{{end}}</div>
+</div>
+<div class="panel">
+<div class="panel-head"><h2>Duplicate groups</h2></div>
+<div class="panel-body">
+{{range .Report.Groups}}<div class="dup-group">
+<p class="dup-score mono">Group {{.Group}} · score {{.Score}}</p>
+<div class="dup-cards">
+{{range .Cards}}<div class="card-row">
+<div class="card-meta">{{template "card-type" (cardType .Type)}}<a href="/cards/{{.ID}}">{{.Title}}</a>{{if .Project}} <span class="muted">{{.Project}}</span>{{end}} <span class="faint">{{date .Date.Time}}</span></div>
+{{if .Supersedes}}<p class="dup-note muted">supersedes <a href="/cards/{{.Supersedes}}">#{{.Supersedes}}</a></p>
+{{end}}</div>
+{{end}}</div>
+</div>
+{{else}}<p>No duplicate groups.</p>{{end}}</div>
+</div>
+{{end}}{{end}}{{end}}</section>{{end}}
+{{define "content"}}<form action="/quality" method="get" class="search-form panel">
+<label>Project <select name="project">
+<option value="">all projects</option>
+{{$sel := .Data.Data.Project}}{{range .Data.Data.Projects}}<option value="{{.}}"{{if eq . $sel}} selected{{end}}>{{.}}</option>
+{{end}}</select></label>
+<label>Namespace <input type="text" name="namespace" value="{{.Data.Data.Namespace}}" maxlength="100"></label>
+<button type="submit">Show</button>
+</form>
+{{template "quality" .Data}}
+{{end}}

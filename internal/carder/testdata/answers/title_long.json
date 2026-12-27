@@ -1,0 +1,36 @@
+{
+  "cards": [
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for note",
+          "type": "fact"
+        }
+      ],
+      "card_type": "note",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "note"
+      ],
+      "project_hint": null,
+      "questions": [
+        "what does this note card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for note card, long enough to pass the minimum length check.",
+      "title": "Long title Long title Long title Long title Long title Long title Long title Long title Lon"
+    }
+  ],
+  "skip": false,
+  "skip_reason": null
+}

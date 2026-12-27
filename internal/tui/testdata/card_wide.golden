@@ -1,0 +1,24 @@
+╭─ memortex-tui  1 Search  2 Recent  3 Status  ── ● connected 127.0.0.1:47821 ─╮
+│ 🚀 検索 FTS5 notes                                                           ┃
+│ ○ note · acme-store · 2026-11-08 · importance ■■□□□                          ┃
+│                                                                              ┃
+│ Summary ──────────────────────────────────────────────────────────────────── ┃
+│ Wide characters and an emoji in one title. 検索の設計と実装のメモ。          ┃
+│                                                                              ┃
+│ Atoms ────────────────────────────────────────────────────────────────────── ┃
+│   decision     Measure column width in terminal cells.                       ┃
+│   keywords      fts5   tui   検索   🚀                                       ┃
+│   entities     SQLite tool                                                   ┃
+│                                                                              ┃
+│ Related tab ──────────────────────────────────────────────────────────────── ┃
+│ ▌ 検索の設計と実装のメモ                  ○ note      acme-store 2026-11-07  ┃
+│                                                                              ┃
+│ Source ───────────────────────────────────────────────────────────────────── ┃
+│   from         claude-code · session · Session def                           ┃
+│   file         /tmp/def.jsonl                                                ┃
+│   id           def                                                           ┃
+│                                                                              ┃
+│                                                                              ┃
+│                                                                              ┃
+│                                                                              ┃
+╰─ ↑↓ scroll  tab related  enter open  esc back  ? help  q quit ───────────────╯

@@ -1,0 +1,133 @@
+{
+ "_comment": "Fixture queries for internal/search tests. 'target_card' is a key from cards.json that must appear in the top 8 results (hit rate >= 90%).",
+ "queries": [
+  {
+   "text": "authorization error bot",
+   "target_card": "club-auth-fix"
+  },
+  {
+   "text": "authoriz token 401",
+   "target_card": "club-auth-fix"
+  },
+  {
+   "text": "telegram login widget",
+   "target_card": "club-auth-old"
+  },
+  {
+   "text": "payments yookassa",
+   "target_card": "club-payments"
+  },
+  {
+   "text": "mailing reminders members",
+   "target_card": "club-mailing"
+  },
+  {
+   "text": "moderation rules ban",
+   "target_card": "club-pinned-rules"
+  },
+  {
+   "text": "deploy bot docker systemd",
+   "target_card": "club-howto-deploy"
+  },
+  {
+   "text": "slow query index members",
+   "target_card": "club-db-index"
+  },
+  {
+   "text": "quiz ranking",
+   "target_card": "club-idea-quiz"
+  },
+  {
+   "text": "club administrator kovaleva",
+   "target_card": "club-person-anna"
+  },
+  {
+   "text": "migration column city",
+   "target_card": "club-run-migrate"
+  },
+  {
+   "text": "why fts5 search engine",
+   "target_card": "brain-fts-decision"
+  },
+  {
+   "text": "bm25 weights title",
+   "target_card": "brain-bm25-weights"
+  },
+  {
+   "text": "redaction secrets masking",
+   "target_card": "brain-pinned-old"
+  },
+  {
+   "text": "connect mcp claude code",
+   "target_card": "brain-mcp"
+  },
+  {
+   "text": "database locked wal busy timeout",
+   "target_card": "brain-wal"
+  },
+  {
+   "text": "llm cost per card",
+   "target_card": "brain-llm-cost"
+  },
+  {
+   "text": "prefix matching russian",
+   "target_card": "brain-prefix"
+  },
+  {
+   "text": "candidate limit before rerank",
+   "target_card": "brain-task-limit"
+  },
+  {
+   "text": "search latency benchmark p95",
+   "target_card": "brain-run-bench"
+  },
+  {
+   "text": "riverpod flutter state",
+   "target_card": "acme-flutter-state"
+  },
+  {
+   "text": "ios cocoapods podfile",
+   "target_card": "acme-ios-build"
+  },
+  {
+   "text": "cursor pagination video api",
+   "target_card": "acme-api-pagination"
+  },
+  {
+   "text": "subtitles srt",
+   "target_card": "acme-subtitles"
+  },
+  {
+   "text": "crash player orientation",
+   "target_card": "acme-crash"
+  },
+  {
+   "text": "testflight release",
+   "target_card": "acme-release"
+  },
+  {
+   "text": "reboot router",
+   "target_card": "home-router"
+  },
+  {
+   "text": "tax return certificates",
+   "target_card": "home-tax"
+  },
+  {
+   "text": "carbonara recipe",
+   "target_card": "home-recipe"
+  },
+  {
+   "text": "lisbon flights april",
+   "target_card": "home-trip"
+  },
+  {
+   "text": "card blocked bank",
+   "target_card": "home-bank"
+  },
+  {
+   "text": "half life freshness decay",
+   "target_card": "brain-fresh-recent"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+TASK: implement tasks.md
+PLAN AT START:
+  - Implement parser
+  - Implement storage
+  - Implement watcher
+  - Implement tests
+PLAN AT END:
+  - [x] Implement parser
+  - [x] Implement storage
+  - [x] Implement watcher
+  - [x] Implement tests
+COMMITS:
+  - feat: step 100
+  - feat: step 200
+  - feat: step 290
+FILES CHANGED (189): internal/pkg01 (8), internal/pkg02 (8), internal/pkg03 (8), internal/pkg04 (8), internal/pkg06 (8), internal/pkg07 (8), internal/pkg08 (8), internal/pkg09 (8), internal/pkg12 (8), internal/pkg13 (8)
+ERRORS (5):
+  - --- FAIL: TestCase (0.01s) — attempts until fix: 1 — case_test.go:12: got 1, want 2 | FAIL demo/internal/pkg15 0.010s
+  - --- FAIL: TestCase (0.01s) — attempts until fix: 1 — case_test.go:12: got 1, want 2 | FAIL demo/internal/pkg05 0.010s
+  - --- FAIL: TestCase (0.01s) — attempts until fix: 1 — case_test.go:12: got 1, want 2 | FAIL demo/internal/pkg20 0.010s
+  - --- FAIL: TestCase (0.01s) — attempts until fix: 1 — case_test.go:12: got 1, want 2 | FAIL demo/internal/pkg10 0.010s
+  - --- FAIL: TestCase (0.01s) — attempts until fix: 1 — case_test.go:12: got 1, want 2 | FAIL demo/internal/pkg15 0.010s
+AGENT NOTES:
+  - Note 10. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet. 
+  - Note 30. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet. 
+  - Note 50. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet. 
+  - Note 70. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet. 
+  - Note 90. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet. 
+  - Note 110. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 130. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 150. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 170. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 190. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 210. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 230. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 250. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 270. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+  - Note 290. I checked the current state of the package and made sure that the new functions agree with the existing interfaces. The next step is to update the tests and run the checks again. If the tests fail, I will look at the first error and fix the cause, not the symptom. I will also note that some code repeats between packages, but it is too early to extract it: there is no second real use yet.
+FINAL MESSAGE: Done. All tasks from tasks.md are complete, 3 commits are created, the tests pass. Some naming remarks remain in pkg07.
+STATS: tool_calls=300 duration=3h40m commits=3

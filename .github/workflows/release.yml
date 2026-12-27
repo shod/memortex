@@ -1,0 +1,42 @@
+name: release
+
+# A v* tag publishes a GitHub release with GoReleaser. Steps: docs/releasing.md.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the release and upload the archives
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # GoReleaser builds the changelog from the tags
+      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+        with:
+          cache: false # a release must not use a cache from other runs (cache poisoning)
+      - name: mise run check
+        run: mise run check
+      - name: goreleaser release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Write access to the Scoop bucket and the Homebrew tap; optional.
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          # Staging sets these repository variables; production leaves them empty and
+          # .goreleaser.yaml uses its defaults (shod/memortex, scoop-bucket, homebrew-tap).
+          MEMORTEX_REPO: ${{ vars.MEMORTEX_REPO }}
+          MEMORTEX_PACKAGES_OWNER: ${{ vars.MEMORTEX_PACKAGES_OWNER }}
+          MEMORTEX_SCOOP_BUCKET: ${{ vars.MEMORTEX_SCOOP_BUCKET }}
+          MEMORTEX_HOMEBREW_TAP: ${{ vars.MEMORTEX_HOMEBREW_TAP }}
+        run: mise exec -- goreleaser release --clean

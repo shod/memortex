@@ -1,0 +1,5 @@
+{
+  "older": {"id": 640, "uid": "card-640", "date": "2026-09-15", "type": "decision", "title": "Use SQLite for all storage", "summary": "All data, including the job queue, is stored in one SQLite file.", "atoms": ["Single SQLite file", "Job queue is a table in SQLite"]},
+  "newer": {"id": 701, "uid": "card-701", "date": "2026-09-20", "type": "note", "title": "Job queue should use a separate BoltDB file", "summary": "A note from a review: the job queue must not share the SQLite file, because long writes block search. Nobody said that the SQLite decision is cancelled.", "atoms": ["Job queue uses BoltDB", "Search must not wait for queue writes"]},
+  "expected": "conflicts"
+}

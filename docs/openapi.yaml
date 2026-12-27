@@ -1,0 +1,937 @@
+openapi: 3.1.0
+
+info:
+  title: memortex local API (read endpoints)
+  version: "1.0.0"
+  summary: The GET endpoints of the memortex daemon.
+  description: |
+    This file describes all GET endpoints that the daemon has now.
+    It does not describe the write endpoints or the proposed endpoints. A module of the build
+    can add its own routes; this file does not describe them.
+    See `docs/dashboard-api.md` for the guide. The Go types in `pkg/apiproto`
+    are the source of truth.
+
+    Access rules:
+
+    - The daemon listens on `127.0.0.1` only.
+    - Each request needs the header `Authorization: Bearer <token>`.
+      The token is in the file `api.token` in the config folder.
+    - The `Host` header must be `127.0.0.1:<port>` or `localhost:<port>`.
+    - The daemon rejects a request with an `Origin` header. A web page needs a server-side proxy.
+    - Do not put the token in browser code.
+
+    All times are RFC 3339 in UTC. Clients must ignore unknown fields.
+    In `team-only` mode without a valid allowlist, several endpoints return empty data
+    or `404`.
+
+servers:
+  - url: http://127.0.0.1:{port}
+    description: Local daemon. The file `run.json` in the data folder has the address (`api_addr`).
+    variables:
+      port:
+        default: "47821"
+        description: The config key `api_port`.
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: daemon
+    description: State of the daemon, sources, queue, cost and settings.
+  - name: cards
+    description: Projects, cards, search and quality.
+  - name: events
+    description: Live updates.
+
+paths:
+  /status:
+    get:
+      tags: [daemon]
+      operationId: getStatus
+      summary: Daemon state, queue, warnings, due count and module status blocks.
+      responses:
+        "200":
+          description: The daemon status.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Status" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /projects:
+    get:
+      tags: [cards]
+      operationId: listProjects
+      summary: Slugs of the projects that have cards.
+      responses:
+        "200":
+          description: The project list.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectList" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /cards:
+    get:
+      tags: [cards]
+      operationId: listCards
+      summary: One page of cards, newest first.
+      parameters:
+        - $ref: "#/components/parameters/project"
+        - $ref: "#/components/parameters/cardType"
+        - $ref: "#/components/parameters/from"
+        - $ref: "#/components/parameters/to"
+        - name: limit
+          in: query
+          description: A value above 100 becomes 100.
+          schema: { type: integer, minimum: 1, default: 20 }
+        - name: cursor
+          in: query
+          description: The `next_cursor` of the previous page.
+          schema: { type: string }
+      responses:
+        "200":
+          description: A page of cards.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CardPage" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /cards/{id}:
+    get:
+      tags: [cards]
+      operationId: getCard
+      summary: One card with all details.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        "200":
+          description: The full card.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FullCard" }
+        "404": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /search:
+    get:
+      tags: [cards]
+      operationId: searchCards
+      summary: Ranked full-text search.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 1000 }
+        - $ref: "#/components/parameters/project"
+        - $ref: "#/components/parameters/cardType"
+        - $ref: "#/components/parameters/from"
+        - $ref: "#/components/parameters/to"
+        - name: limit
+          in: query
+          description: A value above 50 becomes 50. The default is the setting `search.top_k`.
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: The search hits.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchAnswer" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /graph:
+    get:
+      tags: [cards]
+      operationId: getCardGraph
+      summary: A card, its entities and its linked cards.
+      parameters:
+        - name: card
+          in: query
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        "200":
+          description: The graph.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Graph" }
+        "404": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /quality:
+    get:
+      tags: [cards]
+      operationId: getQuality
+      summary: Card quality report.
+      description: An unknown project gives zero counts.
+      parameters:
+        - $ref: "#/components/parameters/project"
+        - name: namespace
+          in: query
+          schema: { type: string, maxLength: 1000 }
+      responses:
+        "200":
+          description: The report.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QualityReport" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /sources:
+    get:
+      tags: [daemon]
+      operationId: listSources
+      summary: All sources with the last sync and warnings.
+      responses:
+        "200":
+          description: The source list.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SourceList" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /queue:
+    get:
+      tags: [daemon]
+      operationId: getQueue
+      summary: Segment counts and up to 20 newest failed segments.
+      responses:
+        "200":
+          description: The queue summary.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QueueSummary" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /costs:
+    get:
+      tags: [daemon]
+      operationId: getCosts
+      summary: LLM cost of today, of the month and of the last 30 days.
+      responses:
+        "200":
+          description: The cost summary.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CostSummary" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /settings:
+    get:
+      tags: [daemon]
+      operationId: getSettings
+      summary: User settings with their limits.
+      responses:
+        "200":
+          description: The settings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SettingList" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /events:
+    get:
+      tags: [events]
+      operationId: streamEvents
+      summary: Server-Sent Events stream.
+      description: |
+        The stream stays open. Each frame has `id`, `event` and `data` (one JSON object).
+        Each `data` object has the field `time`.
+
+        | Event | Other data fields |
+        | --- | --- |
+        | `hello` | `version` |
+        | `sync.started` | `source`, `trigger` |
+        | `sync.finished` | `source`, `status`, `items_new`, `items_updated`, `segments_new`, `segments_skipped`, `parse_errors`, `duration_ms` |
+        | `segment.queued` | `source`, `count` |
+        | `card.created` | `card_id`, `title`, `project`, `type` |
+        | `budget.exhausted` | `limit`, `resume_at` |
+        | `format.warning`, `retention.warning` | `source`, `message` |
+        | `feedback.recorded` | `card_id`, `verdict` |
+        | `quality.built` | `built_at`, `status` |
+        | `dropped` | `count` |
+
+        There is no replay. After a reconnect, call `/status`.
+        The daemon sends the comment `: ping` every 15 seconds.
+        The daemon allows 16 streams. One more stream gets `503 too_many_streams`.
+      responses:
+        "200":
+          description: The event stream.
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "503": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: The content of the file `api.token`, without spaces and line ends.
+
+  parameters:
+    project:
+      name: project
+      in: query
+      description: Project slug.
+      schema: { type: string }
+    cardType:
+      name: type
+      in: query
+      schema: { $ref: "#/components/schemas/CardType" }
+    from:
+      name: from
+      in: query
+      description: First local day of the period, included.
+      schema: { type: string, format: date }
+    to:
+      name: to
+      in: query
+      description: Last local day of the period, included.
+      schema: { type: string, format: date }
+
+  responses:
+    Error:
+      description: |
+        An error. Codes: `bad_request` (400), `unauthorized` (401), `forbidden_origin` (403),
+        `not_found` (404), `method_not_allowed` (405), `conflict` (409, a refused state change),
+        `too_large` (413), `misdirected_host` (421), `internal` (500),
+        `unavailable`, `too_many_streams` and `not_ready` (503).
+        `team_only` (403) is the answer of a write in `team-only` mode.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }
+
+  schemas:
+    Time:
+      type: string
+      format: date-time
+
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields:
+              type: array
+              items:
+                type: object
+                required: [name, problem]
+                properties:
+                  name: { type: string }
+                  problem: { type: string }
+
+    CardType:
+      type: string
+      description: |
+        Built-in types: `note`, `decision`, `task`, `error_fix`, `howto`, `person`, `idea`,
+        `run`, `outcome`. A settings bundle can add custom types.
+      pattern: "^[a-z][a-z0-9_-]{1,39}$"
+      examples: [decision]
+
+    Status:
+      type: object
+      required: [state, version, started_at, pid, cards_total, queue, carder, paused, api, warnings, mcp_failures]
+      properties:
+        state: { type: string, examples: [running] }
+        version: { type: string }
+        edition:
+          type: string
+          enum: [community, enterprise]
+          description: The build edition. Absent in an old daemon.
+        started_at: { $ref: "#/components/schemas/Time" }
+        pid: { type: integer }
+        cards_total: { type: integer }
+        queue:
+          type: object
+          required: [pending, processing, failed]
+          properties:
+            pending: { type: integer }
+            processing: { type: integer }
+            failed: { type: integer }
+        carder: { $ref: "#/components/schemas/CarderStatus" }
+        paused: { type: boolean, description: The user pause is on. }
+        api:
+          type: object
+          required: [state]
+          properties:
+            state: { type: string, enum: ["on", "off", failed] }
+            addr: { type: string }
+            reason: { type: string }
+        last_sync_at: { $ref: "#/components/schemas/Time" }
+        warnings:
+          type: array
+          items: { $ref: "#/components/schemas/Warning" }
+        log_dir: { type: string }
+        mcp_failures:
+          type: object
+          required: [count_24h]
+          properties:
+            count_24h: { type: integer }
+            last:
+              type: object
+              required: [tool, at, error]
+              properties:
+                tool: { type: string }
+                at: { $ref: "#/components/schemas/Time" }
+                error: { type: string }
+        exchange: { $ref: "#/components/schemas/ExchangeStatus" }
+        scope: { $ref: "#/components/schemas/ScopeStatus" }
+        profiles: { $ref: "#/components/schemas/ProfilesStatus" }
+        info: { $ref: "#/components/schemas/DaemonInfo" }
+        quality: { $ref: "#/components/schemas/QualityStatus" }
+        markdown:
+          type: array
+          items: { $ref: "#/components/schemas/MarkdownSourceStatus" }
+        due:
+          type: object
+          description: Absent when no markdown source is enabled.
+          required: [overdue]
+          properties:
+            overdue: { type: integer }
+        modules:
+          type: object
+          description: |
+            The status blocks of the modules of the build, by module name. Absent when no module
+            reports a block. The open-source build has no module.
+          additionalProperties: true
+
+    CarderStatus:
+      type: object
+      required: [state, today_cards, today_usd]
+      properties:
+        state:
+          type: string
+          enum: [idle, working, paused_budget, paused_limit, paused_user, not_ready, stopped]
+        resume_at: { $ref: "#/components/schemas/Time" }
+        today_cards: { type: integer }
+        today_usd: { type: number }
+
+    Warning:
+      type: object
+      required: [source, kind, message, raised_at]
+      properties:
+        source: { type: string }
+        kind: { type: string }
+        message: { type: string }
+        raised_at: { $ref: "#/components/schemas/Time" }
+
+    ExchangeCounts:
+      type: object
+      required: [export, import]
+      properties:
+        export:
+          type: object
+          required: [written, updated, removed, tombstones, filtered]
+          properties:
+            written: { type: integer }
+            updated: { type: integer }
+            removed: { type: integer }
+            tombstones: { type: integer }
+            filtered: { type: integer }
+        import:
+          type: object
+          required: [imported, updated, deleted, unchanged, skipped, failed]
+          properties:
+            imported: { type: integer }
+            updated: { type: integer }
+            deleted: { type: integer }
+            unchanged: { type: integer }
+            skipped: { type: integer }
+            failed: { type: integer }
+
+    ExchangeStatus:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+        instance:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string }
+            name: { type: string }
+        last_run:
+          allOf:
+            - $ref: "#/components/schemas/ExchangeCounts"
+            - type: object
+              required: [finished_at, status, trigger]
+              properties:
+                finished_at: { $ref: "#/components/schemas/Time" }
+                status: { type: string, enum: [ok, partial, failed, skipped] }
+                trigger: { type: string, enum: [start, timer, card, manual] }
+        warnings:
+          type: array
+          items:
+            type: object
+            required: [folder, path, kind, message]
+            properties:
+              folder: { type: string }
+              path: { type: string }
+              kind: { type: string }
+              message: { type: string }
+              raised_at: { $ref: "#/components/schemas/Time" }
+        warnings_total: { type: integer }
+        export_projects:
+          type: array
+          items: { type: string }
+
+    ScopeCounts:
+      type: object
+      required: [personal, team]
+      properties:
+        personal: { type: integer }
+        team: { type: integer }
+
+    FileProblem:
+      type: object
+      required: [file, line, column, message]
+      properties:
+        file: { type: string }
+        line: { type: integer }
+        column: { type: integer }
+        message: { type: string }
+
+    ScopeStatus:
+      type: object
+      required: [bundle_state, problems, cards, mode, items]
+      properties:
+        bundle_state: { type: string, enum: [none, ok, invalid] }
+        bundle_path: { type: string }
+        bundle_id: { type: string }
+        problems:
+          type: array
+          items: { $ref: "#/components/schemas/FileProblem" }
+        last_ok_read_at: { $ref: "#/components/schemas/Time" }
+        checked_at: { $ref: "#/components/schemas/Time" }
+        cards: { $ref: "#/components/schemas/ScopeCounts" }
+        mode: { type: string, examples: [normal, team-only] }
+        items: { $ref: "#/components/schemas/ScopeCounts" }
+        deletions_7d: { type: integer }
+
+    ProfilesStatus:
+      type: object
+      required: [packs, custom_types, items, problems, requeued_total]
+      properties:
+        packs:
+          type: array
+          items: { type: string }
+        custom_types: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, version, layer, state, drift]
+            properties:
+              id: { type: string }
+              version: { type: integer }
+              layer: { type: string }
+              state: { type: string, enum: [active, disabled] }
+              drift: { type: boolean }
+        problems:
+          type: array
+          items: { $ref: "#/components/schemas/FileProblem" }
+        requeued_total: { type: integer }
+        checked_at: { $ref: "#/components/schemas/Time" }
+
+    DaemonInfo:
+      type: object
+      required: [config_path, config_exists, data_dir, log_path, token_path, api_port, instance_name]
+      properties:
+        config_path: { type: string }
+        config_exists: { type: boolean }
+        data_dir: { type: string }
+        log_path: { type: string }
+        token_path: { type: string, description: The path only, never the token. }
+        api_port: { type: integer }
+        instance_name: { type: string }
+        sync_dir: { type: string }
+
+    QualityStatus:
+      type: object
+      required: [status, thin_pct, dup_groups, unused, wrong]
+      properties:
+        status: { type: string }
+        error_class: { type: string }
+        built_at: { $ref: "#/components/schemas/Time" }
+        thin_pct: { type: integer }
+        dup_groups: { type: integer }
+        unused: { type: integer }
+        wrong: { type: integer }
+
+    MarkdownSourceStatus:
+      type: object
+      required: [name, root, scope, files, skipped, errors, stale_cards, warnings]
+      properties:
+        name: { type: string }
+        root: { type: string }
+        scope:
+          type: string
+          enum: [personal, team, mixed]
+          description: |
+            The scope of the live (not stale) items of the source: `mixed` when they have both
+            scopes. Without live items, the scope of the folder, or `personal` without one.
+        files: { type: integer }
+        skipped: { type: integer }
+        errors: { type: integer }
+        stale_cards: { type: integer }
+        last_check_at: { $ref: "#/components/schemas/Time" }
+        warnings:
+          type: array
+          items:
+            type: object
+            required: [kind, message]
+            properties:
+              kind: { type: string }
+              message: { type: string }
+
+    ProjectList:
+      type: object
+      required: [projects]
+      properties:
+        projects:
+          type: array
+          items: { type: string }
+
+    Feedback:
+      type: object
+      required: [useful, wrong, marked_wrong]
+      properties:
+        useful: { type: integer }
+        wrong: { type: integer }
+        marked_wrong: { type: boolean }
+
+    ShortCard:
+      type: object
+      required: [id, title, summary, type, project, date]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        summary: { type: string }
+        type: { $ref: "#/components/schemas/CardType" }
+        project: { type: string, description: Project slug. Empty when the card has no project. }
+        date: { $ref: "#/components/schemas/Time" }
+        feedback: { $ref: "#/components/schemas/Feedback" }
+        path: { type: string, description: Markdown cards only. }
+        section: { type: string, description: Markdown cards only. }
+        stale_since: { $ref: "#/components/schemas/Time" }
+
+    CardPage:
+      type: object
+      required: [cards, next_cursor]
+      properties:
+        cards:
+          type: array
+          items: { $ref: "#/components/schemas/ShortCard" }
+        next_cursor: { type: string, description: Empty on the last page. }
+
+    CardIds:
+      type: array
+      items: { type: integer, format: int64 }
+
+    SearchAnswer:
+      type: object
+      required: [query, hits]
+      properties:
+        query: { type: string }
+        hits:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/ShortCard"
+              - type: object
+                required: [score, bm25, age_days]
+                properties:
+                  score: { type: number }
+                  bm25: { type: number }
+                  age_days: { type: number }
+                  superseded_by: { $ref: "#/components/schemas/CardIds" }
+                  conflicts_with: { $ref: "#/components/schemas/CardIds" }
+                  source: { type: string, description: "`markdown:<name>` for a markdown card." }
+
+    FullCard:
+      allOf:
+        - $ref: "#/components/schemas/ShortCard"
+        - type: object
+          required: [atoms, keywords, importance, pinned, entities, related, source, origin]
+          properties:
+            atoms:
+              type: array
+              items:
+                type: object
+                required: [type, text]
+                properties:
+                  type: { type: string }
+                  text: { type: string }
+            keywords:
+              type: array
+              items: { type: string }
+            importance: { type: integer, minimum: 1, maximum: 4 }
+            pinned: { type: boolean }
+            entities:
+              type: array
+              items:
+                type: object
+                required: [kind, name]
+                properties:
+                  kind: { type: string }
+                  name: { type: string }
+            related:
+              type: array
+              items: { $ref: "#/components/schemas/ShortCard" }
+            source:
+              type: object
+              required: [name, record_kind, external_id, record_title, path_or_url]
+              properties:
+                name: { type: string }
+                record_kind: { type: string }
+                external_id: { type: string }
+                record_title: { type: string }
+                path_or_url: { type: string }
+            origin:
+              type: object
+              required: [id, name, own]
+              properties:
+                id: { type: string }
+                name: { type: string }
+                own: { type: boolean, description: False for a card of another instance. }
+            superseded_by: { $ref: "#/components/schemas/CardIds" }
+            conflicts_with: { $ref: "#/components/schemas/CardIds" }
+            frontmatter: { type: object, description: Markdown cards only. }
+
+    Graph:
+      type: object
+      required: [nodes, edges]
+      properties:
+        nodes:
+          type: array
+          items:
+            type: object
+            required: [id, kind, label, type]
+            properties:
+              id: { type: string, description: "`card:<n>` or `entity:<n>`." }
+              kind: { type: string, enum: [card, entity] }
+              label: { type: string }
+              type: { type: string }
+        edges:
+          type: array
+          items:
+            type: object
+            required: [from, to, kind]
+            properties:
+              from: { type: string }
+              to: { type: string }
+              kind: { type: string, description: "`mentions` or a card link kind." }
+
+    QualityReport:
+      type: object
+      required: [status, filter, total, not_checked, thin, dup_groups, dup_cards, unused, useful, wrong, unused_days, by_origin, worst, groups]
+      properties:
+        built_at: { $ref: "#/components/schemas/Time" }
+        status: { type: string, enum: [never, ok, failed] }
+        filter:
+          type: object
+          required: [project, namespace]
+          properties:
+            project: { type: string }
+            namespace: { type: string }
+        total: { type: integer }
+        not_checked: { type: integer }
+        thin: { type: integer }
+        dup_groups: { type: integer }
+        dup_cards: { type: integer }
+        unused: { type: integer }
+        useful: { type: integer }
+        wrong: { type: integer }
+        unused_days: { type: integer }
+        by_origin:
+          type: object
+          description: "Keys: `llm`, `own`, `imported`."
+          additionalProperties:
+            type: object
+            required: [total]
+            properties:
+              total: { type: integer }
+              thin: { type: integer }
+              dup_cards: { type: integer }
+              unused: { type: integer }
+              wrong: { type: integer }
+        worst:
+          type: array
+          items:
+            type: object
+            required: [id, title, project, type, date, origin, reasons, useful, wrong]
+            properties:
+              id: { type: integer, format: int64 }
+              title: { type: string }
+              project: { type: string }
+              type: { $ref: "#/components/schemas/CardType" }
+              date: { $ref: "#/components/schemas/Time" }
+              origin: { type: string }
+              reasons:
+                type: array
+                items: { type: string, enum: [wrong, thin, unused] }
+              useful: { type: integer }
+              wrong: { type: integer }
+        groups:
+          type: array
+          items:
+            type: object
+            required: [group, score, cards]
+            properties:
+              group: { type: integer, format: int64 }
+              score: { type: integer }
+              cards:
+                type: array
+                items:
+                  type: object
+                  required: [id, title, project, type, date]
+                  properties:
+                    id: { type: integer, format: int64 }
+                    title: { type: string }
+                    project: { type: string }
+                    type: { $ref: "#/components/schemas/CardType" }
+                    date: { $ref: "#/components/schemas/Time" }
+                    supersedes: { type: integer, format: int64 }
+
+    SourceList:
+      type: object
+      required: [sources]
+      properties:
+        sources:
+          type: array
+          items:
+            type: object
+            required: [id, name, kind, enabled, interval_s, warnings]
+            properties:
+              id: { type: integer, format: int64 }
+              name: { type: string }
+              kind: { type: string }
+              enabled: { type: boolean }
+              interval_s:
+                type: integer
+                description: The sync interval in seconds. It has no meaning for an internal source.
+              last_sync: { $ref: "#/components/schemas/SyncInfo" }
+              warnings:
+                type: array
+                items: { $ref: "#/components/schemas/Warning" }
+              internal:
+                type: boolean
+                description: >-
+                  True when memortex writes the source on demand and the scheduler never syncs
+                  it: kind `manual` (except the source `profile`), kinds `outcome` and
+                  `brain_sync`, and the source kinds that the modules register. Left out when
+                  false.
+              cards:
+                type: integer
+                description: >-
+                  The number of cards. Only an internal source has it. Left out when it is zero,
+                  and when the counts are hidden (team-only mode with an allowlist state that is
+                  not `ok`).
+              last_write_at:
+                type: string
+                format: date-time
+                description: >-
+                  The time of the newest item write. Only an internal source has it. Left out when
+                  the source has no item, and when the counts are hidden (the same rule as for
+                  `cards`).
+
+    SyncInfo:
+      type: object
+      required: [started_at, status, items_new, segments_new, cards_created, parse_errors]
+      properties:
+        started_at: { $ref: "#/components/schemas/Time" }
+        finished_at: { $ref: "#/components/schemas/Time" }
+        status: { type: string }
+        items_new: { type: integer }
+        segments_new: { type: integer }
+        cards_created: { type: integer }
+        parse_errors: { type: integer }
+        error: { type: string }
+
+    QueueSummary:
+      type: object
+      required: [counts, failed]
+      properties:
+        counts:
+          type: object
+          required: [open, pending, processing, carded, skipped, failed]
+          properties:
+            open: { type: integer }
+            pending: { type: integer }
+            processing: { type: integer }
+            carded: { type: integer }
+            skipped: { type: integer }
+            failed: { type: integer }
+        failed:
+          type: array
+          items:
+            type: object
+            required: [segment_id, source, item_title, attempts, last_error, updated_at]
+            properties:
+              segment_id: { type: integer, format: int64 }
+              source: { type: string }
+              item_title: { type: string }
+              attempts: { type: integer }
+              last_error: { type: string }
+              updated_at: { $ref: "#/components/schemas/Time" }
+
+    CostDay:
+      type: object
+      required: [day, usd, cards]
+      properties:
+        day: { type: string, format: date }
+        usd: { type: number }
+        cards: { type: integer }
+
+    CostSummary:
+      type: object
+      required: [today, month, limits, days]
+      properties:
+        today: { $ref: "#/components/schemas/CostDay" }
+        month:
+          type: object
+          required: [from_day, usd, cards]
+          properties:
+            from_day: { type: string, format: date }
+            usd: { type: number }
+            cards: { type: integer }
+        limits:
+          type: object
+          required: [daily_usd, daily_cards]
+          properties:
+            daily_usd: { type: number }
+            daily_cards: { type: integer }
+        days:
+          type: array
+          description: 30 entries, oldest first.
+          items: { $ref: "#/components/schemas/CostDay" }
+
+    SettingList:
+      type: object
+      required: [settings]
+      properties:
+        settings:
+          type: array
+          items:
+            type: object
+            required: [key, type, value, default, label]
+            properties:
+              key: { type: string }
+              type: { type: string, enum: [int, float, enum, text] }
+              value: { type: [string, number] }
+              default: { type: [string, number] }
+              min: { type: number }
+              max: { type: number }
+              values:
+                type: array
+                items: { type: string }
+              label: { type: string }

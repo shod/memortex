@@ -1,0 +1,10 @@
+{
+  "is_error": false,
+  "structured": {
+    "decision_card_ids": [
+      9002
+    ],
+    "duplicate": false,
+    "outcome_card_id": 9001
+  }
+}

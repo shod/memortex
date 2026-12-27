@@ -1,0 +1,1 @@
+{"verdict": "none", "reason": "The newer card only adds details to the older decision."}

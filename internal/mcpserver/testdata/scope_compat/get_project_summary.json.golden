@@ -1,0 +1,50 @@
+{
+  "is_error": false,
+  "structured": {
+    "agreements": [
+      {
+        "date": "2026-11-27",
+        "id": 8,
+        "project": "deploy-kit",
+        "summary": "Personal decision about deploy and retry.",
+        "title": "Deploy kit private decision",
+        "type": "decision"
+      },
+      {
+        "date": "2026-11-27",
+        "id": 7,
+        "project": "deploy-kit",
+        "summary": "Team decision about deploy and retry.",
+        "title": "Deploy kit team decision",
+        "type": "decision"
+      }
+    ],
+    "cards": 2,
+    "first_activity": "2026-11-27",
+    "last_activity": "2026-11-27",
+    "latest_work": [
+      {
+        "date": "2026-11-27",
+        "id": 8,
+        "project": "deploy-kit",
+        "summary": "Personal decision about deploy and retry.",
+        "title": "Deploy kit private decision",
+        "type": "decision"
+      },
+      {
+        "date": "2026-11-27",
+        "id": 7,
+        "project": "deploy-kit",
+        "summary": "Team decision about deploy and retry.",
+        "title": "Deploy kit team decision",
+        "type": "decision"
+      }
+    ],
+    "project": {
+      "name": "deploy-kit",
+      "path": "",
+      "slug": "deploy-kit"
+    },
+    "technologies": []
+  }
+}

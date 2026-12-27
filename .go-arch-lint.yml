@@ -1,0 +1,134 @@
+# Architecture layers of the daemon. A violation = exit code 1 in `mise run check`.
+# Components are declared in advance from docs/prd.md. Components with no packages yet are allowed
+# (ignoreNotFoundComponents). Remove the flag when all packages exist.
+version: 3
+workdir: .
+# Agent git worktrees in .claude/worktrees/ hold full copies of the repository; they are not project
+# code, and their files would show as "not attached to any component" (approved 2026-11-28, feature 031).
+excludeFiles:
+  - "[/\\\\]\\.claude[/\\\\]worktrees[/\\\\]"
+  # Nested Go modules with their own checks. Approved by the user 2026-12-08, feature 044.
+  # go-arch-lint matches the absolute path, so the patterns cannot be anchored to the root.
+  - "[/\\\\]examples[/\\\\]module[/\\\\]"
+allow:
+  depOnAnyVendor: true        # third-party libraries are chosen by features; layers are checked between our own packages
+  ignoreNotFoundComponents: true
+
+components:
+  cmd:        { in: cmd/** }
+  app:        { in: internal/app/** }        # wiring of dependencies, daemon lifecycle
+  config:     { in: internal/config/** }
+  logging:    { in: internal/logging/** }    # slog wrapper: file, rotation, redaction
+  platform:   { in: internal/platform/** }   # OS-specific code (Windows/Linux/macOS), leaf
+  version:   { in: internal/version }
+  store:      { in: [internal/store/**, internal/store/storetest] }  # SQLite: schema, migrations, repositories; storetest is explicit: go-arch-lint 1.19.1 does not match an import of a nested package to `**`
+  search:     { in: internal/search/** }     # BM25 + freshness
+  redact:     { in: pkg/redact/** }      # secret masking
+  collector:  { in: [internal/collector/**, internal/collector/claudecode] }  # source collectors (claudecode, codex, ...); claudecode is explicit, like storetest: go-arch-lint 1.19.1 does not match an import of a nested package to `**`
+  queue:      { in: internal/queue/** }      # segment batches, budget, backoff
+  carder:     { in: internal/carder/** }     # LLM carder (builds cards)
+  mcpserver:  { in: internal/mcpserver/** }  # MCP tools for agents
+  outcome:    { in: internal/outcome/** }    # agent outcomes: validation, masking, hash, card building (T001)
+  api:        { in: [internal/api/**, internal/api/apitest] }  # local REST + SSE for the tray and the panel; apitest is explicit, like storetest
+  apiproto:   { in: pkg/apiproto/** }   # JSON types of the API protocol, shared by the server and the clients (leaf)
+  apiclient:  { in: pkg/apiclient/** }  # shared API client for memortex-tui, memortex-tray, memortex-panel
+  tui:        { in: internal/tui/** }        # Bubble Tea API client for memortex-tui (no database, no file output)
+  tray:       { in: internal/tray/** }       # pure Go API client for memortex-tray (no database)
+  panel:      { in: internal/panel }         # local web panel: API client for memortex-panel (no database)
+  panelweb:   { in: internal/panel/web/** } # embedded panel files (templates, static); embed only, leaf
+  export:     { in: [internal/export/**, internal/export/obsidian] }  # Obsidian export (feature 010, plan.md); needs human approval; obsidian explicit: go-arch-lint 1.19.1 does not match an import of a nested package with `**` (same as storetest); added 2026-11-13 for brainsync (T006)
+  brainsync:  { in: internal/brainsync/** }  # card exchange between instances (feature 020, plan.md); needs human approval
+  contradict: { in: internal/contradict/** }  # card contradiction detection (feature 023, research R1); needs human approval
+  quality:    { in: internal/quality/** }  # card quality scoring and feedback (feature 028, research R1); needs human approval
+  perfslack:  { in: internal/perfslack }     # time limit factor for speed tests (MEMORTEX_PERF_SLACK), leaf; approved 2026-11-19
+  agents:     { in: internal/agents/** }     # detection of installed agents, reused by `init` (feature 029, plan.md); needs human approval
+  doctor:     { in: internal/doctor/** }     # check engine and report of `memortex doctor` (feature 029, plan.md); needs human approval
+  gitrepo:    { in: internal/gitrepo/** }    # repository root and origin detection from .git/config, no git binary (feature 030, plan.md); approved 2026-11-27
+  bundle:     { in: internal/bundle/** }     # scope allowlist rules and bundle file parsing (feature 030, plan.md); approved 2026-11-27
+  ext:        { in: ext }                    # extension API v0: types and registry only; extmain and exttest are separate components (feature 044, T009)
+  extmain:    { in: ext/extmain/** }         # entry point of an extended build (feature 044, T016)
+  exttest:    { in: ext/exttest/** }         # test kit for modules (feature 044, T017)
+  exthost:    { in: internal/exthost/** }    # host side of the extension API (feature 044, T014)
+  sigcheck:   { in: internal/sigcheck/** }   # shared signature gate for FR-005 and FR-019; used only by tests (feature 044, T037)
+  pkgtests:   { in: pkg }                    # signature gate test of the public packages: only pkg/signature_test.go (feature 044, T037); the depguard rule sigcheck-tests-only in .golangci.yml enforces tests only
+
+commonComponents:
+  - version
+  - config
+  - logging
+  - perfslack
+
+deps:
+  cmd:
+    mayDependOn: [app, tui, tray, panel, extmain]    # cmd/memortex calls extmain.Main with no modules (feature 044, T016, plan.md step 5)
+  app:
+    anyProjectDeps: true
+  store:
+    anyVendorDeps: true      # leaf: depends on no other layer
+    mayDependOn: [store]     # only for internal/store/storetest (test helper imports store); approved 2026-11-04
+  redact:
+    anyVendorDeps: true      # leaf
+    mayDependOn: [redact]    # only for external tests (package redact_test import redact); approved 2026-11-05
+  platform:
+    anyVendorDeps: true      # leaf: depends on no other layer
+  search:
+    mayDependOn: [store]
+  collector:
+    mayDependOn: [store, redact, collector]    # collector: codex -> claudecode dialect seam (feature 013, plan.md); approved 2026-12-01
+  queue:
+    mayDependOn: [store]
+  carder:
+    mayDependOn: [store, queue, redact, carder]  # FR-009: carder redacts answers and errors (approved in plan 005); carder: providers (internal/carder/claudecli, anthropicapi) import the Provider interface (plan 005)
+  mcpserver:
+    mayDependOn: [search, store]
+  outcome:
+    mayDependOn: [store, redact]
+  api:
+    mayDependOn: [search, store, queue, apiproto, api]    # api: only for internal/api/apitest (test helper imports api; same pattern as store, redact, carder); added 2026-11-09, needs human approval
+  apiproto:
+    anyVendorDeps: true      # leaf: depends on no other layer
+  apiclient:
+    mayDependOn: [apiproto]
+  tui:
+    mayDependOn: [apiclient, apiproto]
+  tray:
+    mayDependOn: [apiclient, apiproto, platform, api]    # api: only for internal/tray/integration_test.go (T019 test server via api.New); approved 2026-11-08
+  panel:
+    mayDependOn: [apiclient, apiproto, platform, panelweb, api]    # panelweb: embedded assets (research R1); T011. api: only for internal/panel tests (integration_test.go: T023 test server via api.New; perf_test.go and secrets_test.go: api/apitest; same pattern as tray); needs human approval
+  panelweb:
+    anyVendorDeps: true      # leaf: embed only
+  export:
+    mayDependOn: [store, redact]    # Obsidian export (feature 010, plan.md); needs human approval
+  brainsync:
+    mayDependOn: [store, redact, export, platform]    # card exchange between instances (feature 020, plan.md); needs human approval
+  contradict:
+    mayDependOn: [store, search, redact, carder, queue]    # card contradiction detection (feature 023, research R1); needs human approval
+  quality:
+    mayDependOn: [store, redact]    # card quality scoring and feedback (feature 028, research R1); needs human approval
+  agents:
+    mayDependOn: [platform]    # leaf: agent detection (feature 029, plan.md); needs human approval
+    anyVendorDeps: true
+  doctor:
+    mayDependOn: [redact]    # check engine, free of the database and the API (feature 029, plan.md); needs human approval
+    anyVendorDeps: true
+  gitrepo:
+    anyVendorDeps: true    # leaf: depends on no other layer, standard library only by design (feature 030, plan.md); approved 2026-11-27. app wires it
+  bundle:
+    mayDependOn: [redact]
+    anyVendorDeps: true    # vendor go.yaml.in/yaml/v3 for line and column in errors (feature 030, plan.md); approved 2026-11-27. redact for profile instructions and type descriptions at load (feature 032, research R10); approved 2026-11-29. app wires it
+  ext:
+    mayDependOn: [apiclient, apiproto, ext, sigcheck]    # extension API v0: public packages only; ext: only for external tests (package ext_test imports ext), like redact (feature 044, T009; same pattern as redact, not a new exception). sigcheck: only for ext/signature_test.go (T037); the depguard rule sigcheck-tests-only in .golangci.yml enforces tests only
+    anyVendorDeps: true
+  exthost:
+    mayDependOn: [ext, store, redact, bundle, apiclient, apiproto]    # host side of the extension API (feature 044, T014)
+    anyVendorDeps: true
+  extmain:
+    mayDependOn: [app, ext, apiclient, apiproto]    # entry point of an extended build (feature 044, T016)
+    anyVendorDeps: true
+  exttest:
+    mayDependOn: [app, ext, apiclient, apiproto]    # test kit for modules (feature 044, T017)
+    anyVendorDeps: true
+  sigcheck:
+    anyVendorDeps: true    # leaf: standard library only (feature 044, T037)
+  pkgtests:
+    mayDependOn: [sigcheck]    # only pkg/signature_test.go (feature 044, T037); the depguard rule sigcheck-tests-only enforces tests only

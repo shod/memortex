@@ -1,0 +1,6 @@
+version: 1
+id: runbook
+profile_version: 1
+instructions: |
+  The record is a runbook. Make one card per procedure.
+card_types: [howto, note]

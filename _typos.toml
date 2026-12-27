@@ -1,0 +1,20 @@
+[default]
+locale = "en-us"
+
+[files]
+extend-exclude = [
+  "go.sum",
+  "docs/design/*.sql",
+  ".specify/**",
+  ".claude/skills/speckit-*/**",
+  # Git worktrees of other agent sessions: a full copy of the repository.
+  ".claude/worktrees/**",
+  # Vendored third-party file (htmx 2.0.11, see VENDOR.md): minified, must stay byte-identical.
+  "internal/panel/web/static/htmx.min.js",
+  # Fake secrets split into parts (feature 028): random strings, not words.
+  "internal/quality/testdata/reasons_secrets.json",
+]
+
+[default.extend-words]
+# project terms
+fts = "fts"

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "personal-devkit": {
+      "source": {
+        "source": "github",
+        "repo": "shod/personal-devkit"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "workflow-kit@personal-devkit": true,
+    "shod-speckit@personal-devkit": true
+  }
+}

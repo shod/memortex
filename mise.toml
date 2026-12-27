@@ -1,0 +1,182 @@
+# One set of tools for the developer, git hooks and CI.
+# First run: `mise install`, then `mise run setup`. Before each commit/PR: `mise run check`.
+# Versions are pinned on purpose: update them deliberately, one tool at a time.
+
+[settings]
+experimental = true # needed for the github: backend (go-arch-lint, agnix)
+
+[env]
+CGO_ENABLED = "0" # modernc.org/sqlite is pure Go; the binary builds without a C compiler
+# Speed test limits factor (internal/perfslack). Local runs: 3, a loaded machine stays green.
+# CI (CI is set): 1, the real budgets of the success criteria. An explicit value wins.
+MEMORTEX_PERF_SLACK = "{% if env.MEMORTEX_PERF_SLACK is defined %}{{ env.MEMORTEX_PERF_SLACK }}{% elif env.CI is defined %}1{% else %}3{% endif %}"
+
+[tools]
+go = "1.27.5"
+# --- checks (dev-quality-gates) ---
+golangci-lint = "2.15.0"                       # linters + Go formatter
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.9.0" # vulnerabilities that the code really calls
+"github:fe3dback/go-arch-lint" = "1.19.1"     # layer rules: .go-arch-lint.yml
+betterleaks = "1.9.0"                          # secrets in code and documents
+typos = "1.52.0"                               # typos in code and docs
+rumdl = "0.3.2"                                # Markdown linter (specs, PRD)
+jactionlint = "2.4.0"                          # GitHub Actions
+"github:agent-sh/agnix" = "0.60.3"            # CLAUDE.md, AGENTS.md, skills, .claude/settings.json
+# --- commit messages and dependencies ---
+node = "24.22.2"                               # needed only for commitlint and renovate
+"npm:@commitlint/cli" = "21.2.4"               # Conventional Commits: commit-msg hook and the range in CI
+#"npm:renovate" = "44.212.0"                    # only renovate-config-validator (~360 MB, installed once)
+# @yarnpkg/libzip@3.2.2: manual publication by the Yarn maintainer without provenance; gitHead = tag in yarnpkg/berry.
+# Checked 2026-11-04, review when renovate is updated.
+"npm:renovate" = { version = "44.212.0", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
+# --- hooks ---
+hk = "2.11.1"
+pkl = "0.32.2"
+# --- Spec Kit (the CLI is installed through uv, see the setup:speckit task) ---
+uv = "0.13.7"
+# --- releases (.goreleaser.yaml, scripts/install.*) ---
+goreleaser = "2.20.2"                          # release archives, checksums, Scoop and Homebrew
+shellcheck = "0.11.0"                          # scripts/install.sh
+
+[tasks.setup]
+description = "Install git hooks and the Spec Kit CLI (once after cloning)"
+run = ["hk install", "mise run setup:speckit"]
+
+[tasks."setup:speckit"]
+description = "Install the Spec Kit CLI (specify) of the pinned version"
+run = "uv tool install --force specify-cli --from git+https://github.com/github/spec-kit.git@v1.3.0"
+
+[tasks.check]
+description = "All checks: the same set that CI runs. Must be green before a task is done"
+depends = ["build:cross"]
+run = "hk check --all"
+
+[tasks."build:cross"]
+description = "Check that the daemon, TUI, tray and panel build without CGO for Windows and Linux"
+depends = [
+  "build:cross:windows",
+  "build:cross:linux",
+  "build:cross:tui:windows",
+  "build:cross:tui:linux",
+  "build:cross:tray:windows",
+  "build:cross:tray:linux",
+  "build:cross:panel:windows",
+  "build:cross:panel:linux",
+]
+
+# The build output is not needed: write to the ignored bin/.cross/. The task env sets GOOS, not the shell.
+[tasks."build:cross:windows"]
+description = "Cross-build memortex for Windows without CGO"
+env = { GOOS = "windows", CGO_ENABLED = "0" }
+run = "go build -o bin/.cross/memortex-windows.exe ./cmd/memortex"
+
+[tasks."build:cross:linux"]
+description = "Cross-build memortex for Linux without CGO"
+env = { GOOS = "linux", CGO_ENABLED = "0" }
+run = "go build -o bin/.cross/memortex-linux ./cmd/memortex"
+
+[tasks."build:cross:tui:windows"]
+description = "Cross-build memortex-tui for Windows without CGO"
+env = { GOOS = "windows", CGO_ENABLED = "0" }
+run = "go build -o bin/.cross/memortex-tui-windows.exe ./cmd/memortex-tui"
+
+[tasks."build:cross:tui:linux"]
+description = "Cross-build memortex-tui for Linux without CGO"
+env = { GOOS = "linux", CGO_ENABLED = "0" }
+run = "go build -o bin/.cross/memortex-tui-linux ./cmd/memortex-tui"
+
+[tasks."build:cross:tray:windows"]
+description = "Cross-build memortex-tray for Windows without CGO, without a console window"
+env = { GOOS = "windows", CGO_ENABLED = "0" }
+run = "go build -ldflags=-H=windowsgui -o bin/.cross/memortex-tray-windows.exe ./cmd/memortex-tray"
+
+[tasks."build:cross:tray:linux"]
+description = "Cross-build memortex-tray for Linux without CGO"
+env = { GOOS = "linux", CGO_ENABLED = "0" }
+run = "go build -o bin/.cross/memortex-tray-linux ./cmd/memortex-tray"
+
+[tasks."build:cross:panel:windows"]
+description = "Cross-build memortex-panel for Windows without CGO"
+env = { GOOS = "windows", CGO_ENABLED = "0" }
+run = "go build -o bin/.cross/memortex-panel-windows.exe ./cmd/memortex-panel"
+
+[tasks."build:cross:panel:linux"]
+description = "Cross-build memortex-panel for Linux without CGO"
+env = { GOOS = "linux", CGO_ENABLED = "0" }
+run = "go build -o bin/.cross/memortex-panel-linux ./cmd/memortex-panel"
+
+
+# Layer rules of every module: the same hk steps as the git hook and CI (hk step go-arch).
+[tasks."check:arch"]
+description = "Check the architecture layers of every Go module (go-arch-lint)"
+depends = [
+  "check:arch:core",
+]
+
+[tasks."check:arch:core"]
+description = "Check the architecture layers of the root module"
+run = "go-arch-lint check"
+
+
+# The core must build and vet alone, without go.work, as the public repository will (FR-020).
+[tasks."check:core-alone"]
+description = "Build and vet the root module without go.work"
+env = { GOWORK = "off" }
+run = ["go build ./...", "go vet ./..."]
+
+# Each module must build and vet alone, with its own go.sum, as a separate repository will (044 D2).
+[tasks."check:modules-alone"]
+description = "Build and vet each extra module without go.work (each module needs its own go.sum)"
+env = { GOWORK = "off" }
+run = [
+  "go -C examples/module build ./...",
+  "go -C examples/module vet ./...",
+]
+
+[tasks.fix]
+description = "Safe auto-fixes (Go format, Markdown)"
+run = "hk fix --all"
+
+# Markdown only: fast, no Go build or tests. Pass a file or a folder, for example `mise run md docs/`.
+[tasks.md]
+description = "Check Markdown files (rumdl) and spelling (typos). Optional path, default: the whole repository"
+usage = 'arg "[path]" default="." help="A file or a folder to check"'
+run = ["rumdl check {{usage.path}}", "typos {{usage.path}}"]
+
+[tasks."md:fix"]
+description = "Fix Markdown files (rumdl fmt), then check them again. Optional path, default: the whole repository"
+usage = 'arg "[path]" default="." help="A file or a folder to fix"'
+run = ["rumdl fmt {{usage.path}}", "rumdl check {{usage.path}}", "typos {{usage.path}}"]
+
+[tasks.test]
+description = "Go tests of every module. ./... covers only the root module"
+# -p 2: at most two packages at a time (low memory; the perf tests are flaky under heavy parallelism).
+run = [
+  "go test -p 2 ./...",
+  "go test -C examples/module -p 2 ./...",
+]
+
+[tasks."test:perf"]
+description = "Perf tests: reopen of a 20 MB open segment under 300 ms (R4); import of 10,000 cards (SC-003, SC-004); Obsidian export of 10,000 cards (SC-006); markdown full check of 10,000 files and watcher heap per folder (R17). Run alone, not in CI"
+env = { MEMORTEX_PERF = "1" }
+run = [
+  "go test -p 1 -run 'TestReopenOpenSegmentUnderLimit|TestImportPerf|TestPerfExportSC006|TestPerfFullCheckUnchanged|TestPerfWatcherHeap' -count=1 -v ./internal/collector/claudecode/ ./internal/brainsync/ ./internal/export/obsidian/ ./internal/collector/markdown/",
+]
+
+[tasks.build]
+description = "Build memortex, memortex-tui, memortex-panel and memortex-tray into bin/"
+# Tera (not the shell) substitutes the values, so the task is the same in cmd and sh.
+run = [
+  "go build -trimpath -ldflags \"-X github.com/shod/memortex/internal/version.Version={{exec(command='git describe --tags --always --dirty')}} -X github.com/shod/memortex/internal/version.Commit={{exec(command='git rev-parse --short HEAD')}} -X github.com/shod/memortex/internal/version.BuildDate={{now(utc=true) | date(format='%Y-%m-%dT%H:%M:%SZ')}}\" -o bin/ ./cmd/memortex ./cmd/memortex-tui ./cmd/memortex-panel",
+  # memortex-tray: GUI subsystem on Windows (no console window), R13
+  "go build -trimpath -ldflags \"-X github.com/shod/memortex/internal/version.Version={{exec(command='git describe --tags --always --dirty')}} -X github.com/shod/memortex/internal/version.Commit={{exec(command='git rev-parse --short HEAD')}} -X github.com/shod/memortex/internal/version.BuildDate={{now(utc=true) | date(format='%Y-%m-%dT%H:%M:%SZ')}}{% if os() == 'windows' %} -H=windowsgui{% endif %}\" -o bin/ ./cmd/memortex-tray",
+]
+
+
+[tasks."release:snapshot"]
+description = "Build the release archives locally into dist/ (no tag, no upload)"
+run = "goreleaser release --snapshot --clean"
+
+[tasks.run]
+description = "Run the daemon from source"
+run = "go run ./cmd/memortex"

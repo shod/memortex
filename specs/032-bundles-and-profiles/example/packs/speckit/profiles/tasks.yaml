@@ -1,0 +1,12 @@
+version: 1
+id: tasks
+profile_version: 1
+title: Spec Kit task list
+instructions: |
+  The record is a Spec Kit task list (tasks.md). It splits the feature into phases
+  and tasks T001, T002 and so on.
+  - Make one task card per phase, not per task. List the task IDs of the phase, the
+    user story (US-n) and the files that the phase changes.
+  - Say which tasks are done ([x]) and which are open ([ ]).
+  - Make a note card for the dependency order between the phases.
+card_types: [task, note]

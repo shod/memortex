@@ -1,0 +1,4 @@
+version: 1
+rules:
+  - glob: "runbooks/*.md"
+    profile: runbook

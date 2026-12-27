@@ -1,0 +1,5 @@
+{
+  "older": {"id": 812, "uid": "card-812", "date": "2026-10-02", "type": "decision", "title": "Keep the card cache in memory", "summary": "We decided to keep the search card cache in the daemon memory. It is simple and fast enough for one user.", "atoms": ["Cache lives in the daemon process", "No external service is needed", "The cache is lost on restart"]},
+  "newer": {"id": 1290, "uid": "card-1290", "date": "2026-11-10", "type": "session", "title": "Move the card cache to Redis", "summary": "The cache lost data on every restart and slowed the first search. We moved the card cache to Redis and removed the in-memory cache.", "atoms": ["Card cache now uses Redis", "In-memory cache was removed", "Restart no longer clears the cache"]},
+  "expected": "supersedes"
+}

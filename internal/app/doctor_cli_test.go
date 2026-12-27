@@ -1,0 +1,289 @@
+package app
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"flag"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/shod/memortex/internal/carder"
+	"github.com/shod/memortex/internal/config"
+	"github.com/shod/memortex/internal/doctor"
+)
+
+// stubDoctor replaces the Deps factory and the report builder for one test.
+// It records the llm argument. Tests that use it must not run in parallel.
+func stubDoctor(t *testing.T, rep doctor.Report, gotLLM *bool) {
+	t.Helper()
+	oldDeps, oldBuild := doctorDepsFactory, doctorBuildReport
+	doctorDepsFactory = func(cmdEnv) doctor.Deps { return doctor.Deps{} }
+	doctorBuildReport = func(_ context.Context, _ doctor.Deps, llm bool) doctor.Report {
+		if gotLLM != nil {
+			*gotLLM = llm
+		}
+		return rep
+	}
+	t.Cleanup(func() { doctorDepsFactory, doctorBuildReport = oldDeps, oldBuild })
+}
+
+// runDoctorCmd runs doctorCommand with the contract flags, without the
+// dispatcher, so the exit code comes from the command and not from the config.
+func runDoctorCmd(t *testing.T, args ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	fs := flag.NewFlagSet("doctor", flag.ContinueOnError)
+	registerDoctorFlags(fs)
+	if err := fs.Parse(args); err != nil {
+		t.Fatalf("parse flags: %v", err)
+	}
+	var out, errOut bytes.Buffer
+	env := cmdEnv{Stdout: &out, Stderr: &errOut, Getenv: func(string) string { return "" }, Flags: fs}
+	code = doctorCommand(context.Background(), env, fs.Args())
+	return code, out.String(), errOut.String()
+}
+
+// doctorMainEnv gives the config resolver a home so that it reaches the config file.
+func doctorMainEnv(k string) string {
+	switch k {
+	case "APPDATA", "LOCALAPPDATA", "HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME":
+		return os.TempDir()
+	}
+	return ""
+}
+
+func failReport() doctor.Report {
+	return doctor.Report{
+		Version: "0.2.0",
+		Results: []doctor.Result{
+			{ID: "daemon", Name: "daemon", Status: doctor.StatusOK, Message: "running"},
+			{ID: "write_probe", Name: "write probe", Status: doctor.StatusFail, Message: "refused", Hint: "restart the daemon"},
+		},
+		Summary:  doctor.Summary{OK: 1, Fail: 1},
+		ExitCode: 1,
+	}
+}
+
+// TestDoctorUnknownFlagIsUsageError checks exit code 2 on an unknown flag.
+//
+// @created-by T010
+// @spec FR-001
+func TestDoctorUnknownFlagIsUsageError(t *testing.T) {
+	stubDoctor(t, doctor.Report{}, nil)
+	var out, errOut bytes.Buffer
+	code := Main([]string{"doctor", "--nope"}, &out, &errOut, doctorMainEnv)
+	stderr := errOut.String()
+	if code != ExitUsage {
+		t.Fatalf("exit code = %d, want %d; stderr: %s", code, ExitUsage, stderr)
+	}
+}
+
+// TestDoctorIsListedInHelp checks that the command is registered.
+//
+// @created-by T010
+// @spec FR-001
+func TestDoctorIsListedInHelp(t *testing.T) {
+	var out, errOut bytes.Buffer
+	if code := Main([]string{"--help"}, &out, &errOut, doctorMainEnv); code != ExitOK {
+		t.Fatalf("exit code = %d", code)
+	}
+	if !strings.Contains(out.String(), "doctor") {
+		t.Fatalf("help does not list doctor:\n%s", out.String())
+	}
+}
+
+// TestDoctorConfigFailureExitsThree checks that a bad config gives exit code 3.
+//
+// @created-by T010
+// @spec FR-001
+func TestDoctorConfigFailureExitsThree(t *testing.T) {
+	stubDoctor(t, doctor.Report{}, nil)
+	var out, errOut bytes.Buffer
+	code := Main([]string{"--config", badConfig(t), "doctor"}, &out, &errOut, doctorMainEnv)
+	if code != ExitConfig {
+		t.Fatalf("exit code = %d, want %d; stderr: %s", code, ExitConfig, errOut.String())
+	}
+}
+
+// TestDoctorExitCodeOneOnFail checks that a report with a FAIL gives exit code 1.
+// RED until T018.
+//
+// @created-by T010
+// @spec FR-001
+func TestDoctorExitCodeOneOnFail(t *testing.T) {
+	stubDoctor(t, failReport(), nil)
+	code, _, stderr := runDoctorCmd(t)
+	if code != ExitFailure {
+		t.Fatalf("exit code = %d, want %d; stderr: %s", code, ExitFailure, stderr)
+	}
+}
+
+// TestDoctorExitCodeZeroWithoutFail checks that a report with no FAIL gives exit code 0.
+// RED until T018: the text output must also be printed.
+//
+// @created-by T010
+// @spec FR-001
+func TestDoctorExitCodeZeroWithoutFail(t *testing.T) {
+	rep := doctor.Report{
+		Results: []doctor.Result{
+			{ID: "daemon", Name: "daemon", Status: doctor.StatusOK, Message: "running"},
+			{ID: "collector", Name: "collector", Status: doctor.StatusWarn, Message: "no session", Hint: "start a session"},
+		},
+		Summary: doctor.Summary{OK: 1, Warn: 1},
+	}
+	stubDoctor(t, rep, nil)
+	code, stdout, stderr := runDoctorCmd(t)
+	if code != ExitOK {
+		t.Fatalf("exit code = %d, want %d; stderr: %s", code, ExitOK, stderr)
+	}
+	if !strings.Contains(stdout, "OK    daemon") {
+		t.Fatalf("stdout has no check line:\n%s", stdout)
+	}
+}
+
+// TestDoctorTextOutput checks that the text report starts with the check lines
+// and ends with the summary line. RED until T018.
+//
+// @created-by T010
+// @spec FR-001
+func TestDoctorTextOutput(t *testing.T) {
+	stubDoctor(t, failReport(), nil)
+	_, stdout, _ := runDoctorCmd(t)
+	if !strings.HasPrefix(stdout, "OK    daemon") {
+		t.Fatalf("stdout must start with the first check line:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "FAIL  write probe") || !strings.Contains(stdout, "Fix: restart the daemon") {
+		t.Fatalf("stdout misses the FAIL line or its hint:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "Result: 1 ok, 0 warn, 1 fail, 0 skipped") {
+		t.Fatalf("stdout misses the summary line:\n%s", stdout)
+	}
+}
+
+// TestDoctorJSONOutput checks the --json document and the --llm switch.
+// RED until T018.
+//
+// @created-by T010
+// @spec FR-001
+func TestDoctorJSONOutput(t *testing.T) {
+	var gotLLM bool
+	stubDoctor(t, failReport(), &gotLLM)
+	code, stdout, stderr := runDoctorCmd(t, "--json", "--llm")
+	if code != ExitFailure {
+		t.Fatalf("exit code = %d, want %d; stderr: %s", code, ExitFailure, stderr)
+	}
+	if !gotLLM {
+		t.Fatal("--llm did not reach the report builder")
+	}
+	var got doctor.Report
+	if err := json.Unmarshal([]byte(stdout), &got); err != nil {
+		t.Fatalf("stdout is not one JSON document: %v\n%s", err, stdout)
+	}
+	if got.ExitCode != 1 || len(got.Results) != 2 || got.Summary.Fail != 1 {
+		t.Fatalf("unexpected JSON report: %+v", got)
+	}
+}
+
+// fakeDoctorProvider counts the calls of the LLM check and keeps the request.
+//
+// @created-by T025
+type fakeDoctorProvider struct {
+	ready, calls int
+	req          carder.Request
+}
+
+func (f *fakeDoctorProvider) Name() string { return "fake" }
+
+func (f *fakeDoctorProvider) Ready(context.Context) error {
+	f.ready++
+	return nil
+}
+
+func (f *fakeDoctorProvider) Call(_ context.Context, req carder.Request) (carder.Response, error) {
+	f.calls++
+	f.req = req
+	return carder.Response{Text: "ok"}, nil
+}
+
+// runDoctorLLMCheck builds the real doctor Deps with the fake provider and runs
+// only the llm check, with or without --llm.
+func runDoctorLLMCheck(t *testing.T, p carder.Provider, llm bool) doctor.Result {
+	t.Helper()
+	deps := buildDoctorDeps(cmdEnv{Getenv: func(string) string { return "" }}, doctorOutside{
+		now: time.Now, shell: runShellCommand, cmd: execCommand,
+		provider: func(config.Config) carder.Provider { return p },
+	})
+	// The other checks need a daemon; give them empty answers.
+	deps.Agents = func(context.Context) []doctor.Agent { return nil }
+	for _, c := range doctor.Checks(context.Background(), deps, doctor.Options{LLM: llm}) {
+		if c.ID == doctor.IDLLM {
+			return c.Run(context.Background())
+		}
+	}
+	t.Fatal("no llm check in the list")
+	return doctor.Result{}
+}
+
+// TestDoctorLLMOffMakesNoProviderCall checks that without --llm the provider is
+// never touched.
+//
+// @created-by T025
+// @spec FR-001
+func TestDoctorLLMOffMakesNoProviderCall(t *testing.T) {
+	f := &fakeDoctorProvider{}
+	res := runDoctorLLMCheck(t, f, false)
+	if f.ready != 0 || f.calls != 0 {
+		t.Fatalf("provider used without --llm: Ready=%d Call=%d", f.ready, f.calls)
+	}
+	if res.Status != doctor.StatusSkip {
+		t.Fatalf("status = %v, want skip", res.Status)
+	}
+}
+
+// TestDoctorLLMCheckUsesLLMLimit checks that the llm check gets the long LLM
+// limit, so the check engine does not stop the provider call before its own
+// time limit ends.
+//
+// @created-by fix-029-review
+// @spec FR-001
+func TestDoctorLLMCheckUsesLLMLimit(t *testing.T) {
+	for _, c := range doctor.Checks(context.Background(), doctor.Deps{}, doctor.Options{LLM: true}) {
+		if c.ID == doctor.IDLLM {
+			if c.Limit != doctor.LLMLimit || doctorLLMTimeout >= c.Limit {
+				t.Fatalf("check limit %v, call limit %v; want %v and a smaller call limit",
+					c.Limit, doctorLLMTimeout, doctor.LLMLimit)
+			}
+			return
+		}
+	}
+	t.Fatal("no llm check in the list")
+}
+
+// TestDoctorLLMOnCallsReadyOnceAndCallOnce checks that --llm calls Ready once and
+// then Call once with a tiny request. RED until T026.
+//
+// @created-by T025
+// @spec FR-001
+func TestDoctorLLMOnCallsReadyOnceAndCallOnce(t *testing.T) {
+	f := &fakeDoctorProvider{}
+	res := runDoctorLLMCheck(t, f, true)
+	if f.ready != 1 || f.calls != 1 {
+		t.Fatalf("Ready=%d Call=%d, want 1 and 1", f.ready, f.calls)
+	}
+	if len(f.req.Input) == 0 || len(f.req.Input) > 200 {
+		t.Fatalf("the prompt must be tiny, got %d bytes", len(f.req.Input))
+	}
+	if f.req.Timeout <= 0 || f.req.Timeout >= doctor.LLMLimit {
+		t.Fatalf("the call time limit %v must end before the check limit %v", f.req.Timeout, doctor.LLMLimit)
+	}
+	// The anthropic-api provider rejects a request without a JSON object schema.
+	var schema map[string]any
+	if err := json.Unmarshal(f.req.Schema, &schema); err != nil || schema["type"] != "object" {
+		t.Fatalf("the request needs a JSON object schema, got %q (err %v)", f.req.Schema, err)
+	}
+	if res.Status != doctor.StatusOK {
+		t.Fatalf("status = %v, want ok; message: %s", res.Status, res.Message)
+	}
+}

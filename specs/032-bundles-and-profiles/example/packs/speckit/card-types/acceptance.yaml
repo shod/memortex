@@ -1,0 +1,3 @@
+version: 1
+id: acceptance
+description: An acceptance scenario or success criterion (SC-n) that shows when a story is done.

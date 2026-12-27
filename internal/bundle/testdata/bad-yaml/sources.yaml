@@ -1,0 +1,4 @@
+version: 1
+repos:
+  - github.com/acme/kb: bad: value
+folders: []

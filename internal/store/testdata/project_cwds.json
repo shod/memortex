@@ -1,0 +1,20 @@
+[
+  {"cwd": "C:\\Projects\\Tripbot", "home": "C:\\Users\\alex", "slug": "tripbot", "name": "Tripbot", "ok": true},
+  {"cwd": "c:\\projects\\tripbot\\", "home": "C:\\Users\\alex", "slug": "tripbot", "name": "tripbot", "ok": true},
+  {"cwd": "C:/Projects/tripbot", "home": "C:\\Users\\alex", "slug": "tripbot", "name": "tripbot", "ok": true},
+  {"cwd": "D:\\Work\\tripbot", "home": "C:\\Users\\alex", "slug": "tripbot", "name": "tripbot", "ok": true},
+  {"cwd": "C:\\Projects\\tripbot\\web", "home": "C:\\Users\\alex", "slug": "web", "name": "web", "ok": true},
+  {"cwd": "/home/alex/Scribe", "home": "/home/alex", "slug": "scribe", "name": "Scribe", "ok": true},
+  {"cwd": "C:\\Projects\\my app.v2", "home": "C:\\Users\\alex", "slug": "my app.v2", "name": "my app.v2", "ok": true},
+  {"cwd": "C:\\Projects\\Projét", "home": "C:\\Users\\alex", "slug": "projét", "name": "Projét", "ok": true},
+  {"cwd": "C:\\", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false},
+  {"cwd": "C:", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false},
+  {"cwd": "\\\\server\\share", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false},
+  {"cwd": "C:\\Users\\alex", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false},
+  {"cwd": "C:\\Users\\alex", "home": "c:\\users\\alex\\", "slug": "", "name": "", "ok": false},
+  {"cwd": "", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false},
+  {"cwd": "   ", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false},
+  {"cwd": ".", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false},
+  {"cwd": "..", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false},
+  {"cwd": "C:\\Projects\\[REDACTED:token]", "home": "C:\\Users\\alex", "slug": "", "name": "", "ok": false}
+]

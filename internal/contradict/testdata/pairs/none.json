@@ -1,0 +1,5 @@
+{
+  "older": {"id": 455, "uid": "card-455", "date": "2026-08-30", "type": "decision", "title": "Use Conventional Commits", "summary": "All commit messages follow Conventional Commits. A hook checks them.", "atoms": ["commitlint runs in the commit-msg hook", "CI checks the same rules"]},
+  "newer": {"id": 520, "uid": "card-520", "date": "2026-09-05", "type": "session", "title": "Add commit scopes to the commitlint config", "summary": "We kept Conventional Commits and only added a list of allowed scopes to the config.", "atoms": ["Scopes are lower-case", "Config lists the allowed scopes"]},
+  "expected": "none"
+}

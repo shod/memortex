@@ -1,0 +1,69 @@
+{
+  "id": 1,
+  "title": "SQLite chosen over Postgres",
+  "summary": "One file, no server, FTS5 for search. Only the daemon writes.",
+  "type": "decision",
+  "project": "acme-store",
+  "date": "2026-11-03T10:00:00Z",
+  "atoms": [
+    {
+      "type": "decision",
+      "text": "Use SQLite with WAL; only the daemon writes."
+    },
+    {
+      "type": "command",
+      "text": "go test ./internal/store/..."
+    },
+    {
+      "type": "error",
+      "text": "database is locked"
+    }
+  ],
+  "keywords": [
+    "sqlite",
+    "postgres",
+    "database"
+  ],
+  "importance": 3,
+  "pinned": true,
+  "entities": [
+    {
+      "kind": "tech",
+      "name": "postgres"
+    },
+    {
+      "kind": "tech",
+      "name": "sqlite"
+    }
+  ],
+  "related": [
+    {
+      "id": 3,
+      "title": "Backup plan",
+      "summary": "summary of Backup plan",
+      "type": "note",
+      "project": "",
+      "date": "2026-10-07T09:00:00Z"
+    },
+    {
+      "id": 2,
+      "title": "WAL tuning",
+      "summary": "summary of WAL tuning",
+      "type": "note",
+      "project": "",
+      "date": "2026-10-05T09:00:00Z"
+    }
+  ],
+  "source": {
+    "name": "claude-code",
+    "record_kind": "session",
+    "external_id": "5f1c0000-session",
+    "record_title": "Pick a database",
+    "path_or_url": "/home/user/.claude/projects/p/5f1c0000-session.jsonl"
+  },
+  "origin": {
+    "id": "01J00000000000000000000TST",
+    "name": "",
+    "own": true
+  }
+}

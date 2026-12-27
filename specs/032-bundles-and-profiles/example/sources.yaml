@@ -1,0 +1,6 @@
+version: 1
+repos:
+  - github.com/acme/product
+  - github.com/acme/product-*
+folders:
+  - team-notes

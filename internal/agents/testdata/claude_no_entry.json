@@ -1,0 +1,17 @@
+{
+  "numStartups": 12,
+  "mcpServers": {
+    "other-server": {
+      "type": "stdio",
+      "command": "/usr/local/bin/other-server",
+      "args": ["serve"],
+      "env": {}
+    }
+  },
+  "projects": {
+    "/home/user/work/example": {
+      "allowedTools": [],
+      "mcpServers": {}
+    }
+  }
+}

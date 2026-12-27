@@ -1,0 +1,17 @@
+{
+  "state": "running",
+  "version": "0.8.0",
+  "started_at": "2026-11-08T08:00:00Z",
+  "pid": 4242,
+  "cards_total": 120,
+  "queue": {"pending": 0, "processing": 0, "failed": 0},
+  "carder": {"state": "idle", "today_cards": 40, "today_usd": 0.5},
+  "paused": false,
+  "api": {"state": "on", "addr": "127.0.0.1:7421"},
+  "last_sync_at": "2026-11-08T09:30:00Z",
+  "warnings": [],
+  "mcp_failures": {
+    "count_24h": 3,
+    "last": {"tool": "brain_search", "at": "2026-11-08T10:15:00Z", "error": "daemon returned 503"}
+  }
+}

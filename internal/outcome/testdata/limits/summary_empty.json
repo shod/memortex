@@ -1,0 +1,30 @@
+{
+  "project": "stargazer",
+  "summary": "",
+  "decisions": [
+    {
+      "text": "Use Firebase Auth emulator in tests",
+      "reason": "no network in CI"
+    },
+    {
+      "text": "Keep the card cache in memory",
+      "reason": "the data is small"
+    }
+  ],
+  "rejected": [
+    {
+      "option": "mock the SDK by hand",
+      "reason": "too much code"
+    }
+  ],
+  "problems": [
+    {
+      "problem": "flaky golden test",
+      "fix": "fixed font in test"
+    }
+  ],
+  "tags": [
+    "module:auth",
+    "type:feature"
+  ]
+}

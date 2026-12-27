@@ -1,0 +1,13 @@
+version: 1
+id: plan
+profile_version: 1
+title: Spec Kit plan and research
+instructions: |
+  The record is a Spec Kit implementation plan (plan.md), research notes (research.md)
+  or a data model (data-model.md). It says how the feature is built.
+  - Make a decision card for each technical choice, with the options that were
+    rejected and the reason.
+  - Make a risk card for each trade-off, limit or known weak point.
+  - Make a note card for the project structure, the packages and the tech stack.
+  Name the research item (for example R5) or the plan section in the card title.
+card_types: [decision, risk, note]

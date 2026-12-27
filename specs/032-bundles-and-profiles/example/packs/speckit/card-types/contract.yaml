@@ -1,0 +1,3 @@
+version: 1
+id: contract
+description: An interface contract (API, file format, CLI output or event) with its fields and rules.

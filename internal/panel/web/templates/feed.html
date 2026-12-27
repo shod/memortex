@@ -1,0 +1,26 @@
+{{/* feed-row: one row of a day panel. An hhmm time column, then a card-row body with no full date. Input: a ShortCard. @created-by T030 @spec FR-033 */}}
+{{define "feed-row"}}<div class="feed-item">
+<span class="feed-time">{{hhmm .Date.Time}}</span>
+<div class="card-row">
+<div class="card-meta">{{template "card-type" (cardType .Type)}}<a href="/cards/{{.ID}}">{{.Title}}</a>{{if .Project}} <span class="muted">{{.Project}}</span>{{end}}{{template "wrong-chip" .}}</div>
+{{if .Summary}}<p class="card-summary">{{.Summary}}</p>
+{{end}}</div>
+</div>{{end}}
+{{/* feed-days: one panel per day. A day that continues from the previous page gets a panel without a head. @modified-by T030 @spec FR-033 */}}
+{{define "feed-days"}}{{range .Days}}<section class="panel">
+{{if ne .Day $.Continue}}<div class="panel-head"><h2 class="mono">{{.Day}}</h2><span>{{.Weekday}}</span></div>
+{{end}}<div class="panel-body">
+{{range .Cards}}{{template "feed-row" .}}
+{{end}}</div>
+</section>
+{{end}}{{end}}
+{{define "feed-stale"}}{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}{{end}}
+{{define "feed-more"}}{{if .Next}}<p class="feed-more more"><a href="{{.Next}}" class="more-link" hx-get="{{.Next}}" hx-target="closest .feed-more" hx-swap="outerHTML" hx-push-url="false">Older cards</a></p>{{end}}{{end}}
+{{define "feed-page"}}{{template "feed-stale" .}}{{template "feed-days" .Data}}{{template "feed-more" .Data}}{{end}}
+{{define "feed-top"}}<section id="feed-top" data-project="{{.Data.Project}}" hx-get="{{.Data.TopURL}}" hx-trigger="brain:feed-card, brain:reload from:body" hx-swap="outerHTML">
+{{template "feed-stale" .}}
+{{if .Data.Days}}{{template "feed-days" .Data}}{{else}}<p>No cards yet.</p>{{end}}
+</section>{{end}}
+{{define "content"}}{{with .Data}}{{template "feed-top" .}}
+<div id="feed-older">{{template "feed-more" .Data}}</div>
+{{end}}{{end}}

@@ -1,0 +1,12 @@
+version: 1
+id: review
+profile_version: 1
+title: Code review report
+instructions: |
+  The record is a code review report of a phase or a task (a file in reviews/).
+  - Make one review-finding card per CRITICAL or WARNING finding. Put the severity
+    and the file:line in the title, then the problem and the recommendation.
+  - Group all INFO findings into one note card.
+  - Make an error_fix card when the report says that a finding is fixed, with the
+    commit that fixed it.
+card_types: [review-finding, error_fix, note]

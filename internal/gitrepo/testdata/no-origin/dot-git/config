@@ -1,0 +1,4 @@
+[core]
+	repositoryformatversion = 0
+[remote "upstream"]
+	url = git@github.com:Acme/KB.git

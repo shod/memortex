@@ -1,0 +1,14 @@
+{
+"search":{"query":"notes","hits":[
+ {"id":601,"title":"🚀 Launch notes","summary":"Release checklist and rollout steps.","type":"note","project":"acme-store","date":"2026-11-08T09:00:00Z","score":0.88,"bm25":-4.0,"age_days":0},
+ {"id":602,"title":"検索の設計と実装のメモ","summary":"Design notes for the search feature.","type":"note","project":"acme-store","date":"2026-11-07T10:30:00Z","score":0.72,"bm25":-3.6,"age_days":1},
+ {"id":603,"title":"Plain ASCII title","summary":"A short note with an ASCII title.","type":"note","project":"acme-store","date":"2026-11-01T08:00:00Z","score":0.40,"bm25":-2.2,"age_days":7},
+ {"id":604,"title":"検索の設計と実装のメモ検索の設計と実装のメモ検索の設計と実装のメモ検索の設計と実装のメモ","summary":"検索の設計と実装のメモ。全文検索の仕組みを説明します。","type":"decision","project":"acme-store","date":"2026-10-30T08:00:00Z","score":0.35,"bm25":-2.0,"age_days":9}
+]},
+"card":{"id":601,"title":"🚀 検索 FTS5 notes","summary":"Wide characters and an emoji in one title. 検索の設計と実装のメモ。","type":"note","project":"acme-store","date":"2026-11-08T09:00:00Z",
+ "atoms":[{"type":"decision","text":"Measure column width in terminal cells."}],
+ "keywords":["fts5","tui","検索","🚀"],"importance":2,"pinned":false,
+ "entities":[{"kind":"tool","name":"SQLite"}],
+ "related":[{"id":602,"title":"検索の設計と実装のメモ","summary":"Design notes.","type":"note","project":"acme-store","date":"2026-11-07T10:30:00Z"}],
+ "source":{"name":"claude-code","record_kind":"session","external_id":"def","record_title":"Session def","path_or_url":"/tmp/def.jsonl"}}
+}

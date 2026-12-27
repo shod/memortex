@@ -1,0 +1,186 @@
+{
+  "cards": [
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for note",
+          "type": "fact"
+        }
+      ],
+      "card_type": "note",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "note"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this note card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for note card, long enough to pass the minimum length check.",
+      "title": "Card number 1 of six: note"
+    },
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for decision",
+          "type": "fact"
+        }
+      ],
+      "card_type": "decision",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "decision"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this decision card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for decision card, long enough to pass the minimum length check.",
+      "title": "Card number 2 of six: decision"
+    },
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for task",
+          "type": "fact"
+        }
+      ],
+      "card_type": "task",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "task"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this task card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for task card, long enough to pass the minimum length check.",
+      "title": "Card number 3 of six: task"
+    },
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for error_fix",
+          "type": "fact"
+        }
+      ],
+      "card_type": "error_fix",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "error_fix"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this error_fix card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for error_fix card, long enough to pass the minimum length check.",
+      "title": "Card number 4 of six: error_fix"
+    },
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for howto",
+          "type": "fact"
+        }
+      ],
+      "card_type": "howto",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "howto"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this howto card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for howto card, long enough to pass the minimum length check.",
+      "title": "Card number 5 of six: howto"
+    },
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for idea",
+          "type": "fact"
+        }
+      ],
+      "card_type": "idea",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "idea"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this idea card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for idea card, long enough to pass the minimum length check.",
+      "title": "Card number 6 of six: idea"
+    }
+  ],
+  "skip": false,
+  "skip_reason": null
+}

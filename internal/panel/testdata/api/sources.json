@@ -1,0 +1,2 @@
+{"sources":[{"id":1,"name":"claude-code","kind":"claude-code","enabled":true,"interval_s":300,"warnings":[]},
+ {"id":2,"name":"notes","kind":"markdown","enabled":false,"interval_s":600,"warnings":[]}]}

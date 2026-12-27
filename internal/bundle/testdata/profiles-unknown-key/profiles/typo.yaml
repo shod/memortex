@@ -1,0 +1,6 @@
+version: 1
+id: typo
+profile_version: 1
+instruction: |
+  The key above has a typo.
+card_types: [note]

@@ -1,0 +1,24 @@
+{
+  "is_error": false,
+  "structured": {
+    "atoms": [],
+    "date": "2026-11-29",
+    "entities": [],
+    "id": 6,
+    "importance": 3,
+    "keywords": "profile deploy",
+    "pinned": true,
+    "project": "",
+    "related": [],
+    "source": {
+      "location": "profile.md",
+      "record_id": "profile.md",
+      "record_kind": "note",
+      "record_title": "Profile",
+      "source": "profile"
+    },
+    "summary": "Prefers small deploys with a retry plan.",
+    "title": "Working style",
+    "type": "person"
+  }
+}

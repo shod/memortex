@@ -1,0 +1,218 @@
+package redact
+
+import (
+	"fmt"
+	"strings"
+	"unicode/utf8"
+)
+
+// Redactor masks sensitive values in collected text.
+type Redactor struct {
+	rules []Rule
+	seen  map[string]int
+}
+
+func NewRedactor(rules []Rule) *Redactor {
+	return &Redactor{rules: rules, seen: make(map[string]int)}
+}
+
+func (r *Redactor) Apply(input string) string {
+	if !utf8.ValidString(input) {
+		input = strings.ToValidUTF8(input, "?")
+	}
+	for _, rule := range r.rules {
+		input = rule.Replace(input)
+	}
+	return input
+}
+
+func TestRedactorKeepsPlainText(t *testing.T) {
+	got := NewRedactor(nil).Apply("hello world")
+	if got != "hello world" {
+		t.Fatalf("unexpected output: %q", got)
+	}
+}
+
+func (s *SessionCollectorWithLongDescriptiveName) ExtractConversationMessagesFromTranscript() error {
+	return fmt.Errorf("collector: read transcript: %w", s.err)
+}
+
+type ConversationTranscriptNormalizationStrategyFactory interface {
+	CreateStrategyForTranscriptFormat(format string) (Strategy, error)
+}
+
+var defaultSearchCardTitleMaximumLengthInRunes = 120
+
+for i, line := range strings.Split(text, "\n") {
+	if strings.TrimSpace(line) == "" {
+		continue
+	}
+	fmt.Printf("%d: %s\n", i+1, line)
+}
+
+Config path on Windows: C:\Users\alex\AppData\Local\memortex\memortex.db
+Backup path: C:\Users\alex\AppData\Local\memortex\backups\brain-2026-11-05.db
+Project folder: C:\Projects\acme-store\internal\redact\testdata\clean_corpus.txt
+Program Files path: C:\Program Files\Git\usr\bin\bash.exe
+Claude sessions: C:\Users\alex\.claude\projects\C--Projects-acme-store\memory\MEMORY.md
+Documents: C:\Users\Alex Smith\Documents\My Projects\notes\meeting notes.txt
+Unix path: /home/alex/.local/share/memortex/memortex.db
+Unix path: /usr/local/bin/memortex
+Unix path: /var/log/memortex/daemon.log
+Unix path: /home/alex/projects/acme-store/internal/collector/claude/session_reader.go
+Unix path: ~/.config/memortex/config.toml
+URL: https://github.com/alex/memortex/blob/main/docs/design/architecture.md#component-overview
+URL: https://pkg.go.dev/modernc.org/sqlite#hdr-Supported_platforms_and_architectures
+URL: https://www.sqlite.org/fts5.html#full_text_query_syntax_and_ranking_functions
+URL: https://docs.anthropic.com/en/docs/claude-code/overview/getting-started/quickstart
+URL: https://example.com/docs/guides/redaction/overview?lang=en&version=3&page=2&sort=asc&highlight=masking
+URL: https://go.dev/doc/effective_go#names_and_identifiers_in_the_standard_library
+URL: http://localhost:8080/api/v1/cards/search?query=redaction+rules&limit=20&offset=40
+URL: https://github.com/golangci/golangci-lint/releases/download/v2.1.6/golangci-lint-2.1.6-linux-amd64.tar.gz
+
+commit 65aebcd0d3b6a9d4f1d0e2c6b1a7f93d5e4c8a21
+Author: Alex Smith
+Date:   Thu Nov 5 10:10:00 2026 +0100
+
+    feat(phase-4): User Story 2 - Secrets in configuration lines
+
+commit 28eeec8b7f5c3a1e9d6420b8c7e1f5a39d2b4c60
+Author: Alex Smith
+Date:   Thu Nov 5 10:11:00 2026 +0100
+
+    feat(phase-3): User Story 1 - Known secrets are masked
+
+commit f8f5bdb2c4e6a8d0f1b3c5e7a9d1f3b5c7e9a0b2
+Author: Alex Smith
+Date:   Thu Nov 5 10:12:00 2026 +0100
+
+    feat(phase-2): Foundational prerequisites
+
+commit 0e3f373a5c7e9b1d3f5a7c9e1b3d5f7a9c1e3b50
+Author: Alex Smith
+Date:   Thu Nov 5 10:13:00 2026 +0100
+
+    feat(phase-1): Setup
+
+commit 7439bd0e2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e12
+Author: Alex Smith
+Date:   Thu Nov 5 10:14:00 2026 +0100
+
+    docs(redact): add spec, plan and tasks
+
+65aebcd feat(phase-4): User Story 2 - Secrets in configuration lines
+28eeec8 feat(phase-3): User Story 1 - Known secrets are masked
+f8f5bdb feat(phase-2): Foundational prerequisites
+0e3f373 feat(phase-1): Setup
+7439bd0 docs(redact): add spec, plan and tasks
+
+5680ff043a0a1f01a9a04730e86cdfef92ad7049753b5babad0c52a1e0a23321  go.mod
+7173fff3cf179bf807e0bc9267c7ddddfbb4a73c31531e82d2b18d4e52eff56c  mise.toml
+3ad8c4fda8b40d82ca122773c30c6ab1772a5930e4b8f7de034648e0afc63f82  AGENTS.md
+cc5fc1c6326ebaaedfa9858d38491a7df2b54669133bb5f97df9b59d2ec86e1a  CLAUDE.md
+75c966779be3e728221239386251fd21d33d11b31309ca45d4f069d46e2139d7  docs/prd.md
+359e5306ec623c9e29e2a33a30eea4f8c0ffd875cd941583ce709cd3791c5370  docs/intent.md
+0899cd856fba9b131050135138cd87c5e5222f0a0657b94730901988d5cabdbb  dist/memortex_1.zip
+2be9fec91c2c7e4b40fedb0d2bf11da0f6fe4a7047946e3bd492a7377e7c6154  dist/memortex_2.zip
+73014671303fd8235351b0a5e8aa8c6c6d19caf70d0d13900454afde0083d2a4  dist/memortex_3.zip
+6e16930f100e4505c66e0a47609120d6d2c2c7d57c6e59f3f41aae35ba65adf7  dist/memortex_4.zip
+
+card id: 3f2b8c1e-9a4d-4e7b-8c35-1d2e6f7a9b04
+session id: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+request id: 550e8400-e29b-41d4-a716-446655440000
+trace id: 123e4567-e89b-12d3-a456-426614174000
+Memortex is a local second brain for AI agents.
+The daemon reads Claude Code sessions and writes search cards.
+Each card has a title, a summary and a list of tags.
+Search runs on SQLite with the FTS5 extension.
+The MCP server returns the best cards for a query.
+Redaction runs before any text reaches the database or a log.
+A mask keeps the kind of the value but removes the value itself.
+Short words and normal identifiers must stay in the text.
+The cheap model writes a summary of about two hundred words.
+We keep the raw transcript only on the local disk.
+Please open the settings page and choose a folder for the database.
+The build finished in 12 seconds and all tests passed.
+We will review the pull request tomorrow morning.
+The linter reports no issues in the redact package.
+The architecture rules forbid imports from the collector to the store.
+Each rule has a name, a pattern and a replacement.
+The first version supports only Claude Code sessions.
+Later versions will read notes and browser history.
+Error handling follows the standard Go style with wrapped errors.
+Logs use the standard log/slog package with a JSON handler.
+Today we added the secret masking rules to the redact package.
+The daemon reads Claude Code sessions and turns them into search cards.
+A card holds a title, a short summary and a list of tags.
+Search runs on SQLite with the FTS5 extension and returns the best cards.
+Before it goes to the database, the text passes through masking.
+The mask keeps the type of the value but removes the value itself.
+Ordinary words and long function names must stay unchanged.
+Tomorrow we will check the tests and update the project documentation.
+The configuration file lives in the user folder, and the path depends on the system.
+If the check failed, first read the error message.
+Do not change the linter settings to make a change pass the check.
+The build took twelve seconds, and all tests are green.
+The first version supports only Claude Code sessions.
+Later we will add notes and browser history.
+Each rule has a name, a pattern and a replacement.
+{"model": "small-model", "max_tokens": 4096, "temperature": 0.2}
+{"max_tokens": 4096, "stream": false, "messages": [{"role": "user", "content": "Summarize this session"}]}
+{"name": "acme-store", "version": "0.1.0", "private": true, "scripts": {"build": "mise run build"}}
+{"level":"info","ts":"2026-11-05T10:15:30Z","msg":"collector started","sessions":42,"max_tokens":4096}
+{"card":{"title":"Fix redaction of connection strings","tags":["redact","go","testing"],"score":0.87}}
+{"rules":["fixed","env","dburl","high_entropy"],"enabled":true,"max_line_length":8192}
+{"path":"C:\\Users\\alex\\AppData\\Local\\memortex\\memortex.db","wal":true,"busy_timeout_ms":5000}
+$ mise install
+$ mise run setup
+$ mise run check
+$ mise run test
+$ mise run build
+$ mise run fix
+$ mise exec -- golangci-lint run ./...
+$ mise exec -- go-arch-lint check
+$ go test ./pkg/redact/... -run TestCleanCorpus -v
+$ go test ./... -count=1 -race
+$ go build -o bin/memortex ./cmd/memortex
+$ go vet ./...
+$ go mod tidy
+$ git status --short
+$ git log --oneline -n 5
+$ git switch -c phase/5-003-secret-redaction
+=== RUN   TestCleanCorpus
+--- PASS: TestCleanCorpus (0.02s)
+PASS
+ok  	github.com/alex/memortex/pkg/redact	0.412s
+2026-11-05T10:15:30.123Z INFO collector started sessions=42 source=claude-code
+2026-11-05T10:15:31.456Z INFO card written id=3f2b8c1e title="Fix redaction" duration=18ms
+2026-11-05T10:15:32.789Z WARN session skipped reason="empty transcript" file=session_0042.jsonl
+2026-11-05T10:15:33.012Z DEBUG fts5 index updated rows=128 duration=4ms
+2026-11-05T10:15:34.345Z ERROR llm call failed status=503 attempt=2 retry_in=5s
+2026-11-05T10:15:40.678Z INFO daemon stopped uptime=3h12m
+[2026-11-05 10:20:01] request GET /healthz 200 1ms
+[2026-11-05 10:20:05] request GET /api/v1/cards?limit=20 200 12ms
+[2026-11-05 10:20:09] request POST /mcp 200 85ms
+[2026-11-05 10:21:00] request GET /api/v1/cards/101 200 3ms
+[2026-11-05 10:22:00] request GET /api/v1/cards/102 200 6ms
+[2026-11-05 10:23:00] request GET /api/v1/cards/103 200 9ms
+[2026-11-05 10:24:00] request GET /api/v1/cards/104 200 12ms
+[2026-11-05 10:25:00] request GET /api/v1/cards/105 200 15ms
+[2026-11-05 10:26:00] request GET /api/v1/cards/106 200 18ms
+[2026-11-05 10:27:00] request GET /api/v1/cards/107 200 21ms
+[2026-11-05 10:28:00] request GET /api/v1/cards/108 200 24ms
+[2026-11-05 10:29:00] request GET /api/v1/cards/109 200 27ms
+[2026-11-05 10:30:00] request GET /api/v1/cards/110 200 30ms
+[2026-11-05 10:31:00] request GET /api/v1/cards/111 200 33ms
+[2026-11-05 10:32:00] request GET /api/v1/cards/112 200 36ms
+func TestRule1KeepsOrdinaryWords(t *testing.T) {
+	t.Parallel()
+}
+func TestRule2KeepsOrdinaryWords(t *testing.T) {
+	t.Parallel()
+}
+func TestRule3KeepsOrdinaryWords(t *testing.T) {
+	t.Parallel()
+}
+func TestRule4KeepsOrdinaryWords(t *testing.T) {
+	t.Parallel()
+}

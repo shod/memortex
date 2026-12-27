@@ -1,0 +1,47 @@
+{{/* summary-sources: the Sources panel; one row per source, one per off kind with no source and the Exchange row last. @created-by T035 @modified-by T024, T004 @spec FR-031, tiny/261207-internal-sources */}}
+{{define "summary-sources"}}<section id="summary-sources" class="panel" hx-get="/parts/summary-sources" hx-trigger="brain:sync.started from:body, brain:sync.finished from:body, brain:reload from:body" hx-swap="outerHTML">
+<div class="panel-head"><h2>Sources</h2><a href="/sources">Manage</a></div>
+<div class="panel-body">
+{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}
+<p class="mcp-failures">{{.Data.MCPFailures}}</p>
+{{range .Data.Sources}}<div class="source-row">
+<div class="source-main"><span class="source-name">{{.Name}}</span>{{if .Internal}}{{template "state" stateOf "internal"}}{{else if .DisabledByConfig}}{{template "state" stateOf "disabled (config)"}}{{else}}{{with .LastSync}}{{if .FinishedAt}}{{template "state" stateOf .Status}}{{else}}{{template "state" stateOf "running"}}{{end}}{{else}}{{template "state" stateOf "never synced"}}{{end}}{{end}}</div>
+<div class="source-sub">{{if .Internal}}{{if .LastWriteAt}}last write {{date .LastWriteAt.Time}} · {{.Cards}} cards{{else}}no writes yet{{end}}{{else}}{{$off := .DisabledByConfig}}{{with .LastSync}}{{if .FinishedAt}}{{date .FinishedAt.Time}}{{else}}{{date .StartedAt.Time}}{{end}} · +{{.ItemsNew}} items · +{{.CardsCreated}} cards{{if and .Error (not $off)}} · {{.Error}}{{end}}{{else}}no sync yet{{end}}{{end}}</div>
+{{with .Stored}}<div class="source-sub">{{template "off-stored" .}}</div>
+{{end}}</div>
+{{else}}{{if not .Data.OffNoSource}}<p>No sources yet.</p>
+{{end}}{{end}}{{range .Data.OffNoSource}}<div class="source-row">
+<div class="source-main"><span class="source-name">{{.Kind}}</span>{{template "state" stateOf "disabled (config)"}}</div>
+<div class="source-sub">no source yet</div>
+</div>
+{{end}}{{with .Data.Exchange}}<div class="source-row source-exchange">
+<div class="source-main"><span class="source-name">Exchange</span>{{template "state" .State}}</div>
+<div class="source-sub exchange">{{.Head}}</div>
+{{if .Details}}<ul class="exchange-details source-sub">
+{{range .Details}}<li>{{.}}</li>
+{{end}}</ul>
+{{end}}</div>
+{{end}}</div>
+</section>{{end}}
+{{define "summary-cards"}}<section id="summary-cards" class="panel" hx-get="/parts/summary-cards" hx-trigger="brain:sync.finished from:body, brain:card.created from:body, brain:reload from:body" hx-swap="outerHTML">
+<div class="panel-head"><h2>Newest cards</h2><a href="/feed">Open feed</a></div>
+<div class="panel-body">
+{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}
+{{if .Data.Cards}}{{range .Data.Cards}}{{template "card-row" .}}
+{{end}}{{else}}<p>No cards yet.</p>{{end}}
+</div>
+</section>{{end}}
+{{/* summary-cost: the paused notice (only when paused) and the tile row. @created-by T034 @spec FR-030 */}}
+{{define "summary-cost"}}<section id="summary-cost" hx-get="/parts/summary-cost" hx-trigger="brain:card.created from:body, brain:budget.exhausted from:body, brain:reload from:body" hx-swap="outerHTML">
+{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}
+{{if .Data.Paused}}<div class="notice" role="status"><span>Syncing is paused.</span> <a href="/sources">Resume on Sources</a></div>
+{{end}}{{with .Data.Cost}}<div class="tiles">
+<div class="tile"><div class="tile-label">Spend today</div><div class="tile-value{{if eq .Today.USD 0.0}} faint{{end}}">{{money .Today.USD}}</div><div class="tile-sub">of {{money .Limits.DailyUSD}} daily limit</div>{{if gt .Limits.DailyUSD 0.0}}<meter min="0" max="{{.Limits.DailyUSD}}" value="{{.Today.USD}}">{{money .Today.USD}}</meter>{{end}}</div>
+<div class="tile"><div class="tile-label">Cards today</div><div class="tile-value{{if eq .Today.Cards 0}} faint{{end}}">{{.Today.Cards}}</div><div class="tile-sub">of {{.Limits.DailyCards}} daily limit</div>{{if gt .Limits.DailyCards 0}}<meter min="0" max="{{.Limits.DailyCards}}" value="{{.Today.Cards}}">{{.Today.Cards}}</meter>{{end}}</div>
+<div class="tile"><div class="tile-label">Spend this month</div><div class="tile-value{{if eq .Month.USD 0.0}} faint{{end}}">{{money .Month.USD}}</div><div class="tile-sub">{{.Month.Cards}} cards</div></div>
+<div class="tile"><div class="tile-label">MCP failures, 24 h</div><div class="tile-value{{if eq $.Data.MCPCount 0}} faint{{end}}">{{$.Data.MCPCount}}</div></div>
+</div>{{end}}
+</section>{{end}}
+{{define "content"}}{{template "summary-cost" .Data}}
+<div class="cols"><div class="col-main">{{template "summary-cards" .Data}}</div><div class="col-side">{{template "summary-sources" .Data}}</div></div>
+{{end}}

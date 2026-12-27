@@ -1,0 +1,8 @@
+[instance]
+name = "home-pc"
+
+[sync]
+dir = '/home/me/sync'
+import_projects = ["acme-b2c", "acme-store"]
+export_projects = ["acme-b2c"]
+import_namespaces = ["personal"]

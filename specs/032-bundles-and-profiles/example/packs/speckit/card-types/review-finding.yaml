@@ -1,0 +1,3 @@
+version: 1
+id: review-finding
+description: A code review finding with its severity, the file and line, the problem and the fix.

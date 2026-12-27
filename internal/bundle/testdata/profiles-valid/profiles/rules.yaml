@@ -1,0 +1,6 @@
+version: 1
+rules:
+  - glob: "notes/meetings/**/*.md"
+    profile: meeting-notes
+  - glob: "runbooks/*.md"
+    profile: runbook

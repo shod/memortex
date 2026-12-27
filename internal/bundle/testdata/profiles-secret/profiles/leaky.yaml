@@ -1,0 +1,6 @@
+version: 1
+id: leaky
+profile_version: 1
+instructions: |
+  Use the key sk-ant-FIXTUREFAKE0000000000000000 when you call the service.
+card_types: [note]

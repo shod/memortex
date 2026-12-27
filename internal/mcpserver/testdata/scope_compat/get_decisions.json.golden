@@ -1,0 +1,27 @@
+{
+  "is_error": false,
+  "structured": {
+    "items": [
+      {
+        "card_id": 8,
+        "date": "2026-11-27",
+        "project": "deploy-kit",
+        "reason": "",
+        "rejected": [],
+        "source": "session",
+        "text": "Deploy kit private decision"
+      },
+      {
+        "card_id": 7,
+        "date": "2026-11-27",
+        "project": "deploy-kit",
+        "reason": "",
+        "rejected": [],
+        "source": "session",
+        "text": "Deploy kit team decision"
+      }
+    ],
+    "module": "",
+    "project": "deploy-kit"
+  }
+}

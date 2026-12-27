@@ -1,0 +1,6 @@
+version: 1
+id: empty
+profile_version: 1
+instructions: |
+  This profile has no card types.
+card_types: []

@@ -1,0 +1,6 @@
+version: 1
+id: meeting-notes
+profile_version: 1
+instructions: |
+  The record is a meeting note. Make one card per decision.
+card_types: [decision, task]

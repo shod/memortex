@@ -1,0 +1,24 @@
+{
+  "numStartups": 12,
+  "mcpServers": {
+    "memortex": {
+      "type": "stdio",
+      "command": "/usr/local/bin/memortex",
+      "args": ["mcp"],
+      "env": {}
+    }
+  },
+  "projects": {
+    "/home/user/work/example": {
+      "allowedTools": [],
+      "mcpServers": {
+        "memortex": {
+          "type": "stdio",
+          "command": "C:\\tools\\memortex.exe",
+          "args": ["mcp"],
+          "env": {}
+        }
+      }
+    }
+  }
+}

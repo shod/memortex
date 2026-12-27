@@ -1,0 +1,8 @@
+version: 1
+rules:
+  - glob: "docs/intent.md"
+    profile: product
+  - glob: "docs/prd.md"
+    profile: product
+  - glob: "docs/adr/**/*.md"
+    profile: plan

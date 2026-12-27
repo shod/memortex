@@ -1,0 +1,24 @@
+╭─ memortex-tui  1 Search  2 Recent  3 Status  ── ● connected 127.0.0.1:47821 ─╮
+│ project  all projects ▾                                              6 cards │
+│                                                                              │
+│   today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ ▌ Fix WAL busy error                           acme-store ◆ decision  11:30  │
+│   Plan the TUI feed                            acme-store ○ note      09:15  │
+│   yesterday ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│   Review the redact package                    acme-store ○ note      16:00  │
+│   Choose SQLite FTS5 ranking                   alpha      ◆ decision  10:45  │
+│   2026-11-06 (Fri) ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│   Write the first spec                         alpha      ○ note      15:20  │
+│   Set up the repository                        —          ○ note      09:05  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰─ ↑↓ move  enter open  p project  ? help  q quit ─────────────────────── 1/6 ─╯

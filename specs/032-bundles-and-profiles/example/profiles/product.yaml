@@ -1,0 +1,11 @@
+version: 1
+id: product
+profile_version: 1
+title: Product intent and PRD
+instructions: |
+  The record is a product document: the intent (docs/intent.md) or the PRD
+  (docs/prd.md). It sets the goals and the boundaries of all features.
+  - Make one acceptance card per goal (G-n) or success criterion (SC-n), with its ID.
+  - Make one requirement card per PRD requirement or contract, with its ID.
+  - Make a decision card for each out-of-scope item (OOS-n) and its reason.
+card_types: [acceptance, requirement, decision]

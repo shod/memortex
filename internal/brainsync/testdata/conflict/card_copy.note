@@ -1,0 +1,22 @@
+---
+shodbrain: card
+format: 1
+uid: "01JCX5A0000000000000000007"
+origin: "01JCX4ZK8Q2M7N3P5R6S8T9V0W"
+id: 3
+type: "note"
+namespace: "personal"
+occurred_at: "2026-11-10T14:03:22.120Z"
+importance: 2
+pinned: false
+title: "Choose FTS5 for search (edited on the other PC)"
+summary: "A summary."
+source: "claude-code"
+project: "scribe"
+project_name: "Scribe App"
+body_sha256: "f882b93de3b966bd2e626917d20b818a226560570a52f81ee831166e415246ef"
+---
+
+# Choose FTS5 for search (edited on the other PC)
+
+Body text.

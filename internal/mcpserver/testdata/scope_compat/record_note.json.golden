@@ -1,0 +1,9 @@
+{
+  "is_error": false,
+  "structured": {
+    "card_id": 9003,
+    "duplicate": false,
+    "project": "deploy-kit",
+    "type": "note"
+  }
+}

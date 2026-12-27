@@ -1,0 +1,511 @@
+[
+  {
+    "older": {
+      "id": 101,
+      "uid": "card-101",
+      "date": "2026-01-10",
+      "type": "decision",
+      "title": "Use REST for the public API",
+      "summary": "The public API is REST with JSON.",
+      "atoms": [
+        "REST endpoints",
+        "JSON bodies"
+      ]
+    },
+    "newer": {
+      "id": 140,
+      "uid": "card-140",
+      "date": "2026-02-14",
+      "type": "decision",
+      "title": "Switch the public API to gRPC",
+      "summary": "REST was too slow for bulk export. The public API now uses gRPC and REST is removed.",
+      "atoms": [
+        "gRPC replaces REST",
+        "REST endpoints removed"
+      ]
+    },
+    "expected": "supersedes"
+  },
+  {
+    "older": {
+      "id": 102,
+      "uid": "card-102",
+      "date": "2026-01-12",
+      "type": "decision",
+      "title": "Run tests with a 30 second timeout",
+      "summary": "Unit tests get a 30 second timeout.",
+      "atoms": [
+        "Timeout is 30 seconds"
+      ]
+    },
+    "newer": {
+      "id": 141,
+      "uid": "card-141",
+      "date": "2026-02-20",
+      "type": "session",
+      "title": "Raise the test timeout to 2 minutes",
+      "summary": "Integration tests were killed at 30 seconds. We changed the timeout to 2 minutes.",
+      "atoms": [
+        "Timeout is now 2 minutes",
+        "Old 30 second value dropped"
+      ]
+    },
+    "expected": "supersedes"
+  },
+  {
+    "older": {
+      "id": 103,
+      "uid": "card-103",
+      "date": "2026-03-01",
+      "type": "decision",
+      "title": "Store secrets in a .env file",
+      "summary": "Developers keep secrets in a local .env file.",
+      "atoms": [
+        ".env is the secret store"
+      ]
+    },
+    "newer": {
+      "id": 150,
+      "uid": "card-150",
+      "date": "2026-03-25",
+      "type": "decision",
+      "title": "Move secrets to a secret manager",
+      "summary": "The .env file leaked once. Secrets now live in a secret manager and .env files are banned.",
+      "atoms": [
+        "Secret manager is required",
+        ".env files are banned"
+      ]
+    },
+    "expected": "supersedes"
+  },
+  {
+    "older": {
+      "id": 104,
+      "uid": "card-104",
+      "date": "2026-04-02",
+      "type": "decision",
+      "title": "Deploy by hand with a shell script",
+      "summary": "Releases are deployed by running deploy.sh.",
+      "atoms": [
+        "deploy.sh is the release tool"
+      ]
+    },
+    "newer": {
+      "id": 151,
+      "uid": "card-151",
+      "date": "2026-04-30",
+      "type": "session",
+      "title": "Replace deploy.sh with a CI pipeline",
+      "summary": "We removed deploy.sh. Every release now goes through the CI pipeline.",
+      "atoms": [
+        "deploy.sh removed",
+        "CI deploys releases"
+      ]
+    },
+    "expected": "supersedes"
+  },
+  {
+    "older": {
+      "id": 105,
+      "uid": "card-105",
+      "date": "2026-05-06",
+      "type": "decision",
+      "title": "Use Postgres 14",
+      "summary": "The service runs on Postgres 14.",
+      "atoms": [
+        "Postgres 14 in production"
+      ]
+    },
+    "newer": {
+      "id": 152,
+      "uid": "card-152",
+      "date": "2026-06-01",
+      "type": "session",
+      "title": "Upgrade to Postgres 16",
+      "summary": "The upgrade to Postgres 16 is done. Version 14 is no longer supported by us.",
+      "atoms": [
+        "Production runs Postgres 16",
+        "Postgres 14 retired"
+      ]
+    },
+    "expected": "supersedes"
+  },
+  {
+    "older": {
+      "id": 106,
+      "uid": "card-106",
+      "date": "2026-05-10",
+      "type": "decision",
+      "title": "All dates are stored in UTC",
+      "summary": "The database stores every timestamp in UTC.",
+      "atoms": [
+        "UTC in the database"
+      ]
+    },
+    "newer": {
+      "id": 153,
+      "uid": "card-153",
+      "date": "2026-05-18",
+      "type": "note",
+      "title": "Store local time for user events",
+      "summary": "A note says user events should be stored in local time with no zone. It does not mention the UTC rule.",
+      "atoms": [
+        "Local time without zone for user events"
+      ]
+    },
+    "expected": "conflicts"
+  },
+  {
+    "older": {
+      "id": 107,
+      "uid": "card-107",
+      "date": "2026-06-03",
+      "type": "decision",
+      "title": "No ORM in the data layer",
+      "summary": "We write plain SQL. No ORM is allowed.",
+      "atoms": [
+        "Plain SQL only"
+      ]
+    },
+    "newer": {
+      "id": 154,
+      "uid": "card-154",
+      "date": "2026-06-09",
+      "type": "note",
+      "title": "Use an ORM for the admin screens",
+      "summary": "A reviewer says the admin screens should use an ORM to save time. The no-ORM rule was not discussed.",
+      "atoms": [
+        "ORM for admin screens"
+      ]
+    },
+    "expected": "conflicts"
+  },
+  {
+    "older": {
+      "id": 108,
+      "uid": "card-108",
+      "date": "2026-06-20",
+      "type": "decision",
+      "title": "Feature flags are read once at start",
+      "summary": "Flags are read at process start and never change.",
+      "atoms": [
+        "Flags are static"
+      ]
+    },
+    "newer": {
+      "id": 155,
+      "uid": "card-155",
+      "date": "2026-06-27",
+      "type": "note",
+      "title": "Flags must update without restart",
+      "summary": "The ops team wants live flag updates. No one said whether the static rule is cancelled.",
+      "atoms": [
+        "Live flag updates needed"
+      ]
+    },
+    "expected": "conflicts"
+  },
+  {
+    "older": {
+      "id": 109,
+      "uid": "card-109",
+      "date": "2026-07-02",
+      "type": "decision",
+      "title": "Logs go to stdout only",
+      "summary": "The service writes logs to stdout only.",
+      "atoms": [
+        "No log files"
+      ]
+    },
+    "newer": {
+      "id": 156,
+      "uid": "card-156",
+      "date": "2026-07-08",
+      "type": "note",
+      "title": "Write a rotating log file for audit",
+      "summary": "An audit note asks for a rotating log file on disk. It does not say the stdout rule is changed.",
+      "atoms": [
+        "Rotating audit log file"
+      ]
+    },
+    "expected": "conflicts"
+  },
+  {
+    "older": {
+      "id": 110,
+      "uid": "card-110",
+      "date": "2026-07-15",
+      "type": "decision",
+      "title": "Retry failed jobs three times",
+      "summary": "Failed jobs are retried three times.",
+      "atoms": [
+        "Max three retries"
+      ]
+    },
+    "newer": {
+      "id": 157,
+      "uid": "card-157",
+      "date": "2026-07-19",
+      "type": "note",
+      "title": "Failed jobs must never be retried",
+      "summary": "A bug report says retries cause duplicate emails, so jobs must never be retried. The retry decision was not cancelled.",
+      "atoms": [
+        "No retries",
+        "Duplicate emails seen"
+      ]
+    },
+    "expected": "conflicts"
+  },
+  {
+    "older": {
+      "id": 111,
+      "uid": "card-111",
+      "date": "2026-02-02",
+      "type": "decision",
+      "title": "Use Go for the daemon",
+      "summary": "The daemon is written in Go.",
+      "atoms": [
+        "Go 1.2x",
+        "Single binary"
+      ]
+    },
+    "newer": {
+      "id": 160,
+      "uid": "card-160",
+      "date": "2026-02-09",
+      "type": "session",
+      "title": "Pin the Go version in mise",
+      "summary": "We kept Go and pinned the version in mise.toml for repeatable builds.",
+      "atoms": [
+        "Go version pinned in mise.toml"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 112,
+      "uid": "card-112",
+      "date": "2026-03-03",
+      "type": "decision",
+      "title": "Cards are stored in SQLite FTS5",
+      "summary": "Search cards live in SQLite with FTS5.",
+      "atoms": [
+        "FTS5 index"
+      ]
+    },
+    "newer": {
+      "id": 161,
+      "uid": "card-161",
+      "date": "2026-03-10",
+      "type": "session",
+      "title": "Add an index on card date",
+      "summary": "The date column got an index. Storage in SQLite FTS5 is the same.",
+      "atoms": [
+        "New index on date"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 113,
+      "uid": "card-113",
+      "date": "2026-03-12",
+      "type": "decision",
+      "title": "Redact text before the database",
+      "summary": "All collected text goes through redact first.",
+      "atoms": [
+        "Redact before storage"
+      ]
+    },
+    "newer": {
+      "id": 162,
+      "uid": "card-162",
+      "date": "2026-03-14",
+      "type": "note",
+      "title": "Redact also runs before logs",
+      "summary": "This agrees with the earlier rule and applies it to logs as well.",
+      "atoms": [
+        "Redact before logs"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 114,
+      "uid": "card-114",
+      "date": "2026-04-01",
+      "type": "decision",
+      "title": "Use golangci-lint",
+      "summary": "Linting is done by golangci-lint.",
+      "atoms": [
+        "golangci-lint in CI"
+      ]
+    },
+    "newer": {
+      "id": 163,
+      "uid": "card-163",
+      "date": "2026-04-05",
+      "type": "session",
+      "title": "Fix a flaky timing test",
+      "summary": "A p95 timing test failed under parallel runs. We reran it with one process.",
+      "atoms": [
+        "Run perf tests with -p 1"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 115,
+      "uid": "card-115",
+      "date": "2026-04-10",
+      "type": "decision",
+      "title": "MCP server uses stdio",
+      "summary": "The MCP server talks over stdio.",
+      "atoms": [
+        "stdio transport"
+      ]
+    },
+    "newer": {
+      "id": 164,
+      "uid": "card-164",
+      "date": "2026-04-12",
+      "type": "session",
+      "title": "Write the README quick start",
+      "summary": "We wrote the quick start section of the README.",
+      "atoms": [
+        "README has a quick start"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 116,
+      "uid": "card-116",
+      "date": "2026-05-01",
+      "type": "decision",
+      "title": "Prices are shown with two decimals",
+      "summary": "The UI shows prices with two decimals.",
+      "atoms": [
+        "Two decimals"
+      ]
+    },
+    "newer": {
+      "id": 165,
+      "uid": "card-165",
+      "date": "2026-05-03",
+      "type": "decision",
+      "title": "Dates are shown as YYYY-MM-DD",
+      "summary": "The UI shows dates in ISO format. This is a different topic.",
+      "atoms": [
+        "ISO dates in the UI"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 117,
+      "uid": "card-117",
+      "date": "2026-05-20",
+      "type": "decision",
+      "title": "Branch names start with a type",
+      "summary": "Branches look like feat/name.",
+      "atoms": [
+        "feat/, fix/ prefixes"
+      ]
+    },
+    "newer": {
+      "id": 166,
+      "uid": "card-166",
+      "date": "2026-05-22",
+      "type": "note",
+      "title": "Branch feat/search-filter is merged",
+      "summary": "The branch was merged and deleted. The naming rule was followed.",
+      "atoms": [
+        "Branch merged"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 118,
+      "uid": "card-118",
+      "date": "2026-06-05",
+      "type": "decision",
+      "title": "Cache expires after 10 minutes",
+      "summary": "The cache time to live is 10 minutes.",
+      "atoms": [
+        "TTL 10 minutes"
+      ]
+    },
+    "newer": {
+      "id": 167,
+      "uid": "card-167",
+      "date": "2026-06-06",
+      "type": "note",
+      "title": "Cache TTL is read from config",
+      "summary": "The TTL value is now read from the config file. The value is still 10 minutes.",
+      "atoms": [
+        "TTL from config",
+        "Default stays 10 minutes"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 119,
+      "uid": "card-119",
+      "date": "2026-06-15",
+      "type": "decision",
+      "title": "Use Mermaid for diagrams",
+      "summary": "Docs use Mermaid diagrams.",
+      "atoms": [
+        "Mermaid in markdown"
+      ]
+    },
+    "newer": {
+      "id": 168,
+      "uid": "card-168",
+      "date": "2026-06-18",
+      "type": "session",
+      "title": "Add a diagram of the collector flow",
+      "summary": "We added one Mermaid diagram that shows the collector flow.",
+      "atoms": [
+        "New Mermaid diagram"
+      ]
+    },
+    "expected": "none"
+  },
+  {
+    "older": {
+      "id": 120,
+      "uid": "card-120",
+      "date": "2026-07-01",
+      "type": "decision",
+      "title": "Pin GitHub Actions by commit hash",
+      "summary": "Every action in CI is pinned by hash.",
+      "atoms": [
+        "Pinned actions"
+      ]
+    },
+    "newer": {
+      "id": 169,
+      "uid": "card-169",
+      "date": "2026-07-03",
+      "type": "session",
+      "title": "Update the hash of checkout action",
+      "summary": "We updated one pinned hash to the new release. Pinning stays.",
+      "atoms": [
+        "One hash updated"
+      ]
+    },
+    "expected": "none"
+  }
+]

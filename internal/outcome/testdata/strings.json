@@ -1,0 +1,18 @@
+{
+  "project": "stargazer",
+  "summary": "Plain string items.",
+  "decisions": [
+    "Use Firebase Auth emulator in tests",
+    "Keep the card cache in memory"
+  ],
+  "rejected": [
+    "mock the SDK by hand"
+  ],
+  "problems": [
+    "flaky golden test"
+  ],
+  "tags": [
+    "module:auth",
+    "type:feature"
+  ]
+}

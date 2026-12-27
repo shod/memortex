@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"historyCacheSize":0,"allowEval":false}'>
+<title>Summary - memortex panel</title>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="stylesheet" href="/static/panel.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/live.js" defer></script>
+</head>
+<body hx-boost="true">
+<div class="shell">
+<div class="side">
+<p class="side-name"><img src="/static/logo-mark.png" alt="" width="32" height="32"><span><span class="mono">memortex</span> <span class="mono faint">panel</span></span></p>
+<div class="side-nav">
+<nav class="nav">
+<a href="/" aria-current="page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>Summary</a>
+<a href="/search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>Search</a>
+<a href="/feed"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Feed</a>
+<a href="/quality"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.2 7.2 10l3.3-3.8"/></svg>Quality</a>
+<a href="/sources"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Sources</a>
+<a href="/queue"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14V7M14 14V2"/></svg>Queue and cost</a>
+<a href="/settings"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg>Settings</a>
+</nav>
+</div>
+<aside id="side-status" class="side-status" hx-get="/parts/side-status" hx-trigger="brain:daemon from:body, brain:sync.started from:body, brain:sync.finished from:body, brain:reload from:body" hx-swap="outerHTML"><p>Daemon: <span class="state state-ok">running</span></p><p>Sync: <span class="state state-ok">running</span></p><p class="mono">127.0.0.1:47900</p></aside>
+</div>
+<div class="main">
+<div id="status-banner" class="notice notice-fail" hx-get="/parts/status-banner" hx-trigger="brain:daemon from:body, brain:budget.exhausted from:body, brain:reload from:body" hx-swap="outerHTML" hidden></div>
+<header class="page-head">
+<h1>Summary</h1>
+<div class="page-head-form"><form action="/search" method="get" class="quick-search">
+<label>Search the cards <input type="search" name="q" maxlength="1000"></label>
+<button type="submit">Search</button>
+</form></div>
+</header>
+<main>
+<section id="summary-cost" hx-get="/parts/summary-cost" hx-trigger="brain:card.created from:body, brain:budget.exhausted from:body, brain:reload from:body" hx-swap="outerHTML">
+
+<div class="tiles">
+<div class="tile"><div class="tile-label">Spend today</div><div class="tile-value">$0.25</div><div class="tile-sub">of $1.00 daily limit</div><meter min="0" max="1" value="0.25">$0.25</meter></div>
+<div class="tile"><div class="tile-label">Cards today</div><div class="tile-value">40</div><div class="tile-sub">of 200 daily limit</div><meter min="0" max="200" value="40">40</meter></div>
+<div class="tile"><div class="tile-label">Spend this month</div><div class="tile-value">$1.50</div><div class="tile-sub">300 cards</div></div>
+<div class="tile"><div class="tile-label">MCP failures, 24 h</div><div class="tile-value faint">0</div></div>
+</div>
+</section>
+<div class="cols"><div class="col-main"><section id="summary-cards" class="panel" hx-get="/parts/summary-cards" hx-trigger="brain:sync.finished from:body, brain:card.created from:body, brain:reload from:body" hx-swap="outerHTML">
+<div class="panel-head"><h2>Newest cards</h2><a href="/feed">Open feed</a></div>
+<div class="panel-body">
+
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/520">Summary card A</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 11:00</span></div>
+<p class="card-summary">Short text A</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/519">Summary card B</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 10:00</span></div>
+<p class="card-summary">Short text B</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/518">Summary card C</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 09:00</span></div>
+<p class="card-summary">Short text C</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/517">Summary card D</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 08:00</span></div>
+<p class="card-summary">Short text D</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/516">Summary card E</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 07:00</span></div>
+<p class="card-summary">Short text E</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/515">Summary card F</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 06:00</span></div>
+<p class="card-summary">Short text F</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/514">Summary card G</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 05:00</span></div>
+<p class="card-summary">Short text G</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/513">Summary card H</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 04:00</span></div>
+<p class="card-summary">Short text H</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/512">Summary card I</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 03:00</span></div>
+<p class="card-summary">Short text I</p>
+</div>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/511">Summary card J</a> <span class="muted">acme-store</span> <span class="faint">2026-03-09 02:00</span></div>
+<p class="card-summary">Short text J</p>
+</div>
+
+</div>
+</section></div><div class="col-side"><section id="summary-sources" class="panel" hx-get="/parts/summary-sources" hx-trigger="brain:sync.started from:body, brain:sync.finished from:body, brain:reload from:body" hx-swap="outerHTML">
+<div class="panel-head"><h2>Sources</h2><a href="/sources">Manage</a></div>
+<div class="panel-body">
+
+<p class="mcp-failures">MCP failures (24 h): 0</p>
+<div class="source-row">
+<div class="source-main"><span class="source-name">claude-code</span><span class="state state-ok">ok</span></div>
+<div class="source-sub">2026-03-10 12:50 · +7 items · +3 cards</div>
+</div>
+<div class="source-row">
+<div class="source-main"><span class="source-name">notes</span><span class="state state-fail">failed</span></div>
+<div class="source-sub">2026-03-10 10:05 · +1 items · +0 cards · root is missing</div>
+</div>
+<div class="source-row">
+<div class="source-main"><span class="source-name">never-synced</span><span class="state state-none">never synced</span></div>
+<div class="source-sub">no sync yet</div>
+</div>
+<div class="source-row source-exchange">
+<div class="source-main"><span class="source-name">Exchange</span><span class="state state-warn">on</span></div>
+<div class="source-sub exchange">Exchange: on (home-pc, 01JXXXXX…)</div>
+<ul class="exchange-details source-sub">
+<li>Export filter: all projects</li>
+<li>last run: 2026-03-10 10:05 (timer), partial</li>
+<li>export: written 3, updated 1, tombstones 1</li>
+<li>import: imported 50, updated 2, deleted 1, unchanged 940, skipped 4, failed 1</li>
+<li>warning: cloudpc--01J0/cards/a.md: &lt;b&gt;bad&lt;/b&gt; file</li>
+</ul>
+</div>
+</div>
+</section></div></div>
+
+</main>
+</div>
+</div>
+</body>
+</html>

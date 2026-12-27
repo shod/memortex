@@ -1,0 +1,1 @@
+{"verdict": "replaced", "reason": "The newer card replaces the older one."}

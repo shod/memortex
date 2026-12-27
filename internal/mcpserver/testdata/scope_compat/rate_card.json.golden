@@ -1,0 +1,10 @@
+{
+  "is_error": false,
+  "structured": {
+    "card_id": 1,
+    "duplicate": false,
+    "useful": 1,
+    "verdict": "useful",
+    "wrong": 0
+  }
+}

@@ -1,0 +1,18 @@
+Found 8 cards for "deploy retry":
+#6 person · 2026-11-29 · Working style
+   Prefers small deploys with a retry plan.
+#3 note · 2026-11-26 · Deploy retry budget
+   Team notes about deploy and retry: Deploy retry budget
+#1 note · 2026-11-26 · Deploy retry policy
+   Team notes about deploy and retry: Deploy retry policy
+   Superseded by #4
+#5 note · 2026-11-26 · Deploy retry private journal
+   Personal notes about deploy and retry: Deploy retry private journal
+#4 note · 2026-11-26 · Deploy retry private rewrite
+   Personal notes about deploy and retry: Deploy retry private rewrite
+#2 note · 2026-11-26 · Deploy rollback and retry checklist
+   Team notes about deploy and retry: Deploy rollback and retry checklist
+#7 decision · deploy-kit · 2026-11-27 · Deploy kit team decision
+   Team decision about deploy and retry.
+#8 decision · deploy-kit · 2026-11-27 · Deploy kit private decision
+   Personal decision about deploy and retry.

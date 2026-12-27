@@ -1,0 +1,122 @@
+# memortex configuration file.
+# Lines that start with "#" are comments. The daemon reads this file at start.
+# To change a setting, remove "# " at the start of its line and set the value.
+# Restart the daemon after a change. Guide: docs/setup.md
+# Every line below shows the default value, or an example when there is no default.
+
+# Data folder: database, logs, lock. Default: %LOCALAPPDATA%\memortex (Windows),
+# $XDG_DATA_HOME/memortex or ~/.local/share/memortex (Linux).
+# data_dir = 'C:\memortex-data'
+
+# Log level: "debug", "info", "warn" or "error". Default: "info".
+# log_level = "info"
+
+# Maximum size of one log file in MB (1 to 1024). Default: 10.
+# log_max_size_mb = 10
+
+# Number of log files to keep (1 to 100). Default: 5.
+# log_max_files = 5
+
+# Time that the daemon waits for work to stop at shutdown (1s to 120s). Default: "10s".
+# shutdown_timeout = "10s"
+
+# Local API port (1024 to 65535). 0 turns the API off. Default: 47821.
+# api_port = 47821
+
+# Local port of the panel (1024 to 65535). It must differ from api_port. Default: 47822.
+# panel_port = 47822
+
+# [projects]
+# Folders that hold git worktrees. Each entry is an absolute path, not a drive root.
+# Default: none.
+# worktree_roots = ['C:\work\worktrees']
+
+# [export]
+# Folder for the Obsidian export. It must be an absolute path outside data_dir.
+# Not set: export off.
+# obsidian_dir = 'C:\Users\me\Documents\memortex-vault'
+
+# [instance]
+# Display name of this machine in the card exchange (1 to 64 characters).
+# Default: the host name.
+# name = "home-pc"
+# Mode of this instance: "normal" or "team-only". Default: "normal".
+# mode = "normal"
+
+# [mcp]
+# Scope that MCP tools use when the client sends none: "personal", "team" or "all". Default: "all".
+# default_scope = "all"
+
+# [collectors]
+# Switch of each agent session collector. false turns the collector off: it reads no
+# session files and makes no cards from waiting segments. Stored data stays.
+# Claude Code sessions. Default: true.
+# claude_code = true
+# Codex sessions. Default: true.
+# codex = true
+# Cursor sessions (reserved; there is no Cursor collector yet). Default: true.
+# cursor = true
+
+# [modules.example]
+# Settings of an extension module. Replace "example" with the module name.
+# false turns the module off: it is not registered. Default: true.
+# enabled = true
+
+# [sync]
+# Shared folder for the card exchange (for example a OneDrive folder). Not set: exchange off.
+# dir = 'C:\Users\me\OneDrive\memortex-sync'
+# Project slugs to import. Empty: all projects.
+# import_projects = []
+# Namespaces to import. Empty: all namespaces.
+# import_namespaces = []
+# Project slugs that this machine writes to the folder. Empty: all projects.
+# export_projects = []
+
+# [bundle]
+# Path of the settings bundle folder. Empty: no bundle, every item is personal.
+# A relative path is resolved against the folder of this file.
+# path = 'C:\Work\acme-kb\memortex-bundle'
+
+# [bundle.folders]
+# Logical folder names from sources.yaml mapped to local paths.
+# team-notes = 'C:\Work\acme-notes'
+
+# [markdown]
+# Largest segment, in characters. A longer file is split at "##" headings.
+# Allowed: 1000..12000 (the upper limit is llm.max_card_chars). Default: 8000.
+# max_segment_chars = 8000
+# Largest file that is read, in bytes. A larger file is skipped with a warning.
+# Allowed: 1024..16777216. Default: 1048576.
+# max_file_bytes = 1048576
+
+# One folder of Markdown notes. Repeat this block for each folder. Default: none.
+# [[markdown.sources]]
+# Required. An absolute path; "~" and %VAR% / $VAR are expanded.
+# path = "C:\\Notes"
+# Default: the last folder name of the path. Use a-z, 0-9, - and _.
+# name = "notes"
+# "personal" (default) or "work".
+# namespace = "personal"
+# Slash globs relative to path. Default: none.
+# exclude = ["drafts/**", "*.tmp.md", "archive/"]
+# true (default) or false. With false, the sync export never writes the cards of this folder.
+# sync = true
+
+# [due]
+# Frontmatter keys that mark a tracked note. Each is 1..100 characters.
+# Key of the due date. Default: "next_action_date".
+# date_field = "next_action_date"
+# Key of the owner. Default: "owner".
+# owner_field = "owner"
+# Key of the next action. Default: "next_action".
+# next_action_field = "next_action"
+# Key of the status. Default: "status".
+# status_field = "status"
+# Status values that close a note (case-insensitive). [] turns the rule off.
+# closed_statuses = ["done", "closed", "cancelled"]
+# Default window of the due items answer, in days. Allowed: 0..365. Default: 7.
+# days = 7
+# A tracked note with no change for more days is stalled. Allowed: 0..3650.
+# 0 turns the rule off. Default: 14.
+# stall_days = 14
+

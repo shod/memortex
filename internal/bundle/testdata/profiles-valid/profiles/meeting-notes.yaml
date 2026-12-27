@@ -1,0 +1,8 @@
+version: 1
+id: meeting-notes
+profile_version: 3
+title: Meeting notes
+instructions: |
+  The record is a meeting note. Make one card per decision. Put the owner of each
+  action item into an atom of type todo.
+card_types: [decision, task, incident]

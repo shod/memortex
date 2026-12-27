@@ -1,0 +1,24 @@
+╭─ memortex-tui  1 Search  2 Recent  3 Status  ── ● connected 127.0.0.1:47821 ─╮
+│ Title 3                                                             ◆ pinned ┃
+│ ◆ decision · alpha · 2026-11-06 · importance ■■■■□                           ┃
+│ Marked wrong by feedback (useful 1, wrong 3).                                ┃
+│                                                                              ┃
+│ Summary ──────────────────────────────────────────────────────────────────── ┃
+│ Summary text of the card                                                     ┃
+│                                                                              ┃
+│ Atoms ────────────────────────────────────────────────────────────────────── ┃
+│   command      go test ./...                                                 ┃
+│   decision     use SQLite FTS5                                               ┃
+│   keywords      sqlite   search                                              ┃
+│   entities     SQLite tool  ·  Alex person                                   ┃
+│                                                                              ┃
+│ Related tab ──────────────────────────────────────────────────────────────── ┃
+│ ▌ Related 3-1                             ○ note      alpha      2026-11-06  ┃
+│   Related 3-2                             ○ note      alpha      2026-11-06  ┃
+│                                                                              ┃
+│ Source ───────────────────────────────────────────────────────────────────── ┃
+│   from         claude-code · session · Work session                          ┃
+│   file         C:/work/proj/session.jsonl:42                                 ┃
+│   id           ext-abc-123                                                   ┃
+│                                                                              ┃
+╰─ ↑↓ scroll  tab related  enter open  esc back  ? help  q quit ───────────────╯

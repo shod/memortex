@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "second-brain/card-response/v1",
+  "title": "Response of the card-making model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skip", "cards"],
+  "properties": {
+    "skip": {
+      "type": "boolean",
+      "description": "true — the item has nothing useful for memory (a greeting, an empty session, a newsletter)"
+    },
+    "skip_reason": {
+      "type": ["string", "null"],
+      "maxLength": 200
+    },
+    "cards": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/card" }
+    }
+  },
+  "$defs": {
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["card_type", "title", "summary", "keywords", "questions", "atoms", "entities", "importance"],
+      "properties": {
+        "card_type": {
+          "enum": ["note", "decision", "task", "error_fix", "howto", "person", "idea", "run"]
+        },
+        "title":    { "type": "string", "minLength": 5, "maxLength": 90 },
+        "summary":  { "type": "string", "minLength": 20, "maxLength": 500 },
+        "keywords": {
+          "type": "array", "minItems": 5, "maxItems": 25,
+          "items": { "type": "string", "minLength": 2, "maxLength": 40 }
+        },
+        "questions": {
+          "type": "array", "minItems": 2, "maxItems": 6,
+          "items": { "type": "string", "minLength": 8, "maxLength": 160 }
+        },
+        "atoms": {
+          "type": "array", "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "text"],
+            "properties": {
+              "type": { "enum": ["decision", "fact", "error", "fix", "command", "config", "todo", "link"] },
+              "text": { "type": "string", "minLength": 3, "maxLength": 600 }
+            }
+          }
+        },
+        "entities": {
+          "type": "array", "maxItems": 15,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "name"],
+            "properties": {
+              "kind": { "enum": ["tech", "person", "topic", "org", "file"] },
+              "name": { "type": "string", "minLength": 1, "maxLength": 60 }
+            }
+          }
+        },
+        "importance":   { "type": "integer", "minimum": 1, "maximum": 3 },
+        "project_hint": { "type": ["string", "null"], "maxLength": 60 }
+      }
+    }
+  }
+}

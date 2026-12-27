@@ -1,0 +1,2 @@
+#42 decision · acme-store · 2026-11-03 · SQLite chosen over Postgres
+   One-file database, no server, FTS5 for search.

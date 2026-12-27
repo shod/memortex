@@ -1,0 +1,88 @@
+{{/* Card page. @created-by T025 @modified-by T027 @modified-by T041 @modified-by T047 @spec FR-033 FR-034 FR-091 */}}
+{{/* card-feedback: counts, the Marked wrong chip and the mark form. The form posts with no JavaScript; htmx swaps the block. @created-by T047 */}}
+{{define "card-feedback"}}<section id="card-feedback" class="panel">
+<div class="panel-head"><h2>Feedback</h2>{{if .MarkedWrong}}<span class="chip chip-wrong">Marked wrong</span>{{end}}</div>
+<div class="panel-body">
+<p class="mono">useful {{.Useful}} · wrong {{.Wrong}}</p>
+{{if .Notice}}<p class="muted" role="status">{{.Notice}}</p>
+{{end}}{{if .Error}}<p class="error" role="alert">{{.Error}}</p>
+{{end}}<form class="feedback-form" action="/cards/{{.ID}}/feedback" method="post" hx-post="/cards/{{.ID}}/feedback" hx-target="#card-feedback" hx-swap="outerHTML">
+<label for="feedback-reason">Reason (optional)</label>
+<input type="text" maxlength="500" id="feedback-reason" name="reason" value="{{.Reason}}" autocomplete="off"{{if .ReasonProblem}} aria-invalid="true" aria-describedby="feedback-reason-error"{{end}}>
+{{if .ReasonProblem}}<p class="error" id="feedback-reason-error" role="alert">{{.ReasonProblem}}</p>
+{{end}}{{if .VerdictProblem}}<p class="error" role="alert">{{.VerdictProblem}}</p>
+{{end}}<div class="sync-actions"><button type="submit" name="verdict" value="useful">Useful</button> <button type="submit" name="verdict" value="wrong">Wrong</button></div>
+</form>
+</div>
+</section>{{end}}
+{{define "content"}}{{with .Data}}{{if .Data.NotFound}}<h2>Card not found</h2>
+<p>This card does not exist. <a href="/search">Search for cards</a>.</p>
+{{else if not .Data.Card.ID}}<p>The card is not available now. <a href="/search">Search for cards</a>.</p>
+{{else}}{{with .Data.Card}}<div class="cols">
+<article class="col-main">
+<div class="panel">
+<div class="panel-body">
+<div class="card-meta">{{template "card-type" (cardType .Type)}}{{if .Project}} <span class="muted">{{.Project}}</span>{{end}} <span class="faint">{{date .Date.Time}}</span></div>
+<h2>{{.Title}}</h2>
+<p class="card-text">{{.Summary}}</p>
+</div>
+</div>
+{{if .Atoms}}<section class="panel">
+<div class="panel-head"><h2>Atoms</h2><span>{{len .Atoms}}</span></div>
+<div class="panel-body">
+<ul class="rows">
+{{range .Atoms}}<li>{{template "card-type" (cardType .Type)}} <span class="card-text">{{.Text}}</span></li>
+{{end}}</ul>
+</div>
+</section>
+{{end}}{{if .Related}}<section class="panel">
+<div class="panel-head"><h2>Related cards</h2><span>{{len .Related}}</span></div>
+<div class="panel-body">
+<ul class="rows">
+{{range .Related}}<li>{{template "card-type" (cardType .Type)}} <a href="/cards/{{.ID}}">{{.Title}}</a>{{if .Project}} <span class="muted">{{.Project}}</span>{{end}}</li>
+{{end}}</ul>
+</div>
+</section>
+{{end}}</article>
+<div class="col-side">
+<section class="panel">
+<div class="panel-head"><h2>Details</h2></div>
+<div class="panel-body">
+<dl>
+<div><dt>Importance</dt>
+<dd class="mono">{{.Importance}}</dd></div>
+{{if .Pinned}}<div><dt>Pinned</dt>
+<dd>yes</dd></div>
+{{end}}<div><dt>Source</dt>
+<dd class="mono">{{.Source.Name}} <span class="faint">{{.Source.RecordKind}}</span></dd></div>
+<div><dt>Record</dt>
+<dd class="mono">{{.Source.RecordTitle}}</dd></div>
+<div><dt>Path</dt>
+<dd class="mono">{{.Source.PathOrURL}}</dd></div>
+{{if .SupersededBy}}<div><dt>Superseded by</dt>
+<dd>{{range $i, $id := .SupersededBy}}{{if $i}}, {{end}}<a href="/cards/{{$id}}">#{{$id}}</a>{{end}}</dd></div>
+{{end}}{{if .ConflictsWith}}<div><dt>Conflicts with</dt>
+<dd>{{range $i, $id := .ConflictsWith}}{{if $i}}, {{end}}<a href="/cards/{{$id}}">#{{$id}}</a>{{end}}</dd></div>
+{{end}}{{if originName .Origin}}<div><dt>Origin</dt>
+<dd>{{originName .Origin}}</dd></div>
+{{end}}</dl>
+</div>
+</section>
+{{template "card-feedback" $.Data.Data.Feedback}}
+{{if .Keywords}}<section class="panel">
+<div class="panel-head"><h2>Keywords</h2></div>
+<div class="panel-body">
+<div class="chips">{{range .Keywords}}<span class="chip">{{.}}</span>{{end}}</div>
+</div>
+</section>
+{{end}}{{if .Entities}}<section class="panel">
+<div class="panel-head"><h2>Entities</h2></div>
+<div class="panel-body">
+<ul class="rows">
+{{range .Entities}}<li><span class="mono">{{.Name}}</span> <span class="entity-kind mono faint">{{.Kind}}</span></li>
+{{end}}</ul>
+</div>
+</section>
+{{end}}</div>
+</div>
+{{end}}{{end}}{{end}}{{end}}

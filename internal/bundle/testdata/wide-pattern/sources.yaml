@@ -1,0 +1,6 @@
+version: 1
+repos:
+  - "github.com/*"
+  - github.com/acme/kb
+  - "*/acme/x"
+  - "github.com/*/kb"

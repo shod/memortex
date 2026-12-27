@@ -1,0 +1,51 @@
+{{define "queue-counts"}}<section id="queue-counts" hx-get="/parts/queue-counts" hx-trigger="brain:sync.finished from:body, brain:segment.queued from:body, brain:reload from:body" hx-swap="outerHTML">
+<h2>Queue</h2>
+{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}
+{{with .Queue.Counts}}<div class="tiles">
+<div class="tile"><div class="tile-label">Open</div><div class="tile-value{{if eq .Open 0}} faint{{end}}">{{.Open}}</div></div>
+<div class="tile"><div class="tile-label">Pending</div><div class="tile-value{{if eq .Pending 0}} faint{{end}}">{{.Pending}}</div></div>
+<div class="tile"><div class="tile-label">Processing</div><div class="tile-value{{if eq .Processing 0}} faint{{end}}">{{.Processing}}</div></div>
+<div class="tile"><div class="tile-label">Carded</div><div class="tile-value{{if eq .Carded 0}} faint{{end}}">{{.Carded}}</div></div>
+<div class="tile"><div class="tile-label">Skipped</div><div class="tile-value{{if eq .Skipped 0}} faint{{end}}">{{.Skipped}}</div></div>
+<div class="tile"><div class="tile-label">Failed</div><div class="tile-value{{if eq .Failed 0}} faint{{end}}">{{.Failed}}</div></div>
+</div>{{end}}
+<div class="panel">
+<div class="panel-head"><h2>Failed segments</h2></div>
+<div class="panel-body">
+{{if .Queue.Failed}}<table>
+<thead><tr><th>Segment</th><th>Source</th><th>Item</th><th>Attempts</th><th>Error</th><th>Time</th></tr></thead>
+<tbody>
+{{range .Queue.Failed}}<tr>
+<td>{{.SegmentID}}</td>
+<td>{{.Source}}</td>
+<td>{{.ItemTitle}}</td>
+<td>{{.Attempts}}</td>
+<td>{{.LastError}}</td>
+<td>{{date .UpdatedAt.Time}}</td>
+</tr>
+{{end}}</tbody>
+</table>{{else}}<p>No failed segments.</p>{{end}}
+</div>
+</div>
+</section>{{end}}
+{{define "cost"}}<section id="cost" hx-get="/parts/cost" hx-trigger="brain:budget.exhausted from:body, brain:reload from:body" hx-swap="outerHTML">
+<h2>Spend and limits</h2>
+{{if .Stale}}<p class="old">Data is possibly old (read {{date .ReadAt}}).</p>{{end}}
+{{with .Cost.PausedUntil}}<div class="notice" role="status">Carder paused until {{date .}}</div>{{end}}
+{{with .Cost.Cost}}<div class="tiles">
+<div class="tile"><div class="tile-label">Spend today</div><div class="tile-value{{if eq .Today.USD 0.0}} faint{{end}}">{{money .Today.USD}}</div><div class="tile-sub">of {{money .Limits.DailyUSD}} daily limit</div></div>
+<div class="tile"><div class="tile-label">Cards today</div><div class="tile-value{{if eq .Today.Cards 0}} faint{{end}}">{{.Today.Cards}}</div><div class="tile-sub">of {{.Limits.DailyCards}} daily limit</div></div>
+<div class="tile"><div class="tile-label">Spend this month</div><div class="tile-value{{if eq .Month.USD 0.0}} faint{{end}}">{{money .Month.USD}}</div><div class="tile-sub">{{.Month.Cards}} cards</div></div>
+</div>{{end}}
+<div class="panel">
+<div class="panel-head"><h2>Last 30 days</h2><span class="mono faint">max {{.Cost.MaxDaySpend}} per day</span></div>
+<div class="panel-body">
+<div class="days">
+{{$max := .Cost.Max}}{{$rows := .Cost.DayRows}}{{range $i, $day := .Cost.Cost.Days}}<div class="day-row{{if (index $rows $i).Zero}} faint{{end}}"><span class="day-date">{{$day.Day}}</span> <span class="day-spend">{{money $day.USD}}</span> <span class="day-cards">{{$day.Cards}} cards</span> <meter min="0" max="{{$max}}" value="{{$day.USD}}">{{money $day.USD}}</meter></div>
+{{end}}</div>
+</div>
+</div>
+</section>{{end}}
+{{define "content"}}{{template "queue-counts" .Data.Counts}}
+{{template "cost" .Data.Cost}}
+{{end}}

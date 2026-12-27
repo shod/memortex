@@ -1,0 +1,6 @@
+[core]
+	repositoryformatversion = 0
+[remote "fork"]
+	url = git@github.com:someone/KB.git
+[remote "origin"]
+	url = git@github.com:Acme/KB.git

@@ -1,0 +1,6 @@
+version: 1
+id: incident-review
+profile_version: 1
+instructions: |
+  The record is an incident review. Make one card per incident.
+card_types: [incident, note]

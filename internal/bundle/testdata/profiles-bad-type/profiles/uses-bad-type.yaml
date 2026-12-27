@@ -1,0 +1,6 @@
+version: 1
+id: uses-bad-type
+profile_version: 1
+instructions: |
+  This profile uses a card type with a broken file.
+card_types: [broken-type]

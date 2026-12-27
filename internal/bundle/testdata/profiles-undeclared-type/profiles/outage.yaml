@@ -1,0 +1,6 @@
+version: 1
+id: outage-notes
+profile_version: 1
+instructions: |
+  The record is an outage note.
+card_types: [outage]

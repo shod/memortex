@@ -1,0 +1,4 @@
+{"query":"wal busy","hits":[
+ {"id":512,"title":"Fix WAL busy error","summary":"Set busy_timeout on the SQLite handle.","type":"error_fix","project":"acme-store","date":"2026-11-06T12:00:00Z","score":0.91,"bm25":-4.2,"age_days":1.5},
+ {"id":300,"title":"SQLite pragmas","summary":"WAL mode and synchronous settings.","type":"note","project":"acme-store","date":"2026-10-20T08:00:00Z","score":0.55,"bm25":-3.1,"age_days":18}
+]}

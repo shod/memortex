@@ -1,0 +1,30 @@
+{
+  "is_error": false,
+  "structured": {
+    "excluded": "no-such-project",
+    "groups": [
+      {
+        "cards": [
+          {
+            "date": "2026-11-27",
+            "id": 7,
+            "project": "deploy-kit",
+            "summary": "Team decision about deploy and retry.",
+            "title": "Deploy kit team decision",
+            "type": "decision"
+          },
+          {
+            "date": "2026-11-27",
+            "id": 8,
+            "project": "deploy-kit",
+            "summary": "Personal decision about deploy and retry.",
+            "title": "Deploy kit private decision",
+            "type": "decision"
+          }
+        ],
+        "project": "deploy-kit"
+      }
+    ],
+    "query": "deploy retry"
+  }
+}

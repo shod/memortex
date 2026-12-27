@@ -1,0 +1,11 @@
+version: 1
+id: contract
+profile_version: 1
+title: Spec Kit contract
+instructions: |
+  The record is a contract of a Spec Kit feature (a file in contracts/). It fixes an
+  interface: an API, a file format, a CLI output or a prompt.
+  - Make one contract card per interface. List the fields or keys, the limits and
+    the error cases.
+  - Make a howto card for each example of use.
+card_types: [contract, howto]

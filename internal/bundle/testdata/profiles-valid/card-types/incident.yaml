@@ -1,0 +1,3 @@
+version: 1
+id: incident
+description: A production incident with its cause, impact and fix.

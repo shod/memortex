@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "shod-speckit": {
+      "version": "0.1.1",
+      "source": "local",
+      "manifest_hash": "sha256:97e81523c5f8310cef97e522647e9c632c65852cde26f3a73ec2d0679944ad25",
+      "enabled": true,
+      "priority": 5,
+      "registered_commands": {
+        "claude": [
+          "speckit.analyze"
+        ]
+      },
+      "registered_skills": {
+        "claude": [
+          "speckit-analyze"
+        ]
+      },
+      "installed_at": "2026-11-03T21:45:25.354464+00:00"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+version: 1
+rules:
+  - source: email
+    glob: "inbox/*.md"
+    profile: runbook
+  - glob: "runbooks/*.md"
+    profile: runbook

@@ -1,0 +1,3 @@
+version: 1
+id: requirement
+description: A functional or non-functional requirement with its ID (FR-n, NFR-n) and the rule it sets.

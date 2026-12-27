@@ -1,0 +1,462 @@
+/* Panel styles. Plain CSS only: the CSP allows no inline style (contracts/routes.md). */
+/* Fonts: IBM Plex, vendored in static/fonts (VENDOR.md). Same-origin URLs only (research R2). */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexSans-Regular-Latin1.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexSans-Regular-Cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexSans-Medium-Latin1.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexSans-Medium-Cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexSans-SemiBold-Latin1.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexSans-SemiBold-Cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexMono-Regular-Latin1.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexMono-Regular-Cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexMono-Medium-Latin1.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/fonts/IBMPlexMono-Medium-Cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* Color tokens (research R1): light values here, dark values in the media block below.
+   Every other rule uses var(--token). Literal colors live only in the two token blocks and
+   the nine .type-<name> rules. All values pass the WCAG AA contrast check (contrast_test.go). */
+:root {
+  color-scheme: light dark;
+  --bg: #F4F5F6;
+  --side: #ECEEF0;
+  --surf: #FFFFFF;
+  --raised: #EEF1F3;
+  --line: #D9DEE2;
+  --text: #14181B;
+  --muted: #4E5963;
+  --faint: #5F6A74;
+  --accent: #1A5FC4;
+  --accent-hover: #12468F;
+  --on-accent: #FFFFFF;
+  --ok: #156B5B;
+  --warn: #855600;
+  --fail: #B3261E;
+  --warn-bg: #FBF3DF;
+  --warn-line: #E5CF95;
+  --input: #FFFFFF;
+
+  --sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+}
+
+/* Card type colors: color only. They come BEFORE the dark media block so the dark values win
+   (same specificity, later rule wins). The .type layout is in the component rules below. */
+.type-note { color: #1A5FC4; }
+.type-decision { color: #9A4A00; }
+.type-error_fix { color: #B3243F; }
+.type-task { color: #1F6F3D; }
+.type-howto { color: #0B6B6B; }
+.type-idea { color: #735C00; }
+.type-person { color: #5B3FB8; }
+.type-run { color: #4E5963; }
+.type-outcome { color: #8F2A84; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1113;
+    --side: #0B0D0F;
+    --surf: #14181B;
+    --raised: #1C2226;
+    --line: #252C32;
+    --text: #E7EBEE;
+    --muted: #A3ADB5;
+    --faint: #808B95;
+    --accent: #6CB0FF;
+    --accent-hover: #9CCBFF;
+    --on-accent: #0B1420;
+    --ok: #5BC0A8;
+    --warn: #E2A93B;
+    --fail: #F0776B;
+    --warn-bg: #2A2212;
+    --warn-line: #5A4718;
+    --input: #0E1113;
+  }
+  .type-note { color: #7DCFFF; }
+  .type-decision { color: #E0AF68; }
+  .type-error_fix { color: #F7768E; }
+  .type-task { color: #6CCB8A; }
+  .type-howto { color: #4FC8C8; }
+  .type-idea { color: #E6CC4D; }
+  .type-person { color: #B9A0F7; }
+  .type-run { color: #A9B4BE; }
+  .type-outcome { color: #E78FD9; }
+}
+
+/* Base and type scale (docs/design/panel-visual.md, "Typography"). */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.45 var(--sans);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+h1 { font: 600 20px/1.3 var(--sans); }
+h2 { font: 600 15px/1.3 var(--sans); }
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+code, pre, .meta, .mono { font-family: var(--mono); font-size: 12px; }
+th { font: 500 11px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+
+/* Old rules kept for the current templates; later tasks replace them. */
+.card-text, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.search-form { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: end; margin: 1rem 0; }
+.search-form label { display: flex; flex-direction: column; font-size: 0.9rem; }
+.hits { list-style: none; margin: 0; padding: 0; }
+/* Search view: filter panel and result rows (T029). */
+.search-form.panel { padding: 14px 16px; gap: 12px; margin: 0 0 16px; }
+.hit { display: flex; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--line); padding: 11px 0; }
+.hit:last-child { border-bottom: 0; }
+.hit-rank { flex: none; width: 20px; text-align: right; padding-top: 2px; font: 400 12px/1.3 var(--mono); color: var(--faint); }
+.hit-card { flex: 1 1 0; min-width: 0; }
+.hit-score { flex: none; width: 72px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.hit-score meter { width: 72px; }
+.more { display: flex; justify-content: center; margin: 0 0 16px; }
+.more-link {
+  display: inline-flex; align-items: center; min-height: 34px; box-sizing: border-box; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--raised); color: var(--text);
+  font: 500 14px/1 var(--sans); text-decoration: none;
+}
+.more-link:hover { border-color: var(--accent); color: var(--text); }
+.actions { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.actions form { margin: 0; }
+.error { color: var(--fail); margin: 0.25rem 0; }
+
+/* Settings page (T048): the form is 880 px wide at most; the count row sits above and under it. */
+form.settings { display: flex; flex-direction: column; gap: 16px; max-width: 880px; }
+form.settings .panel { margin: 0; }
+form.settings .panel-body { padding: 0 16px; }
+.settings-count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.settings-count .muted { font-size: 13px; }
+.settings-count button { white-space: nowrap; }
+
+/* Setting row: text on the left, control on the right; the control wraps under the text when narrow. */
+.setting {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px;
+  padding: 11px 0; border-bottom: 1px solid var(--line); min-width: 0;
+}
+.setting:last-child { border-bottom: 0; }
+.setting-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.setting-text label { font-size: 13.5px; font-weight: 500; }
+.setting-text .meta { margin: 0; color: var(--faint); }
+.setting-control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.setting-control input:not([type="checkbox"]):not([type="hidden"]), .setting-control select {
+  width: 170px; font-family: var(--mono); font-size: 13px;
+}
+.setting-control input[type="checkbox"] { width: auto; min-height: 0; margin: 0; }
+.setting-control input[type="checkbox"].changed { outline: 2px solid var(--accent); outline-offset: 2px; }
+.setting-control button { white-space: nowrap; }
+.setting > .error { flex: 1 1 100%; margin: 0; }
+
+/* Files and locations panel: label above value; long paths wrap. */
+.info dl { margin: 0; }
+.info dt { font: 400 12px/1.3 var(--sans); color: var(--muted); margin-top: 10px; }
+.info dt:first-child { margin-top: 0; }
+.info dd { margin: 2px 0 0; min-width: 0; overflow-wrap: anywhere; }
+.info code { overflow-wrap: anywhere; }
+
+/* Text helpers. */
+.muted, .meta { color: var(--muted); }
+.faint { color: var(--faint); }
+
+/* Panel: surface with a title row and a body (docs/design/panel-visual.md, "Components"). */
+.panel { background: var(--surf); border: 1px solid var(--line); border-radius: 6px; margin: 0 0 16px; min-width: 0; }
+.panel-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px;
+  padding: 10px 16px; border-bottom: 1px solid var(--line);
+  font: 500 12px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+.panel-head h2 { font: inherit; letter-spacing: inherit; text-transform: inherit; margin: 0; }
+.panel-body { padding: 12px 16px; }
+
+/* Tiles. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; margin: 0 0 16px; }
+.tile { background: var(--surf); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; min-width: 0; }
+.tile-label { font: 500 11px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tile-value { font: 500 24px/1.3 var(--mono); color: var(--text); margin-top: 4px; }
+.tile-value.faint { color: var(--faint); }
+.tile-sub { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 2px; }
+.tile meter { display: block; width: 100%; margin-top: 8px; }
+.tile-value, .tile-label { overflow-wrap: anywhere; }
+
+/* 30-day list: two CSS columns, each at least 340 px wide; one column in a narrow window. */
+.days { columns: 2 340px; column-gap: 32px; }
+.day-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; padding: 5px 0;
+  border-bottom: 1px solid var(--line); break-inside: avoid; font: 400 12px/1.3 var(--mono);
+}
+.day-date { flex: none; color: var(--text); }
+.day-spend { flex: none; width: 52px; text-align: right; color: var(--text); }
+.day-cards { flex: none; color: var(--muted); }
+.day-row meter { flex: 1 1 60px; min-width: 60px; }
+.day-row.faint, .day-row.faint .day-date, .day-row.faint .day-spend, .day-row.faint .day-cards { color: var(--faint); }
+
+/* State badge: dot plus word. */
+.state { display: inline-flex; align-items: center; gap: 7px; font: 400 12px/1.3 var(--mono); }
+.state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.state-ok { color: var(--ok); }
+.state-warn { color: var(--warn); }
+.state-fail { color: var(--fail); }
+.state-none { color: var(--faint); }
+.state-changed { color: var(--accent); white-space: nowrap; }
+
+/* Source row: name and state on one line, a small detail line below. */
+.source-row { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.source-row:last-child { border-bottom: 0; }
+.source-main { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.source-name { font-size: 13.5px; font-weight: 500; overflow-wrap: anywhere; }
+.source-sub { font: 400 12px/1.4 var(--mono); color: var(--faint); margin: 0; overflow-wrap: anywhere; }
+ul.source-sub { padding: 0; list-style: none; }
+.source-exchange .source-name { font-weight: 400; color: var(--muted); }
+
+/* Card type label: glyph plus name; colors are in the .type-<name> rules above. */
+.type { display: inline-flex; align-items: center; gap: 6px; width: 84px; flex: none; font: 500 12px/1.3 var(--mono); }
+.type svg { width: 10px; height: 10px; flex: none; }
+.type-unknown { color: var(--muted); }
+
+/* Card row. */
+.card-row { padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.card-row:last-child { border-bottom: 0; }
+.card-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.card-meta a { font: 500 14px/1.45 var(--sans); overflow-wrap: anywhere; }
+.card-summary {
+  margin: 4px 0 0; font: 400 13px/1.45 var(--sans); color: var(--muted); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* Feed row: a narrow time column and the card body next to it. */
+.feed-item { display: flex; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--line); }
+.feed-item:last-child { border-bottom: 0; }
+.feed-time { flex: none; width: 40px; padding-top: 12px; font: 400 12px/1.3 var(--mono); color: var(--faint); }
+.feed-item .card-row { flex: 1 1 0; min-width: 0; }
+
+/* Keyword chip. */
+.chip {
+  display: inline-block; font: 400 11px/1.4 var(--mono); color: var(--muted); background: var(--raised);
+  border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; margin: 0 4px 4px 0;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .chip { margin: 0; }
+
+/* Two columns (card page, summary): main wraps under side in a narrow window. */
+.cols { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 0 0 16px; }
+.col-main { flex: 3 1 520px; min-width: 0; }
+.col-side { flex: 1 1 300px; min-width: 0; }
+.col-main > :last-child, .col-side > :last-child { margin-bottom: 0; }
+
+/* Card text: a readable line length; line breaks of the stored text stay. */
+.card-text { max-width: 72ch; line-height: 1.6; margin: 0; }
+.panel-body > h2 + .card-text { font-size: 15px; }
+.panel-body > h2 { margin: 10px 0 8px; font-size: 21px; letter-spacing: -0.01em; text-wrap: pretty; }
+
+/* Rows: a list of lines inside a panel; each row wraps when it is too long. */
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows > li {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rows > li:first-child { padding-top: 0; }
+.rows > li:last-child { padding-bottom: 0; border-bottom: 0; }
+.rows > li > .card-text { flex: 1 1 240px; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+.rows > li > a { flex: 1 1 240px; min-width: 0; }
+.rows > li > .entity-kind { margin-left: auto; }
+
+/* Details list (card page side column): label above value, rows separated by a line. */
+.col-side dl { margin: 0; }
+.col-side dl > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.col-side dl > div:first-child { padding-top: 0; }
+.col-side dl > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.col-side dt { font: 400 12px/1.3 var(--sans); color: var(--muted); }
+.col-side dd { margin: 0; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.col-side dd.mono { font-size: 12px; }
+
+/* Notice: also the daemon banner. */
+.notice {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 8px 12px;
+  background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 6px;
+}
+.notice::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex: none; }
+.notice[hidden] { display: none; }
+.notice-fail::before { background: var(--fail); }
+
+/* Sources sync bar: the paused notice (or nothing) and the sync buttons. */
+.sync-bar { flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; margin: 0 0 16px; }
+.sync-bar:not(.notice) { display: flex; justify-content: flex-end; }
+.sync-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sync-actions form { margin: 0; }
+/* Card feedback form: label above a full-width input, buttons below. */
+.feedback-form { display: flex; flex-direction: column; gap: 8px; max-width: 480px; }
+.feedback-form label { font-size: 13.5px; font-weight: 500; }
+.feedback-form input[type="text"] { width: 100%; }
+.feedback-form .sync-actions { margin-top: 4px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+  white-space: nowrap; margin: -1px; padding: 0; border: 0;
+}
+
+/* Buttons. */
+button {
+  min-height: 34px; padding: 0 14px; border-radius: 5px; border: 1px solid var(--line);
+  background: var(--raised); color: var(--text); font: 500 14px/1 var(--sans); cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+button.ghost:hover:not(:disabled) { color: var(--text); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* Inputs and selects. */
+input, select {
+  min-height: 34px; padding: 0 10px; border-radius: 5px; border: 1px solid var(--line);
+  background: var(--input); color: var(--text); font: 400 14px/1 var(--sans); box-sizing: border-box;
+}
+input[type="number"], input[type="date"], input[type="time"] { font-family: var(--mono); }
+input.changed, select.changed { border-color: var(--accent); }
+
+/* Tables. */
+.table-wrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* Meter (research R6): one fill state, 6 px high. */
+meter {
+  -webkit-appearance: none; appearance: none; width: 12rem; max-width: 100%; height: 6px;
+  border: 0; border-radius: 3px; background: var(--line); vertical-align: middle;
+}
+meter::-webkit-meter-bar { height: 6px; border: 0; border-radius: 3px; background: var(--line); }
+meter::-webkit-meter-optimum-value,
+meter::-webkit-meter-suboptimum-value,
+meter::-webkit-meter-even-less-good-value { background: var(--accent); border-radius: 3px; }
+meter::-moz-meter-bar { background: var(--accent); border-radius: 3px; }
+
+/* Shell (docs/design/panel-visual.md, "Shell"): a wrapping row. The narrow-window rules follow below. */
+.shell { display: flex; flex-wrap: wrap; align-items: stretch; min-height: 100vh; }
+.side {
+  flex: 1 1 208px; min-width: 0; box-sizing: border-box; padding: 20px 12px;
+  background: var(--side); border-right: 1px solid var(--line);
+}
+.side-name { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 0 10px; font: 500 14px/1.3 var(--mono); }
+.side-name img { flex: none; image-rendering: pixelated; }
+.side-nav .nav { display: flex; flex-direction: column; gap: 2px; }
+.side-nav .nav a {
+  display: flex; align-items: center; gap: 10px; min-height: 34px; box-sizing: border-box; padding: 0 10px;
+  border-radius: 5px; color: var(--muted); font: 400 14px/1.3 var(--sans); text-decoration: none;
+}
+.side-nav .nav a svg { flex: none; width: 16px; height: 16px; }
+.side-nav .nav a:hover { color: var(--text); }
+.side-nav .nav a[aria-current="page"] { background: var(--raised); color: var(--text); font-weight: 600; }
+.side-nav .nav a[aria-current="page"] svg { color: var(--accent); }
+
+/* Side status block. */
+.side-status { margin-top: 20px; padding: 12px 10px 0; border-top: 1px solid var(--line); }
+.side-status p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 0 0 8px; font: 400 12px/1.3 var(--mono); color: var(--muted); }
+.side-status .mono { display: block; color: var(--faint); }
+
+/* Main column and page header. */
+.main { flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 0 28px 40px; }
+.main > main { max-width: 1240px; }
+.page-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  max-width: 1240px; margin: 0 0 20px; padding: 18px 0 14px; border-bottom: 1px solid var(--line);
+}
+.page-head h1 { margin: 0; }
+.page-head h1 + .mono { margin-right: auto; }
+.page-head-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.page-head-form form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+
+/* Narrow window (FR-014, SC-006). The row wraps below 208 + 560 px, so the menu stacks above the content. */
+h1, .page-head h1, .card-meta a, .card-summary, .tile-sub, .side-status .mono { overflow-wrap: anywhere; }
+.main, .page-head-form, .page-head-form form { max-width: 100%; }
+input, select, textarea { max-width: 100%; }
+@media (max-width: 767px) {
+  .side { flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+  .side-name { margin-bottom: 8px; }
+  .side-nav .nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .side-status { margin-top: 12px; }
+  .main { flex-basis: 100%; padding: 0 16px 32px; }
+}
+
+/* Quality page (spec 028): duplicate groups, reason chips. Colors come from the tokens. */
+.dup-group { padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.dup-group:last-child { border-bottom: 0; }
+.dup-score { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.dup-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 16px; }
+.dup-cards .card-row { border-bottom: 0; padding: 4px 0; }
+.dup-note { margin: 0; font: 400 12px/1.4 var(--mono); }
+.chip-wrong { color: var(--fail); border-color: var(--fail); }
+.chip-thin { color: var(--warn); border-color: var(--warn); }

@@ -1,0 +1,1 @@
+The newer card supersedes the older one because the cache moved to Redis.

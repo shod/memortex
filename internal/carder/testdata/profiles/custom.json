@@ -1,0 +1,36 @@
+{
+  "cards": [
+    {
+      "atoms": [
+        {
+          "text": "synthetic fact for incident",
+          "type": "fact"
+        }
+      ],
+      "card_type": "incident",
+      "entities": [
+        {
+          "kind": "tech",
+          "name": "go"
+        }
+      ],
+      "importance": 2,
+      "keywords": [
+        "fixture",
+        "carder",
+        "sample",
+        "answer",
+        "incident"
+      ],
+      "project_hint": "acme-store",
+      "questions": [
+        "what does this incident card describe?",
+        "why does this fixture exist in tests?"
+      ],
+      "summary": "Synthetic fixture summary for incident card, long enough to pass the minimum length check.",
+      "title": "Incident: card type declared by a profile"
+    }
+  ],
+  "skip": false,
+  "skip_reason": null
+}

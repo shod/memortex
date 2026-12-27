@@ -1,0 +1,191 @@
+[
+  {
+    "input": {
+      "Tool": "search",
+      "Returned": [
+        6,
+        3,
+        1,
+        5,
+        4,
+        2,
+        7,
+        8
+      ],
+      "Opened": null
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Tool": "search",
+      "Returned": [
+        6,
+        3
+      ],
+      "Opened": null
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Error": "invalid limit: must be 1–50",
+      "Tool": "search"
+    },
+    "kind": "failure"
+  },
+  {
+    "input": {
+      "Tool": "search_context",
+      "Returned": [
+        6,
+        3,
+        1,
+        5,
+        4,
+        2,
+        7,
+        8
+      ],
+      "Opened": null
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Tool": "get_card",
+      "Returned": null,
+      "Opened": [
+        1
+      ]
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Tool": "get_card",
+      "Returned": null,
+      "Opened": [
+        4
+      ]
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Tool": "get_card",
+      "Returned": null,
+      "Opened": [
+        6
+      ]
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Error": "card not found: 987654",
+      "Tool": "get_card"
+    },
+    "kind": "failure"
+  },
+  {
+    "input": {
+      "Tool": "recent",
+      "Returned": [
+        6,
+        8,
+        7,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "Opened": null
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Tool": "get_project_summary",
+      "Returned": [
+        8,
+        7
+      ],
+      "Opened": null
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Error": "unknown project \"no-such-project\"; known projects: deploy-kit",
+      "Tool": "get_project_summary"
+    },
+    "kind": "failure"
+  },
+  {
+    "input": {
+      "Tool": "find_similar_features",
+      "Returned": [
+        7,
+        8
+      ],
+      "Opened": null
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "Tool": "get_decisions",
+      "Returned": [
+        8,
+        7
+      ],
+      "Opened": null
+    },
+    "kind": "usage"
+  },
+  {
+    "input": {
+      "CardID": 1,
+      "Verdict": "useful",
+      "Reason": "worked",
+      "Source": "agent",
+      "Client": "test-client"
+    },
+    "kind": "rate"
+  },
+  {
+    "input": {
+      "Error": "invalid input: verdict: required, one of useful, wrong",
+      "Tool": "rate_card"
+    },
+    "kind": "failure"
+  },
+  {
+    "input": {
+      "Text": "A fact about retries",
+      "Type": "",
+      "Reason": "",
+      "Project": "deploy-kit",
+      "Tags": null
+    },
+    "kind": "note"
+  },
+  {
+    "input": {
+      "Project": "deploy-kit",
+      "Summary": "Retry policy done",
+      "Decisions": [
+        {
+          "Text": "Use jitter",
+          "Reason": "less load"
+        }
+      ],
+      "Rejected": null,
+      "Problems": null,
+      "Tags": null
+    },
+    "kind": "outcome"
+  }
+]

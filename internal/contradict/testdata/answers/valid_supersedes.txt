@@ -1,0 +1,1 @@
+{"verdict": "supersedes", "reason": "The newer session moved the cache from memory to Redis."}

@@ -1,0 +1,6 @@
+version: 1
+rules:
+  - glob: "missing/*.md"
+    profile: x
+  - glob: "runbooks/*.md"
+    profile: runbook

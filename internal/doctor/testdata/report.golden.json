@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0",
+  "results": [
+    {
+      "id": "daemon",
+      "name": "daemon",
+      "status": "OK",
+      "message": "running, API answers (v0.2.0)",
+      "hint": "",
+      "duration_ms": 0
+    },
+    {
+      "id": "write_probe",
+      "name": "write probe",
+      "status": "FAIL",
+      "message": "the daemon refused the write: permission denied",
+      "hint": "check the data folder rights, then restart the daemon (`memortex run`).",
+      "duration_ms": 0
+    },
+    {
+      "id": "hook",
+      "name": "claude-code: session hook",
+      "status": "WARN",
+      "message": "not found in ~/.claude/settings.json",
+      "hint": "see docs/session-start-hook.md (optional).",
+      "duration_ms": 0
+    },
+    {
+      "id": "llm",
+      "name": "llm provider",
+      "status": "SKIP",
+      "message": "not checked; use --llm",
+      "hint": "",
+      "duration_ms": 0
+    }
+  ],
+  "summary": {
+    "ok": 1,
+    "warn": 1,
+    "fail": 1,
+    "skip": 1
+  },
+  "exit_code": 1
+}

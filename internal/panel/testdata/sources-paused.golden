@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"historyCacheSize":0,"allowEval":false}'>
+<title>Sources - memortex panel</title>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="stylesheet" href="/static/panel.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/live.js" defer></script>
+</head>
+<body hx-boost="true">
+<div class="shell">
+<div class="side">
+<p class="side-name"><img src="/static/logo-mark.png" alt="" width="32" height="32"><span><span class="mono">memortex</span> <span class="mono faint">panel</span></span></p>
+<div class="side-nav">
+<nav class="nav">
+<a href="/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>Summary</a>
+<a href="/search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>Search</a>
+<a href="/feed"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Feed</a>
+<a href="/quality"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.2 7.2 10l3.3-3.8"/></svg>Quality</a>
+<a href="/sources" aria-current="page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Sources</a>
+<a href="/queue"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14V7M14 14V2"/></svg>Queue and cost</a>
+<a href="/settings"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg>Settings</a>
+</nav>
+</div>
+<aside id="side-status" class="side-status" hx-get="/parts/side-status" hx-trigger="brain:daemon from:body, brain:sync.started from:body, brain:sync.finished from:body, brain:reload from:body" hx-swap="outerHTML"><p>Daemon: <span class="state state-ok">running</span></p><p>Sync: <span class="state state-warn">paused</span></p><p class="mono">127.0.0.1:47900</p></aside>
+</div>
+<div class="main">
+<div id="status-banner" class="notice notice-fail" hx-get="/parts/status-banner" hx-trigger="brain:daemon from:body, brain:budget.exhausted from:body, brain:reload from:body" hx-swap="outerHTML" hidden></div>
+<header class="page-head">
+<h1>Sources</h1>
+<div class="page-head-form"><form action="/search" method="get" class="quick-search">
+<label>Search the cards <input type="search" name="q" maxlength="1000"></label>
+<button type="submit">Search</button>
+</form></div>
+</header>
+<main>
+<section id="sources-list" hx-get="/parts/sources-list" hx-trigger="brain:sync.started from:body, brain:sync.finished from:body, brain:warning from:body, brain:reload from:body" hx-swap="outerHTML">
+
+
+<div class="notice sync-bar" role="status">
+<span>Syncing is paused. No source will sync until you resume.</span>
+<div class="sync-actions">
+<form action="/resume" method="post" hx-post="/resume" hx-target="#sources-list" hx-swap="outerHTML"><button type="submit" class="primary">Resume</button></form>
+<form action="/sync" method="post" hx-post="/sync" hx-target="#sources-list" hx-swap="outerHTML"><input type="hidden" name="source" value=""><button type="submit" disabled>Sync all sources</button></form>
+</div>
+</div>
+<section class="panel">
+<div class="panel-head"><h2>Collectors</h2><span class="mono muted"><span class="state state-warn">Paused</span> 3</span></div>
+<div class="panel-body">
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Source</th><th scope="col">State</th><th scope="col">Interval</th><th scope="col">Last sync</th><th scope="col">Result</th><th scope="col">Warnings</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+<tbody>
+<tr>
+<td><div class="source-main"><span class="source-name">claude-code</span> <span class="meta muted">claude-code-sessions</span></div></td>
+<td><span class="state state-ok">enabled</span></td>
+<td class="mono">5 min</td>
+<td class="mono">2026-03-10 12:50</td>
+<td><span class="state state-warn">partial</span><div class="meta muted">items 17 · segments 29 · cards 23 · parse errors 41</div><div class="meta muted">two files are unreadable</div></td>
+<td><div class="warning">format: Unknown record type seen <span class="meta muted">2026-03-10 12:50</span></div></td>
+<td><form action="/sync" method="post" hx-post="/sync" hx-target="#sources-list" hx-swap="outerHTML"><input type="hidden" name="source" value="claude-code"><button type="submit" disabled>Sync now</button></form></td>
+</tr>
+<tr>
+<td><div class="source-main"><span class="source-name">notes</span> <span class="meta muted">markdown-folder</span></div></td>
+<td><span class="state state-ok">enabled</span></td>
+<td class="mono">10 min</td>
+<td class="mono">2026-03-10 12:50</td>
+<td><span class="state state-ok">syncing</span></td>
+<td><span class="faint">-</span></td>
+<td><form action="/sync" method="post" hx-post="/sync" hx-target="#sources-list" hx-swap="outerHTML"><input type="hidden" name="source" value="notes"><button type="submit" disabled>Sync now</button></form></td>
+</tr>
+<tr>
+<td><div class="source-main"><span class="source-name">old-wiki</span> <span class="meta muted">wiki-export</span></div></td>
+<td><span class="state state-none">disabled</span></td>
+<td class="mono">60 min</td>
+<td class="faint">-</td>
+<td><span class="state state-none">never synced</span></td>
+<td><span class="faint">-</span></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+</section>
+
+</main>
+</div>
+</div>
+</body>
+</html>

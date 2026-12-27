@@ -1,0 +1,22 @@
+{
+  "sources": [
+    {
+      "id": 1,
+      "name": "claude-code",
+      "kind": "claude_code",
+      "enabled": true,
+      "interval_s": 300,
+      "last_sync": {"started_at": "2026-11-08T09:40:00Z", "status": "running", "items_new": 0, "segments_new": 0, "cards_created": 0, "parse_errors": 0},
+      "warnings": []
+    },
+    {
+      "id": 2,
+      "name": "notes",
+      "kind": "markdown",
+      "enabled": true,
+      "interval_s": 600,
+      "last_sync": {"started_at": "2026-11-08T09:00:00Z", "finished_at": "2026-11-08T09:01:00Z", "status": "ok", "items_new": 2, "segments_new": 2, "cards_created": 2, "parse_errors": 0},
+      "warnings": []
+    }
+  ]
+}

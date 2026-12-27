@@ -1,0 +1,1 @@
+{"verdict": "conflicts", "reason": "The two cards give opposite storage rules and neither replaces the other."}

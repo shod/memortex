@@ -1,0 +1,3 @@
+version: 1
+id: case
+description: A custom type that tries to take the reserved case id.

@@ -1,0 +1,2 @@
+# Keep the fixture bytes as they are: CRLF, BOM and binary data must not change.
+* -text

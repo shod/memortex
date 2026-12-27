@@ -1,0 +1,3 @@
+version: 1
+id: error_fix
+description: A failed build or test run, the cause and the change that fixed it.

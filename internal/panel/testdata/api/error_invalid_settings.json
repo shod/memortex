@@ -1,0 +1,1 @@
+{"error":{"code":"invalid_settings","message":"bad value","fields":[{"name":"carder.daily_usd","problem":"must be at most 100"}]}}

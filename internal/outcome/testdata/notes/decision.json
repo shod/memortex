@@ -1,0 +1,9 @@
+{
+  "type": "decision",
+  "text": "We keep FTS5 only",
+  "reason": "vector search is out of scope",
+  "project": "acme-store",
+  "tags": [
+    "module:search"
+  ]
+}

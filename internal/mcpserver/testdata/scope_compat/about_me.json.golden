@@ -1,0 +1,31 @@
+{
+  "is_error": false,
+  "structured": {
+    "profile": [
+      {
+        "id": 6,
+        "text": "Prefers small deploys with a retry plan.",
+        "title": "Working style"
+      }
+    ],
+    "profile_path": "",
+    "projects": [
+      {
+        "cards_30d": 2,
+        "last_date": "2026-11-27",
+        "latest": [
+          {
+            "id": 8,
+            "title": "Deploy kit private decision"
+          },
+          {
+            "id": 7,
+            "title": "Deploy kit team decision"
+          }
+        ],
+        "name": "deploy-kit",
+        "slug": "deploy-kit"
+      }
+    ]
+  }
+}

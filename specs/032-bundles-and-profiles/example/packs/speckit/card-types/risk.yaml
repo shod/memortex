@@ -1,0 +1,3 @@
+version: 1
+id: risk
+description: A known risk or trade-off of a design choice, with its impact and the planned mitigation.

@@ -1,0 +1,2 @@
+{"counts":{"open":1,"pending":5,"processing":1,"carded":120,"skipped":3,"failed":2},
+ "failed":[{"segment_id":77,"source":"claude-code","item_title":"Fix WAL","attempts":3,"last_error":"llm timeout","updated_at":"2026-11-07T10:00:00Z"}]}

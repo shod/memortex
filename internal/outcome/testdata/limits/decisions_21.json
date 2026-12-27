@@ -1,0 +1,106 @@
+{
+  "project": "stargazer",
+  "summary": "Feature 031: daily card screen done.",
+  "decisions": [
+    {
+      "text": "decision 0",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 1",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 2",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 3",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 4",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 5",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 6",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 7",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 8",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 9",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 10",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 11",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 12",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 13",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 14",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 15",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 16",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 17",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 18",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 19",
+      "reason": "reason"
+    },
+    {
+      "text": "decision 20",
+      "reason": "reason"
+    }
+  ],
+  "rejected": [
+    {
+      "option": "mock the SDK by hand",
+      "reason": "too much code"
+    }
+  ],
+  "problems": [
+    {
+      "problem": "flaky golden test",
+      "fix": "fixed font in test"
+    }
+  ],
+  "tags": [
+    "module:auth",
+    "type:feature"
+  ]
+}

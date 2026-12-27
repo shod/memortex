@@ -1,0 +1,7 @@
+version: 1
+repos:
+  - github.com/acme/kb
+  - github.com/acme/team-*
+  - gitlab.com/acme/sub/notes
+folders:
+  - team-notes

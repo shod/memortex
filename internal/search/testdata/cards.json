@@ -1,0 +1,853 @@
+{
+ "_comment": "Fixture cards for internal/search tests. 'now' is the fixed clock; occurred_at = now - age_days. 'project' is a project slug (empty = no project). 'atoms' are joined into atoms_text. Loaded by search_test.go (T016). Cyrillic on purpose: the cards brain-prefix and brain-yo cover Russian prefix search and the yo-to-ye folding; all other cards are English.",
+ "now": "2026-06-01T00:00:00Z",
+ "cards": [
+  {
+   "key": "club-auth-fix",
+   "project": "chat-bot",
+   "type": "error_fix",
+   "title": "Fixed an authorization error in the club bot",
+   "summary": "The bot returned 401 because of an expired token. Added a token refresh before the request.",
+   "keywords": "token authorization 401 bot",
+   "questions": "why the bot cannot log in",
+   "atoms": [
+    "token refresh before every request",
+    "response code 401"
+   ],
+   "importance": 3,
+   "pinned": false,
+   "age_days": 10
+  },
+  {
+   "key": "club-auth-old",
+   "project": "chat-bot",
+   "type": "note",
+   "title": "Note about login through Telegram",
+   "summary": "The old login scheme used the Telegram widget and was replaced later.",
+   "keywords": "telegram widget login",
+   "questions": "how did login through telegram work",
+   "atoms": [
+    "login widget",
+    "signature hash"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 400
+  },
+  {
+   "key": "club-payments",
+   "project": "chat-bot",
+   "type": "decision",
+   "title": "Decision: payments through YooKassa",
+   "summary": "We chose YooKassa to accept club subscriptions because of its simple webhook API.",
+   "keywords": "yookassa subscription payments",
+   "questions": "why did we choose yookassa",
+   "atoms": [
+    "payment webhook",
+    "retry of notification delivery"
+   ],
+   "importance": 3,
+   "pinned": false,
+   "age_days": 45
+  },
+  {
+   "key": "club-mailing",
+   "project": "chat-bot",
+   "type": "task",
+   "title": "Task: mailing of reminders to members",
+   "summary": "Build a weekly mailing about the upcoming club meetings.",
+   "keywords": "mailing reminders meetings",
+   "questions": "how to build a mailing",
+   "atoms": [
+    "task scheduler",
+    "message template"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 20
+  },
+  {
+   "key": "club-pinned-rules",
+   "project": "chat-bot",
+   "type": "note",
+   "title": "Club chat moderation rules",
+   "summary": "Pinned note: rules for bans, warnings and spam removal.",
+   "keywords": "moderation chat ban spam",
+   "questions": "what are the moderation rules",
+   "atoms": [
+    "three warnings before a ban",
+    "removal of links from newcomers"
+   ],
+   "importance": 2,
+   "pinned": true,
+   "age_days": 500
+  },
+  {
+   "key": "club-howto-deploy",
+   "project": "chat-bot",
+   "type": "howto",
+   "title": "How to roll the bot out to the server",
+   "summary": "Build the docker image, push it to the registry and restart the service through systemd.",
+   "keywords": "deploy docker systemd",
+   "questions": "how to deploy the bot",
+   "atoms": [
+    "docker build",
+    "systemctl restart chat-bot"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 60
+  },
+  {
+   "key": "club-db-index",
+   "project": "chat-bot",
+   "type": "error_fix",
+   "title": "Slow query for the member list",
+   "summary": "Added a composite index on city and join date, and the query became ten times faster.",
+   "keywords": "index postgres slow query",
+   "questions": "why does the member list load slowly",
+   "atoms": [
+    "composite index",
+    "EXPLAIN ANALYZE"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 90
+  },
+  {
+   "key": "club-idea-quiz",
+   "project": "chat-bot",
+   "type": "idea",
+   "title": "Idea: a quiz for members",
+   "summary": "A monthly quiz with prizes and a ranking of members.",
+   "keywords": "quiz ranking prizes",
+   "questions": "ideas to engage members",
+   "atoms": [
+    "ranking in a leaderboard"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 15
+  },
+  {
+   "key": "club-person-anna",
+   "project": "chat-bot",
+   "type": "person",
+   "title": "Anna Kovaleva, club administrator",
+   "summary": "She is in charge of moderation and communication with club partners.",
+   "keywords": "anna kovaleva administrator",
+   "questions": "who is the club administrator",
+   "atoms": [
+    "contact for billing questions"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 200
+  },
+  {
+   "key": "club-run-migrate",
+   "project": "chat-bot",
+   "type": "run",
+   "title": "Run of the member schema migration",
+   "summary": "The migration added the city column and finished in two seconds without errors.",
+   "keywords": "migration column city",
+   "questions": "when was the city column added",
+   "atoms": [
+    "alter table members"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 70
+  },
+  {
+   "key": "brain-fts-decision",
+   "project": "acme-store",
+   "type": "decision",
+   "title": "Decision: SQLite FTS5 for card search",
+   "summary": "Chose SQLite FTS5 over an external search engine because the daemon is local and single user.",
+   "keywords": "sqlite fts5 search engine local",
+   "questions": "why did we choose fts5",
+   "atoms": [
+    "bm25 ranking",
+    "no external service"
+   ],
+   "importance": 3,
+   "pinned": false,
+   "age_days": 12
+  },
+  {
+   "key": "brain-bm25-weights",
+   "project": "acme-store",
+   "type": "note",
+   "title": "BM25 column weights for cards",
+   "summary": "Title weight is higher than summary; atoms have the lowest weight in the ranking.",
+   "keywords": "bm25 weights ranking title",
+   "questions": "how are bm25 weights set",
+   "atoms": [
+    "title weight 10",
+    "atoms weight 1"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 14
+  },
+  {
+   "key": "brain-title-hit",
+   "project": "acme-store",
+   "type": "note",
+   "title": "Collector stages overview",
+   "summary": "Overview of the pipeline stages.",
+   "keywords": "pipeline stages",
+   "questions": "what are the stages",
+   "atoms": [
+    "read sessions",
+    "split segments"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 14
+  },
+  {
+   "key": "brain-atoms-only",
+   "project": "acme-store",
+   "type": "note",
+   "title": "Pipeline overview",
+   "summary": "Overview of the pipeline stages.",
+   "keywords": "pipeline stages",
+   "questions": "what are the stages",
+   "atoms": [
+    "collector reads sessions",
+    "collector splits segments"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 14
+  },
+  {
+   "key": "brain-fresh-recent",
+   "project": "acme-store",
+   "type": "note",
+   "title": "Reranking experiment results",
+   "summary": "Recent run: freshness factor decay with half life of 90 days looked fine.",
+   "keywords": "rerank freshness decay half life",
+   "questions": "what half life for freshness",
+   "atoms": [
+    "half life 90 days"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 10
+  },
+  {
+   "key": "brain-fresh-stale",
+   "project": "acme-store",
+   "type": "note",
+   "title": "Reranking experiment results",
+   "summary": "Old run: freshness factor decay with half life of 90 days looked fine.",
+   "keywords": "rerank freshness decay half life",
+   "questions": "what half life for freshness",
+   "atoms": [
+    "half life 90 days"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 400
+  },
+  {
+   "key": "brain-pinned-old",
+   "project": "acme-store",
+   "type": "decision",
+   "title": "Pinned principle: collected text is redacted first",
+   "summary": "All collected text passes the redaction package before storage, any LLM call, log or export.",
+   "keywords": "redact privacy secrets masking",
+   "questions": "what is the redaction rule",
+   "atoms": [
+    "redaction before database",
+    "secrets masking"
+   ],
+   "importance": 2,
+   "pinned": true,
+   "age_days": 420
+  },
+  {
+   "key": "brain-unpinned-old",
+   "project": "acme-store",
+   "type": "decision",
+   "title": "Unpinned principle: collected text is redacted first",
+   "summary": "All collected text passes the redaction package before storage, any LLM call, log or export.",
+   "keywords": "redact privacy secrets masking",
+   "questions": "what is the redaction rule",
+   "atoms": [
+    "redaction before database",
+    "secrets masking"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 420
+  },
+  {
+   "key": "brain-imp3",
+   "project": "acme-store",
+   "type": "decision",
+   "title": "Search ranking tie-break rule",
+   "summary": "Ties are broken by importance first, then by occurred date.",
+   "keywords": "tiebreak importance ranking order",
+   "questions": "how are ties broken",
+   "atoms": [
+    "importance first"
+   ],
+   "importance": 3,
+   "pinned": false,
+   "age_days": 30
+  },
+  {
+   "key": "brain-imp1",
+   "project": "acme-store",
+   "type": "note",
+   "title": "Search ranking tie-break rule",
+   "summary": "Ties are broken by importance first, then by occurred date.",
+   "keywords": "tiebreak importance ranking order",
+   "questions": "how are ties broken",
+   "atoms": [
+    "importance first"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 30
+  },
+  {
+   "key": "brain-mcp",
+   "project": "acme-store",
+   "type": "howto",
+   "title": "How to connect the MCP server to Claude Code",
+   "summary": "Add the daemon address to the MCP config and restart the client to see the search tool.",
+   "keywords": "mcp config claude code connect",
+   "questions": "how to connect mcp",
+   "atoms": [
+    "claude mcp add",
+    "restart client"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 25
+  },
+  {
+   "key": "brain-wal",
+   "project": "acme-store",
+   "type": "error_fix",
+   "title": "Database is locked error under concurrent writes",
+   "summary": "Enabled WAL mode and busy timeout, which removed the locked errors.",
+   "keywords": "wal busy timeout locked sqlite",
+   "questions": "fix database is locked",
+   "atoms": [
+    "pragma journal_mode wal",
+    "busy timeout 5000"
+   ],
+   "importance": 3,
+   "pinned": false,
+   "age_days": 18
+  },
+  {
+   "key": "brain-llm-cost",
+   "project": "acme-store",
+   "type": "note",
+   "title": "LLM cost of card generation",
+   "summary": "Average cost per card with the cheap model is below one tenth of a cent.",
+   "keywords": "llm cost tokens cheap model",
+   "questions": "how much does a card cost",
+   "atoms": [
+    "tokens in 800",
+    "tokens out 200"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 35
+  },
+  {
+   "key": "brain-prefix",
+   "project": "acme-store",
+   "type": "howto",
+   "title": "Prefix matching for Russian words",
+   "summary": "Words from four letters use a prefix star, so авторизация matches авториз.",
+   "keywords": "prefix star russian morphology",
+   "questions": "how does prefix matching work",
+   "atoms": [
+    "prefix star for long words"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 22
+  },
+  {
+   "key": "brain-yo",
+   "project": "acme-store",
+   "type": "note",
+   "title": "Normalization of the letter ё",
+   "summary": "The letter ё is replaced by е before indexing and before building the query.",
+   "keywords": "normalization yo letter",
+   "questions": "why is ё replaced",
+   "atoms": [
+    "ё to е replacement"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 50
+  },
+  {
+   "key": "brain-idea-graph",
+   "project": "acme-store",
+   "type": "idea",
+   "title": "Idea: card links graph view",
+   "summary": "Show related cards as a graph with fixes and supersedes edges.",
+   "keywords": "graph links related supersedes",
+   "questions": "idea for linking cards",
+   "atoms": [
+    "card_links table"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 8
+  },
+  {
+   "key": "brain-task-limit",
+   "project": "acme-store",
+   "type": "task",
+   "title": "Task: cap candidate count before reranking",
+   "summary": "Limit the FTS candidate set to a configured number to keep reranking fast.",
+   "keywords": "candidate limit rerank cap",
+   "questions": "how many candidates before rerank",
+   "atoms": [
+    "search.candidates setting"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 6
+  },
+  {
+   "key": "brain-person-sam",
+   "project": "acme-store",
+   "type": "person",
+   "title": "Sam Reed, reviewer of the architecture",
+   "summary": "Sam reviews architecture documents and the arch-lint configuration.",
+   "keywords": "sam reed reviewer architecture",
+   "questions": "who reviews the architecture",
+   "atoms": [
+    "arch lint config owner"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 100
+  },
+  {
+   "key": "brain-run-bench",
+   "project": "acme-store",
+   "type": "run",
+   "title": "Benchmark run of search latency",
+   "summary": "Search over ten thousand cards took 4 ms at the 95th percentile.",
+   "keywords": "benchmark latency p95",
+   "questions": "what is search latency",
+   "atoms": [
+    "10000 cards",
+    "p95 4ms"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 5
+  },
+  {
+   "key": "acme-flutter-state",
+   "project": "acme",
+   "type": "decision",
+   "title": "Decision: Riverpod for Flutter state management",
+   "summary": "Riverpod picked over Bloc because of less boilerplate and good testing support.",
+   "keywords": "flutter riverpod bloc state",
+   "questions": "which state management for flutter",
+   "atoms": [
+    "provider overrides in tests"
+   ],
+   "importance": 3,
+   "pinned": false,
+   "age_days": 40
+  },
+  {
+   "key": "acme-ios-build",
+   "project": "acme",
+   "type": "error_fix",
+   "title": "iOS build fails with CocoaPods version conflict",
+   "summary": "Fixed by updating the Podfile platform to 13 and running pod repo update.",
+   "keywords": "ios cocoapods podfile build",
+   "questions": "fix ios pod conflict",
+   "atoms": [
+    "pod repo update",
+    "platform ios 13.0"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 55
+  },
+  {
+   "key": "acme-api-pagination",
+   "project": "acme",
+   "type": "howto",
+   "title": "How to paginate the video list API",
+   "summary": "Use cursor based pagination with a limit parameter and next token in the response.",
+   "keywords": "pagination cursor api video",
+   "questions": "how to paginate videos",
+   "atoms": [
+    "cursor token",
+    "limit 20"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 33
+  },
+  {
+   "key": "acme-subtitles",
+   "project": "acme",
+   "type": "task",
+   "title": "Task: subtitle generation for video",
+   "summary": "Connect speech recognition and save the subtitles in the srt format.",
+   "keywords": "subtitles recognition srt",
+   "questions": "how to make subtitles",
+   "atoms": [
+    "srt format",
+    "speech recognition"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 12
+  },
+  {
+   "key": "acme-crash",
+   "project": "acme",
+   "type": "error_fix",
+   "title": "App crash on screen rotation",
+   "summary": "The cause was the player controller, which was not released when the orientation changed.",
+   "keywords": "crash player orientation",
+   "questions": "why does it crash on rotation",
+   "atoms": [
+    "dispose of the player controller"
+   ],
+   "importance": 3,
+   "pinned": false,
+   "age_days": 28
+  },
+  {
+   "key": "acme-release",
+   "project": "acme",
+   "type": "run",
+   "title": "Release run of version 1.4 to TestFlight",
+   "summary": "Build 1.4.0 uploaded to TestFlight, review passed in one day.",
+   "keywords": "testflight release build",
+   "questions": "when was version 1.4 released",
+   "atoms": [
+    "build 1.4.0"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 75
+  },
+  {
+   "key": "acme-idea-offline",
+   "project": "acme",
+   "type": "idea",
+   "title": "Idea: offline mode for saved videos",
+   "summary": "Let users download videos and watch them without network access.",
+   "keywords": "offline download cache",
+   "questions": "idea for offline viewing",
+   "atoms": [
+    "local storage encryption"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 19
+  },
+  {
+   "key": "acme-person-ira",
+   "project": "acme",
+   "type": "person",
+   "title": "Irina Belova, designer",
+   "summary": "Irina makes the screen mockups and the app icons.",
+   "keywords": "irina belova designer mockups",
+   "questions": "who does the design",
+   "atoms": [
+    "mockups in figma"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 150
+  },
+  {
+   "key": "home-router",
+   "project": "",
+   "type": "howto",
+   "title": "How to reboot the home router remotely",
+   "summary": "Sign in to the router web panel and press reboot. The password is in the password manager.",
+   "keywords": "router reboot panel",
+   "questions": "how to reboot the router",
+   "atoms": [
+    "panel address 192.168.0.1"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 260
+  },
+  {
+   "key": "home-english",
+   "project": "",
+   "type": "note",
+   "title": "English learning plan for the month",
+   "summary": "Practice speaking twenty minutes a day and review new phrases every Sunday.",
+   "keywords": "english learning speaking phrases",
+   "questions": "what is my english plan",
+   "atoms": [
+    "twenty minutes daily",
+    "weekly review"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 9
+  },
+  {
+   "key": "home-tax",
+   "project": "",
+   "type": "task",
+   "title": "Task: file the tax return",
+   "summary": "Collect the income certificates and file the return before the end of April.",
+   "keywords": "tax return certificates income",
+   "questions": "when to file the return",
+   "atoms": [
+    "deadline is April 30"
+   ],
+   "importance": 3,
+   "pinned": false,
+   "age_days": 300
+  },
+  {
+   "key": "home-gym",
+   "project": "",
+   "type": "note",
+   "title": "Gym workout schedule",
+   "summary": "Three sessions per week: legs on Monday, back on Wednesday, chest on Friday.",
+   "keywords": "gym workout schedule",
+   "questions": "what is my workout plan",
+   "atoms": [
+    "monday legs",
+    "wednesday back"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 60
+  },
+  {
+   "key": "home-recipe",
+   "project": "",
+   "type": "howto",
+   "title": "Recipe for homemade pasta carbonara",
+   "summary": "Eggs, parmesan and guanciale. Make the sauce off the heat so the egg does not curdle.",
+   "keywords": "recipe pasta carbonara",
+   "questions": "how to cook carbonara",
+   "atoms": [
+    "parmesan and guanciale"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 120
+  },
+  {
+   "key": "home-trip",
+   "project": "",
+   "type": "decision",
+   "title": "Decision: spring trip to Lisbon",
+   "summary": "Booked flights to Lisbon in April because the tickets were cheaper than for Prague.",
+   "keywords": "trip lisbon flights april",
+   "questions": "where are we going in spring",
+   "atoms": [
+    "flight booked for april"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 80
+  },
+  {
+   "key": "home-bank",
+   "project": "",
+   "type": "error_fix",
+   "title": "Bank card blocked after a payment abroad",
+   "summary": "A call to the bank and a confirmation of the operation in the app helped.",
+   "keywords": "bank card block payment",
+   "questions": "what to do if the card is blocked",
+   "atoms": [
+    "confirmation in the app"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 210
+  },
+  {
+   "key": "home-book",
+   "project": "",
+   "type": "idea",
+   "title": "Idea: read one technical book per quarter",
+   "summary": "Pick books on distributed systems and data storage.",
+   "keywords": "book reading distributed systems",
+   "questions": "reading plan",
+   "atoms": [
+    "designing data intensive applications"
+   ],
+   "importance": 1,
+   "pinned": false,
+   "age_days": 45
+  },
+  {
+   "key": "nginx-01",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 1",
+   "summary": "Nginx proxy setting number 1 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 1"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 10
+  },
+  {
+   "key": "nginx-02",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 2",
+   "summary": "Nginx proxy setting number 2 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 2"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 40
+  },
+  {
+   "key": "nginx-03",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 3",
+   "summary": "Nginx proxy setting number 3 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 3"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 70
+  },
+  {
+   "key": "nginx-04",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 4",
+   "summary": "Nginx proxy setting number 4 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 4"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 100
+  },
+  {
+   "key": "nginx-05",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 5",
+   "summary": "Nginx proxy setting number 5 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 5"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 130
+  },
+  {
+   "key": "nginx-06",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 6",
+   "summary": "Nginx proxy setting number 6 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 6"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 160
+  },
+  {
+   "key": "nginx-07",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 7",
+   "summary": "Nginx proxy setting number 7 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 7"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 190
+  },
+  {
+   "key": "nginx-08",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 8",
+   "summary": "Nginx proxy setting number 8 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 8"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 220
+  },
+  {
+   "key": "nginx-09",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 9",
+   "summary": "Nginx proxy setting number 9 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 9"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 250
+  },
+  {
+   "key": "nginx-10",
+   "project": "infra",
+   "type": "note",
+   "title": "Nginx proxy note 10",
+   "summary": "Nginx proxy setting number 10 for the staging server.",
+   "keywords": "nginx proxy staging",
+   "questions": "nginx proxy settings",
+   "atoms": [
+    "nginx directive 10"
+   ],
+   "importance": 2,
+   "pinned": false,
+   "age_days": 280
+  }
+ ]
+}

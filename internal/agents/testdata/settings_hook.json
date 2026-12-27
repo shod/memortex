@@ -1,0 +1,16 @@
+{
+  "cleanupPeriodDays": 365,
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/memortex decisions --limit 10"
+          }
+        ]
+      }
+    ]
+  }
+}

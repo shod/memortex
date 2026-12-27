@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"historyCacheSize":0,"allowEval":false}'>
+<title>Feed - memortex panel</title>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="stylesheet" href="/static/panel.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/live.js" defer></script>
+</head>
+<body hx-boost="true">
+<div class="shell">
+<div class="side">
+<p class="side-name"><img src="/static/logo-mark.png" alt="" width="32" height="32"><span><span class="mono">memortex</span> <span class="mono faint">panel</span></span></p>
+<div class="side-nav">
+<nav class="nav">
+<a href="/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>Summary</a>
+<a href="/search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>Search</a>
+<a href="/feed" aria-current="page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Feed</a>
+<a href="/quality"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.2 7.2 10l3.3-3.8"/></svg>Quality</a>
+<a href="/sources"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Sources</a>
+<a href="/queue"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14V7M14 14V2"/></svg>Queue and cost</a>
+<a href="/settings"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg>Settings</a>
+</nav>
+</div>
+<aside id="side-status" class="side-status" hx-get="/parts/side-status" hx-trigger="brain:daemon from:body, brain:sync.started from:body, brain:sync.finished from:body, brain:reload from:body" hx-swap="outerHTML"><p>Daemon: <span class="state state-ok">running</span></p><p>Sync: <span class="state state-ok">running</span></p><p class="mono">127.0.0.1:47900</p></aside>
+</div>
+<div class="main">
+<div id="status-banner" class="notice notice-fail" hx-get="/parts/status-banner" hx-trigger="brain:daemon from:body, brain:budget.exhausted from:body, brain:reload from:body" hx-swap="outerHTML" hidden></div>
+<header class="page-head">
+<h1>Feed</h1>
+<div class="page-head-form"><form action="/feed" method="get" class="feed-filter">
+<label>Project <select name="project">
+<option value="">all projects</option>
+<option value="alpha">alpha</option>
+</select></label>
+<button type="submit">Show</button>
+</form></div>
+</header>
+<main>
+<section id="feed-top" data-project="" hx-get="/parts/feed-top" hx-trigger="brain:feed-card, brain:reload from:body" hx-swap="outerHTML">
+
+<section class="panel">
+<div class="panel-head"><h2 class="mono">2026-03-10</h2><span>Tuesday</span></div>
+<div class="panel-body">
+<div class="feed-item">
+<span class="feed-time">13:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>note</span><a href="/cards/110">Note on the panel palette</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the note card.</p>
+</div>
+</div>
+<div class="feed-item">
+<span class="feed-time">07:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-decision"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .4 9.6 5 5 9.6 .4 5Z" fill="currentColor"/></svg>decision</span><a href="/cards/109">Decision: keep SQLite as the only store</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the decision card.</p>
+</div>
+</div>
+<div class="feed-item">
+<span class="feed-time">01:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-error_fix"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 1 9.6 9H.4Z" fill="currentColor"/></svg>error_fix</span><a href="/cards/108">Fix the failing nightly export</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Line one: the nightly export failed after the schema change.
+Line two: the cause was a renamed column in the cards table.
+Line three: the exporter kept the old column name in its query.
+Line four: the fix maps the new name and adds a startup check.
+Line five: the next export ran clean and the check stays on.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2 class="mono">2026-03-09</h2><span>Monday</span></div>
+<div class="panel-body">
+<div class="feed-item">
+<span class="feed-time">19:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-task"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><rect x="1.6" y="1.6" width="6.8" height="6.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>task</span><a href="/cards/107">Task: write the release notes</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the task card.</p>
+</div>
+</div>
+<div class="feed-item">
+<span class="feed-time">13:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-howto"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 1.2 8.8 5 5 8.8 1.2 5Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>howto</span><a href="/cards/106">How to rotate the API token</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the howto card.</p>
+</div>
+</div>
+<div class="feed-item">
+<span class="feed-time">07:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-idea"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M5 .3 6.3 3.7 9.7 5 6.3 6.3 5 9.7 3.7 6.3 .3 5 3.7 3.7Z" fill="currentColor"/></svg>idea</span><a href="/cards/105">Idea: group the feed by project</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the idea card.</p>
+</div>
+</div>
+<div class="feed-item">
+<span class="feed-time">01:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-person"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.8" fill="currentColor"/></svg>person</span><a href="/cards/104">Alex Example, reviewer</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the person card.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2 class="mono">2026-03-08</h2><span>Sunday</span></div>
+<div class="panel-body">
+<div class="feed-item">
+<span class="feed-time">19:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-run"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M2 1 9.4 5 2 9Z" fill="currentColor"/></svg>run</span><a href="/cards/103">Deploy 🚀 デプロイ 部署</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the run card.</p>
+</div>
+</div>
+<div class="feed-item">
+<span class="feed-time">13:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-outcome"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M1.2 5.4 4 8.2 8.8 2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>outcome</span><a href="/cards/102">Outcome: search is faster</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the outcome card.</p>
+</div>
+</div>
+<div class="feed-item">
+<span class="feed-time">07:00</span>
+<div class="card-row">
+<div class="card-meta"><span class="type type-unknown"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>mystery</span><a href="/cards/101">Card of a type the panel does not know</a> <span class="muted">alpha</span></div>
+<p class="card-summary">Short summary of the mystery card.</p>
+</div>
+</div>
+</div>
+</section>
+
+</section>
+<div id="feed-older"></div>
+
+</main>
+</div>
+</div>
+</body>
+</html>

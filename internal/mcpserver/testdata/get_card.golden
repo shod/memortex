@@ -1,0 +1,12 @@
+#1 decision · acme-store · 2026-11-03 · SQLite chosen over Postgres
+Importance 3 · pinned: yes
+One-file database, no server, FTS5 for search.
+Atoms:
+- decision: Use SQLite with WAL; only the daemon writes.
+- command: go test ./internal/store/...
+Keywords: sqlite, postgres, database
+Entities: tech postgres; tech sqlite
+Related:
+#2 note · acme-store · 2026-10-30 · FTS5 tokenizer for Russian
+   unicode61 with remove_diacritics; no stemming.
+Source: claude-code · session 5f1c0000-session · "Pick a database" · /home/user/.claude/projects/p/5f1c0000-session.jsonl

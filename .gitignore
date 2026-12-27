@@ -1,0 +1,40 @@
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+# local daemon data and test databases
+*.db
+*.db-wal
+*.db-shm
+/tmp/
+# personal settings
+mise.local.toml
+.claude/settings.local.json
+# git worktrees of other agent sessions (each one is a full copy of the repository)
+/.claude/worktrees/
+.env
+.env.*
+# linter caches
+.rumdl_cache/
+# graphify knowledge graph
+/graphify-out/
+# local batches for provider measurement (T050), except the README
+/internal/carder/testdata/measure/*
+!/internal/carder/testdata/measure/README.md
+# local hash of the last status upload to the dashboard
+/.project-status.sent
+/PROJECT_STATUS.md
+# GoReleaser output (mise run release:snapshot)
+/dist/
+*.graphify-bak
+# local planning notes (not part of the project)
+/plans/
+
+# Local drafts of generated files (not part of the project)
+Claude outputs/
+
+# personal tooling of the author (status dashboard, notes for Claude)
+/CLAUDE.local.md
+/.claude/commands/project-status.md
+/scripts/report-status.mjs

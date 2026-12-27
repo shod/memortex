@@ -1,0 +1,6 @@
+version: 1
+id: default
+profile_version: 1
+instructions: |
+  This id is reserved.
+card_types: [note]

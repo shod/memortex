@@ -1,0 +1,23 @@
+<meta>
+source: claude_code
+kind: session
+date: 2026-11-01T14:20:00Z
+project: tripbot
+known_projects: apex, grove, lumen, scribe, terra, tripbot
+title: unknown
+mode: dialog
+segments: 1
+previous_card: none
+</meta>
+<content>
+USER: the bot stopped replying in Telegram, the logs say the webhook failed
+ASSISTANT: I will check the logs. [tool: Bash tail -n 50 storage/logs/bot.log]
+ERROR: context deadline exceeded (Client.Timeout exceeded while awaiting headers) POST https://api.openai.com/...
+ASSISTANT: The webhook handler waits for the LLM answer synchronously, and Telegram drops the request after ~10 seconds,
+then retries the update. I suggest answering Telegram with 200 OK at once and moving the processing to a queue.
+USER: yes, let's use a queue, we already have Redis
+ASSISTANT: [tool: Edit internal/bot/webhook.go] [tool: Edit internal/queue/worker.go]
+Done: the webhook answers 200 at once, the update goes to the Redis queue updates, a worker processes it.
+Raised the LLM HTTP client timeout to 60s. Bot token: [REDACTED:telegram_token]
+USER: great, I will deploy it and check later
+</content>
