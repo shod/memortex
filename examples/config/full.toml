@@ -1,0 +1,25 @@
+# memortex profile: all sources.
+#
+# The daemon reads the Claude Code sessions in ~/.claude/projects, the Codex
+# sessions in ~/.codex/sessions and the Markdown folders in this file.
+# These are also the defaults when there is no config file.
+#
+# Warning: the collectors read the sessions of ALL projects in these folders.
+# On the first start the daemon also reads the old sessions on disk.
+#
+# Copy this file to the config path before the first start of the daemon.
+# Guide: docs/agent-install.md
+
+[collectors]
+claude_code = true
+codex = true
+
+# Optional. One folder of documents. Repeat this block for each folder.
+# Remove this block if you have no document folder.
+[[markdown.sources]]
+# Required. Replace this with an absolute path. "~" is the home folder.
+path = "~/project-docs"
+# A short name for status and search: a-z, 0-9, - and _.
+name = "project-docs"
+# "personal" or "work".
+namespace = "work"

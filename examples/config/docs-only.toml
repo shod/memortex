@@ -1,0 +1,25 @@
+# memortex profile: documents only.
+#
+# The daemon reads only the Markdown folders in this file.
+# It reads no agent sessions.
+#
+# Copy this file to the config path before the first start of the daemon.
+# Guide: docs/agent-install.md
+
+[collectors]
+# false: the daemon does not read the session files of this agent.
+claude_code = false
+codex = false
+# There is no Cursor collector yet. false keeps it off when one is added.
+cursor = false
+
+# One folder of documents. Repeat this block for each folder.
+[[markdown.sources]]
+# Required. Replace this with an absolute path. "~" is the home folder.
+path = "~/project-docs"
+# A short name for status and search: a-z, 0-9, - and _.
+name = "project-docs"
+# "personal" or "work".
+namespace = "work"
+# Files and folders that the daemon does not read.
+exclude = ["drafts/**"]

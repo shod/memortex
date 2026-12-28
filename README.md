@@ -4,6 +4,9 @@
 
 Local memory for AI coding agents that builds itself.
 
+> **AI agent?** Read the [install guide for AI agents](https://github.com/shod/memortex/blob/main/docs/agent-install.md)
+> first. It has the facts for a review, the questions to ask your user and ready config files.
+
 A background daemon reads your Claude Code and Codex sessions, turns them into short search cards
 with a cheap LLM, and serves them to any agent over MCP. You do not write notes, and the
 agent does not have to remember to save anything. Secrets are masked before they reach
@@ -87,6 +90,9 @@ You do not have to give memortex your session history. You can start with projec
 
 Now the daemon makes cards only from these documents. Agents search them over MCP. A file that
 does not change spends no LLM call. You can turn a session collector on later.
+
+Ready config files for this and other setups are in
+[`examples/config/`](https://github.com/shod/memortex/tree/main/examples/config).
 
 ## How it works
 
