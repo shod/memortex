@@ -10,15 +10,12 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
-	"runtime"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/shod/memortex/internal/carder"
-	"github.com/shod/memortex/pkg/redact"
 )
 
 const (
@@ -31,11 +28,6 @@ const (
 	//
 	// @created-by T025
 	defaultLimitWait = time.Hour
-
-	// maxSafeMsg is the length limit of error texts (log rule).
-	//
-	// @created-by T025
-	maxSafeMsg = 500
 
 	// killGrace is how long Wait waits for pipes after the process is killed.
 	//
@@ -131,7 +123,7 @@ func (p *Provider) Call(ctx context.Context, req carder.Request) (carder.Respons
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	cmd.Cancel = func() error { return killTree(runCtx, cmd) }
+	cmd.Cancel = func() error { return carder.KillTree(runCtx, cmd) }
 	cmd.WaitDelay = killGrace
 
 	runErr := cmd.Run()
@@ -233,25 +225,14 @@ func mapResponse(res cliResult, reqModel string) (carder.Response, error) {
 //
 // @created-by T025
 func mapError(res cliResult) error {
-	if isLimitText(res.Result) {
+	if carder.IsLimitText(res.Result) {
 		return &carder.LimitError{RetryAt: parseReset(res.Result, time.Now())}
 	}
 	msg := "claude reported an error"
-	if st := safeToken(res.Subtype); st != "" {
+	if st := carder.SafeToken(res.Subtype); st != "" {
 		msg += ": " + st
 	}
 	return &carder.CallError{Kind: "provider", SafeMsg: msg}
-}
-
-// isLimitText reports whether the answer text is a usage or rate limit notice.
-//
-// @created-by T025
-func isLimitText(s string) bool {
-	l := strings.ToLower(s)
-	return strings.Contains(l, "usage limit") ||
-		strings.Contains(l, "rate limit") ||
-		strings.Contains(l, "hit your limit") ||
-		strings.Contains(l, "limit reached")
 }
 
 // parseReset reads the epoch seconds after "|"; without it, now + 1 h.
@@ -275,50 +256,10 @@ func exitError(exitErr *exec.ExitError, stderr string) error {
 	if exitErr != nil {
 		msg = fmt.Sprintf("claude exited with code %d", exitErr.ExitCode())
 	}
-	if tail := safeText(stderr); tail != "" {
+	if tail := carder.SafeText(stderr); tail != "" {
 		msg += ": " + tail
 	}
 	return &carder.CallError{Kind: "exit", SafeMsg: msg}
-}
-
-// safeText redacts, trims and cuts a text to maxSafeMsg characters.
-//
-// @created-by T025
-func safeText(s string) string {
-	s = strings.TrimSpace(redact.Default().Redact(s).Text)
-	if utf8.RuneCountInString(s) <= maxSafeMsg {
-		return s
-	}
-	return string([]rune(s)[:maxSafeMsg])
-}
-
-// safeToken keeps a short identifier such as a subtype; anything else is dropped.
-//
-// @created-by T025
-func safeToken(s string) string {
-	if s == "" || len(s) > 64 {
-		return ""
-	}
-	for _, r := range s {
-		if (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') && r != '_' && r != '-' {
-			return ""
-		}
-	}
-	return s
-}
-
-// killTree stops the process; on Windows it stops the child processes too.
-//
-// @created-by T025
-func killTree(ctx context.Context, cmd *exec.Cmd) error {
-	if cmd.Process == nil {
-		return nil
-	}
-	if runtime.GOOS == "windows" {
-		kill := exec.CommandContext(context.WithoutCancel(ctx), "taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid)) //nolint:gosec // pid is our own child
-		_ = kill.Run()
-	}
-	return cmd.Process.Kill()
 }
 
 var _ carder.Provider = (*Provider)(nil)
