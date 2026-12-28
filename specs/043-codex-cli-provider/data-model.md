@@ -57,6 +57,13 @@ cost. The next pass tries again.
 The provider keeps only the first 64 KiB of stderr and discards the rest. The command continues
 to run. A request without a schema gives no schema file and no `--output-schema`.
 
+## Environment of the command
+
+The provider stores no environment. For each call it filters the environment of the daemon by
+variable name and value (`contracts/codex-command.md`, research R14). Names that start with
+`ANTHROPIC_`, `CLAUDE_` or `MEMORTEX_`, names of secrets of other tools, and URLs with a password
+(except in proxy variables) do not reach the command.
+
 ## Files
 
 | File | Life |

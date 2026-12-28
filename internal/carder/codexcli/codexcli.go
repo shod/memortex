@@ -9,6 +9,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -54,6 +56,17 @@ var errOutputLimit = errors.New("codexcli: the output is over the limit")
 //
 // @created-by T011
 var validModel = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$`)
+
+// stdinEnd matches the start of the line that ends the <stdin> block.
+//
+// @created-by T015
+var stdinEnd = regexp.MustCompile(`(?i)<(/stdin)`)
+
+// passwordURL matches a URL that holds a password in its user part. The user
+// name can be empty.
+//
+// @created-by T015
+var passwordURL = regexp.MustCompile(`[A-Za-z][A-Za-z0-9+.-]*://[^/\s?#@:]*:[^/\s?#]+@`)
 
 // Provider calls the codex command line tool.
 //
@@ -106,7 +119,7 @@ func (p *Provider) Ready(_ context.Context) error {
 // Call runs the command once.
 //
 // @created-by T007
-// @modified-by T009
+// @modified-by T009 T014 T015
 // @spec FR-001 FR-003 FR-004 FR-005 FR-006 FR-007 FR-008 FR-011 FR-014
 func (p *Provider) Call(ctx context.Context, req carder.Request) (carder.Response, error) {
 	if err := ctx.Err(); err != nil {
@@ -118,6 +131,10 @@ func (p *Provider) Call(ctx context.Context, req carder.Request) (carder.Respons
 	schemaPath, keys, err := p.prepare(req.Schema)
 	if err != nil {
 		return carder.Response{}, err
+	}
+	workDir, err := filepath.Abs(p.workDir)
+	if err != nil {
+		return carder.Response{}, &carder.CallError{Kind: "workdir", SafeMsg: "cannot resolve the LLM working folder"}
 	}
 
 	runCtx := ctx
@@ -136,7 +153,8 @@ func (p *Provider) Call(ctx context.Context, req carder.Request) (carder.Respons
 	if cmd, err = forBatch(cmdCtx, cmd, p.command, args); err != nil {
 		return carder.Response{}, err
 	}
-	cmd.Dir = p.workDir
+	cmd.Dir = workDir
+	cmd.Env = commandEnv(os.Environ(), runtime.GOOS, workDir)
 	cmd.Stdin = strings.NewReader(req.Input)
 	stdout := &limitWriter{limit: maxOutputBytes, stop: stop}
 	stderr := &headWriter{limit: maxStderrBytes}
@@ -228,16 +246,98 @@ func buildArgs(req carder.Request, schemaPath string) []string {
 	return args
 }
 
+// secretNameParts mark an environment variable that holds a secret.
+//
+// @created-by T014
+// @modified-by T015
+var secretNameParts = []string{
+	"TOKEN", "SECRET", "PASS", "CREDENTIAL", "API_KEY", "APIKEY", "PRIVATE_KEY", "ACCESS_KEY",
+	"AUTH", "COOKIE", "BEARER", "JWT", "DSN", "WEBHOOK",
+}
+
+// secretNameEndings are the name endings of an environment variable that holds
+// a secret. PWD and OLDPWD do not match.
+//
+// @created-by T015
+var secretNameEndings = []string{"_KEY", "_KEYS", "_PAT", "_PWD"}
+
+// proxyNames stay with a password in their URL: the command needs them to
+// connect.
+//
+// @created-by T015
+var proxyNames = []string{"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"}
+
+// commandEnv returns the environment of the codex command: environ without the
+// variables of Claude and of the daemon, and without the secrets of other
+// tools. The model can read variables, so it must not see them. The rules read
+// the name, in any letter case, and find a URL with a password in the value.
+// When goos is not "windows", PWD names workDir and OLDPWD is absent, as for a
+// command without its own Env. The result is not nil: a nil Env gives the
+// command the full environment.
+//
+// @created-by T014
+// @modified-by T015
+// @spec FR-007
+func commandEnv(environ []string, goos, workDir string) []string {
+	env := make([]string, 0, len(environ)+1)
+	for _, entry := range environ {
+		name, value, _ := strings.Cut(entry, "=")
+		if goos != "windows" && (name == "PWD" || name == "OLDPWD") {
+			continue
+		}
+		if !deniedVar(strings.ToUpper(name), value) {
+			env = append(env, entry)
+		}
+	}
+	if goos != "windows" {
+		env = append(env, "PWD="+workDir)
+	}
+	return env
+}
+
+// deniedVar reports whether the command must not get the variable with this
+// upper-case name and this value. A password in a URL removes the variable even
+// when the name is one of OpenAI or Codex.
+//
+// @created-by T015
+func deniedVar(name, value string) bool {
+	if !slices.Contains(proxyNames, name) && passwordURL.MatchString(value) {
+		return true
+	}
+	return deniedName(name)
+}
+
+// deniedName reports whether the upper-case name alone removes the variable.
+// Names of OpenAI and Codex stay: the login can depend on them.
+//
+// @created-by T014
+// @modified-by T015
+func deniedName(name string) bool {
+	switch {
+	case strings.HasPrefix(name, "OPENAI_"), strings.HasPrefix(name, "CODEX_"):
+		return false
+	case strings.HasPrefix(name, "ANTHROPIC_"), strings.HasPrefix(name, "CLAUDE_"), strings.HasPrefix(name, "MEMORTEX_"):
+		return true
+	}
+	return slices.ContainsFunc(secretNameParts, func(part string) bool { return strings.Contains(name, part) }) ||
+		slices.ContainsFunc(secretNameEndings, func(end string) bool { return strings.HasSuffix(name, end) })
+}
+
 // promptOnStdin moves the system prompt to the start of stdin when the command
 // is a Windows script (.cmd or .bat). cmd.exe ends the command line at the
 // first line end, so a multi-line prompt argument arrives broken. Without a
-// prompt argument, Codex reads its instructions from stdin.
+// prompt argument, Codex reads its instructions from stdin. The input then goes
+// into a <stdin> block, as Codex makes it for a prompt argument, so the model
+// can tell the instructions from the data. An end tag in the input is changed,
+// so the input cannot close the block.
 //
 // @created-by T011
-// @spec FR-001
+// @modified-by T015
+// @spec FR-001 FR-007
 func promptOnStdin(command string, req carder.Request) carder.Request {
 	if _, ok := batchPath(command); ok && req.System != "" {
-		req.Input = req.System + "\n\n" + req.Input
+		data := stdinEnd.ReplaceAllString(req.Input, `<\${1}`)
+		req.Input = req.System + "\n\n<stdin>\n" + data + "\n</stdin>"
 		req.System = ""
 	}
 	return req

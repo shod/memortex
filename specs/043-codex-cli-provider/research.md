@@ -165,7 +165,9 @@ model that the calls record (`codex-default` when `llm.model` is not a Codex mod
 process before each batch; the not-ready error of the first call gives the same message and state. On Windows
 the installed command is `codex.exe`, so `LookPath("codex")` finds it. An installation can also
 give `codex.cmd` or `codex.bat`. `cmd.exe` cuts an argument at the first line end, so the provider
-then sends the system prompt on stdin before the input (`contracts/codex-command.md`). The provider also
+then sends the system prompt on stdin, and the input after it in a `<stdin>` block, as Codex makes
+it for a prompt argument (`contracts/codex-command.md`). An end tag in the input is changed, so the
+input cannot close the block. The provider also
 starts `cmd.exe` with its own raw command line, so that a path with a space works.
 
 ## R10. Wiring (FR-001, FR-010)
@@ -209,3 +211,22 @@ check the version. An unknown option gives the failure `version` (R7).
 
 **Rationale**: A version table is one more thing to keep current. The failure message tells the
 user what to do.
+
+## R14. The environment of the command (FR-007)
+
+**Decision**: The command gets the environment of the daemon without the variables that a deny
+list matches (`contracts/codex-command.md`). The list reads names, and it reads values for one
+shape: a URL with a password. `OPENAI_` and `CODEX_` names pass the name rules, not the value rule.
+Proxy variables pass the value rule.
+
+**Rationale**: The model can read variables. A hostile text can ask it to repeat them, so the
+command must not get the secrets of other tools. The rule follows "mask values by key name". It
+is not complete: a secret under another name, a password in a proxy address, or a secret in
+another shape stays. It can also remove a harmless variable, for example `GIT_AUTHOR_NAME`; a card
+call does not need it.
+
+**Limit**: The read-only sandbox does not stop file reads. The model can read the auth file in
+`CODEX_HOME`, `.env` files and SSH keys. So the reduced environment is one layer only.
+
+**Alternative**: An allow list was rejected. It can break Codex installs, proxies and
+certificates, which depend on variables that the daemon cannot know.

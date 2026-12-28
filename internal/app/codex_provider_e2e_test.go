@@ -23,6 +23,7 @@ import (
 	"github.com/shod/memortex/internal/app/scheduler"
 	"github.com/shod/memortex/internal/carder"
 	"github.com/shod/memortex/internal/config"
+	"github.com/shod/memortex/internal/perfslack"
 	"github.com/shod/memortex/internal/queue"
 	"github.com/shod/memortex/internal/store"
 	"github.com/shod/memortex/internal/store/storetest"
@@ -851,4 +852,214 @@ func useFakeClaude(t *testing.T) {
 	t.Setenv("FAKECLAUDE_SLEEP", "")
 	t.Setenv("FAKECLAUDE_EXIT", "")
 	t.Setenv("MEMORTEX_TEST_CLAUDE_COMMAND", fakeClaude(t))
+}
+
+// writeCodexRollout writes the codex_dialog fixture as the session file of id in
+// the Codex sessions folder of home, with cwd as the working folder of the
+// session and marker as the first user message.
+//
+// @created-by T015
+func writeCodexRollout(t *testing.T, home, id, cwd, marker string) {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "collector", "codex", "testdata", "codex_dialog.jsonl"))
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	// escaped is s as it stands inside a JSON string.
+	escaped := func(s string) string { return strings.Trim(jsonString(s), `"`) }
+	session := strings.NewReplacer(
+		codexWiringSession, id,
+		escaped(`C:\Projects\demo-app`), escaped(cwd),
+		"Show me the project layout.", escaped(marker),
+	).Replace(string(data))
+	dayDir := filepath.Join(home, ".codex", "sessions", "2026", "11", "27")
+	if err := os.MkdirAll(dayDir, 0o700); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	name := "rollout-2026-11-27T09-00-00-" + id + ".jsonl"
+	if err := os.WriteFile(filepath.Join(dayDir, name), []byte(session), 0o600); err != nil {
+		t.Fatalf("write session: %v", err)
+	}
+}
+
+// codexItemCounts holds the row counts of one Codex session in the database.
+//
+// @created-by T015
+type codexItemCounts struct {
+	segments, open, waiting, notExcluded, cards, projects int
+}
+
+// readCodexItemCounts counts the rows of the session id. It returns false while
+// the database cannot be read.
+//
+// @created-by T015
+func readCodexItemCounts(ctx context.Context, dataDir, id string) (c codexItemCounts, ok bool) {
+	db, err := sql.Open("sqlite", rawStoreDSN(config.StorePath(dataDir)))
+	if err != nil {
+		return c, false
+	}
+	defer func() { _ = db.Close() }()
+	err = db.QueryRowContext(ctx, `
+		SELECT COUNT(s.id),
+			COUNT(*) FILTER (WHERE s.status = 'open'),
+			COUNT(*) FILTER (WHERE s.status IN ('pending', 'processing')),
+			COUNT(*) FILTER (WHERE s.status <> 'skipped' OR s.skip_reason IS NOT 'excluded'),
+			(SELECT COUNT(*) FROM cards c JOIN items ci ON ci.id = c.item_id WHERE ci.external_id = i.external_id),
+			COUNT(i.project_id)
+		FROM items i JOIN segments s ON s.item_id = i.id
+		WHERE i.external_id = ?
+		GROUP BY i.id`, id,
+	).Scan(&c.segments, &c.open, &c.waiting, &c.notExcluded, &c.cards, &c.projects)
+
+	return c, err == nil
+}
+
+// samePath tells whether a and b name the same folder. It resolves symlinks and
+// short names when the folder exists, and ignores the letter case on Windows.
+//
+// @created-by T015
+func samePath(a, b string) bool {
+	norm := func(p string) string {
+		if resolved, err := filepath.EvalSymlinks(p); err == nil {
+			p = resolved
+		}
+		if runtime.GOOS == "windows" {
+			p = strings.ToLower(p)
+		}
+
+		return filepath.Clean(p)
+	}
+
+	return norm(a) == norm(b)
+}
+
+// runDaemonUntil runs the run command until cond is true, and then stops it.
+// It fails when the daemon ends or the deadline passes first.
+//
+// @created-by T015
+func runDaemonUntil(t *testing.T, cfg config.Config, what string, cond func() bool) {
+	t.Helper()
+	// The run command sets the process-wide memory limit; put the old one back.
+	limit := debug.SetMemoryLimit(-1)
+	t.Cleanup(func() { debug.SetMemoryLimit(limit) })
+
+	runCtx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var stderr bytes.Buffer
+	done := make(chan int, 1)
+	go func() {
+		done <- runCommand(runCtx, cmdEnv{Config: cfg, Stderr: &stderr, Getenv: os.Getenv}, nil)
+	}()
+
+	limitTime := perfslack.Scale(30 * time.Second)
+	deadline := time.Now().Add(limitTime)
+	for !cond() {
+		select {
+		case code := <-done:
+			t.Fatalf("daemon ended with %d before: %s\nstderr: %s", code, what, stderr.String())
+		default:
+		}
+		if time.Now().After(deadline) {
+			stopDaemon(t, cancel, done, &stderr)
+			t.Fatalf("not within %v: %s\nstderr: %s", limitTime, what, stderr.String())
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	stopDaemon(t, cancel, done, &stderr)
+}
+
+// TestCodexProviderCallsAreNotCollected goes through the real daemon path with
+// llm.provider = codex-cli and the Codex collector on. A session whose working
+// folder is the LLM working folder gives no segment for the queue and no card,
+// while a control session with another folder gives a card. The card call runs
+// in the LLM working folder, so the skip rule covers the sessions of the
+// provider.
+//
+// @created-by T015
+// @spec FR-008, FR-009
+func TestCodexProviderCallsAreNotCollected(t *testing.T) {
+	const controlID = "00000000-0000-4000-8000-000000000101"
+	cfg, home, record := newCodexDaemon(t, "ok.jsonl")
+	workDir := config.LLMWorkDir(cfg.DataDir)
+
+	writeCodexRollout(t, home, controlID, `C:\Projects\demo-app`, codexSegmentMarker)
+	daemonCwds := map[string]string{"00000000-0000-4000-8000-000000000102": workDir}
+	if runtime.GOOS == "windows" {
+		// The same folder in another form: forward slashes and upper case.
+		daemonCwds["00000000-0000-4000-8000-000000000103"] = strings.ToUpper(filepath.ToSlash(workDir))
+	}
+	const daemonMarker = "count the green lanterns"
+	for id, cwd := range daemonCwds {
+		writeCodexRollout(t, home, id, cwd, daemonMarker)
+	}
+
+	st, err := store.Open(t.Context(), config.StorePath(cfg.DataDir), store.ReadWrite, storetest.WithInstance())
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	for k, v := range map[string]string{"cc.min_user_turns": "1", "cc.min_chars": "1", "llm.provider": "codex-cli"} {
+		if err := st.SetSetting(t.Context(), k, v); err != nil {
+			t.Fatalf("set %s: %v", k, err)
+		}
+	}
+	if err := st.Close(); err != nil {
+		t.Fatalf("close store: %v", err)
+	}
+
+	// allSessions is true when each session is in the database and done passes
+	// for its counts.
+	allSessions := func(done func(codexItemCounts) bool) bool {
+		ids := []string{controlID}
+		for id := range daemonCwds {
+			ids = append(ids, id)
+		}
+		for _, id := range ids {
+			c, ok := readCodexItemCounts(t.Context(), cfg.DataDir, id)
+			if !ok || !done(c) {
+				return false
+			}
+		}
+
+		return true
+	}
+	// The first run collects the sessions. A collected segment does not wake an
+	// idle carder, so the second run starts with a filled queue.
+	runDaemonUntil(t, cfg, "the sessions are collected", func() bool {
+		return allSessions(func(c codexItemCounts) bool { return c.open == 0 })
+	})
+	runDaemonUntil(t, cfg, "the control card is stored and the queue is empty", func() bool {
+		control, ok := readCodexItemCounts(t.Context(), cfg.DataDir, controlID)
+
+		return ok && control.cards > 0 && allSessions(func(c codexItemCounts) bool { return c.waiting == 0 })
+	})
+
+	for id, cwd := range daemonCwds {
+		c, ok := readCodexItemCounts(t.Context(), cfg.DataDir, id)
+		if !ok || c.segments == 0 {
+			t.Fatalf("session with cwd %q: segments = %d (read ok = %v), want it read by the collector", cwd, c.segments, ok)
+		}
+		if c.notExcluded != 0 || c.cards != 0 || c.projects != 0 {
+			t.Errorf("session with cwd %q: segments not excluded = %d, cards = %d, with project = %d, want 0 for each",
+				cwd, c.notExcluded, c.cards, c.projects)
+		}
+	}
+
+	// Each call of the command, not only the last one.
+	stdin, err := os.ReadFile(filepath.Join(record, "stdin-all.txt"))
+	if err != nil {
+		t.Fatalf("read recorded stdin: %v", err)
+	}
+	if !strings.Contains(string(stdin), codexSegmentMarker) {
+		t.Error("stdin of the codex command does not hold the text of the control session")
+	}
+	if strings.Contains(string(stdin), daemonMarker) {
+		t.Error("stdin of the codex command holds the text of a skipped session")
+	}
+	cwd, err := os.ReadFile(filepath.Join(record, "cwd.txt"))
+	if err != nil {
+		t.Fatalf("read recorded cwd: %v", err)
+	}
+	if !samePath(string(cwd), workDir) {
+		t.Errorf("work folder of the codex command = %q, want %q", cwd, workDir)
+	}
 }

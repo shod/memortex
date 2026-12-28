@@ -16,7 +16,7 @@ The `--output-schema` option is absent when the request has no schema.
 | Part | Value |
 |---|---|
 | Working folder | `<data dir>/llm-workdir` |
-| stdin | the masked input (`<meta>...</meta><content>...</content>`) |
+| stdin | the masked input (`<meta>...</meta><content>...</content>`); for a `.cmd` or `.bat` command see below |
 | Prompt argument | the system prompt; absent when the system prompt is empty |
 | `-m` | present only for a Codex model; a value that is not a valid model name fails the call (`settings.md`) |
 | Schema file | the strict copy of the request schema |
@@ -25,15 +25,47 @@ The `--output-schema` option is absent when the request has no schema.
 
 `cmd.exe` ends the command line at the first line end. A multi-line prompt argument arrives broken.
 When the resolved command has the extension `.cmd` or `.bat` (any letter case), the provider
-passes no prompt argument. It sends the system prompt on stdin before the input:
-`<system prompt>`, an empty line, `<input>`. Codex reads its instructions from stdin when it has no
-prompt argument.
+passes no prompt argument. It sends the system prompt on stdin before the input, and it wraps the
+input the same way that Codex does for a prompt argument:
+
+```text
+<system prompt>
+
+<stdin>
+<input>
+</stdin>
+```
+
+Codex reads its instructions from stdin when it has no prompt argument. In this copy of the input,
+each `</stdin` (any letter case) becomes `<\/stdin`, so the input cannot close the block. A request
+without a system prompt sends the input as it is.
 
 The provider starts such a command through `cmd.exe` (from `%ComSpec%`) with this raw command line:
 `/d /s /c ""<full path>" <arguments>"`. An argument with a space is in double quotes. A path with a
 space then works. An argument with `"`, `%`, `^`, `&`, `|`, `<`, `>`, `!` or a control character
 fails the call before the start, with the error
 `the LLM working folder path is not supported for a codex script command`.
+
+## Environment
+
+The command gets a reduced copy of the environment of the daemon. The provider compares names in
+upper case. It removes each variable whose name:
+
+- starts with `ANTHROPIC_`, `CLAUDE_` or `MEMORTEX_`, or
+- contains `TOKEN`, `SECRET`, `PASS`, `CREDENTIAL`, `API_KEY`, `APIKEY`, `PRIVATE_KEY`,
+  `ACCESS_KEY`, `AUTH`, `COOKIE`, `BEARER`, `JWT`, `DSN` or `WEBHOOK`, or
+- ends with `_KEY`, `_KEYS`, `_PAT` or `_PWD`.
+
+A name that starts with `OPENAI_` or `CODEX_` passes all name rules.
+
+The provider also removes each variable whose value holds a URL with a password: a scheme, `://`,
+a user name (it can be empty), a colon, a password and an at sign before the host. This value rule
+also applies to `OPENAI_` and `CODEX_` names. It does not apply to `HTTP_PROXY`, `HTTPS_PROXY`,
+`ALL_PROXY` and `NO_PROXY` (any letter case), because the command needs them to connect.
+
+All other variables stay, and also the Windows names that start with `=`. On an OS other than
+Windows, the provider removes `PWD` and `OLDPWD` and adds `PWD` with the absolute path of the
+working folder. The rules are the same for a direct start and for a `.cmd` or `.bat` command.
 
 ## Output: JSON lines on stdout
 
