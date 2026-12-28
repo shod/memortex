@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -51,7 +53,81 @@ func fakeCommand(t *testing.T) string {
 	return fakeBin
 }
 
+// helperEnv turns the test binary into the command of the process tree test.
+//
+// @created-by T011
+const helperEnv = "CLAUDECLI_TEST_HELPER"
+
+// runTreeHelper is the command of the process tree test. "spawn" starts a child
+// and waits; "listen" is that child. The child listens on a local port, so the
+// test can see on each OS whether it still runs.
+//
+// @created-by T011
+func runTreeHelper(mode, recordDir string) {
+	if mode == "spawn" {
+		child := exec.CommandContext(context.Background(), os.Args[0])
+		child.Env = append(os.Environ(), helperEnv+"=listen")
+		child.Dir = os.TempDir()
+		if err := child.Start(); err != nil {
+			os.Exit(1)
+		}
+		time.Sleep(30 * time.Second)
+		return
+	}
+	l, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		os.Exit(1)
+	}
+	tmp := filepath.Join(recordDir, "child.tmp")
+	_ = os.WriteFile(tmp, []byte(l.Addr().String()+" "+strconv.Itoa(os.Getpid())), 0o600)
+	_ = os.Rename(tmp, filepath.Join(recordDir, "child.addr"))
+	time.Sleep(30 * time.Second)
+}
+
+// wantChildStopped fails when the child of the "spawn" helper still listens.
+//
+// @created-by T011
+func wantChildStopped(t *testing.T, recordDir string) {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(recordDir, "child.addr"))
+	if err != nil {
+		t.Fatalf("the child did not start before the timeout: %v", err)
+	}
+	addr, pidText, _ := strings.Cut(string(raw), " ")
+	pid, err := strconv.Atoi(pidText)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A child that is left over must not outlive the test: on Windows it locks
+	// the test binary.
+	t.Cleanup(func() {
+		if !t.Failed() {
+			return
+		}
+		if child, err := os.FindProcess(pid); err == nil {
+			_ = child.Kill()
+			_, _ = child.Wait()
+		}
+	})
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		conn, err := (&net.Dialer{Timeout: time.Second}).DialContext(context.Background(), "tcp", addr)
+		if err != nil {
+			return
+		}
+		_ = conn.Close()
+		if time.Now().After(deadline) {
+			t.Fatal("the child process still runs after the timeout")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
 func TestMain(m *testing.M) {
+	if mode := os.Getenv(helperEnv); mode != "" {
+		runTreeHelper(mode, os.Getenv("FAKECLAUDE_RECORD"))
+		os.Exit(0)
+	}
 	code := m.Run()
 	if fakeBin != "" {
 		_ = os.RemoveAll(filepath.Dir(fakeBin))
@@ -300,4 +376,20 @@ func TestCallCanceled(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("error = %v, want context.Canceled", err)
 	}
+}
+
+// The timeout stops the whole process tree, not only the command.
+func TestCallTimeoutStopsChildProcess(t *testing.T) {
+	r := setup(t, "success.json")
+	t.Setenv(helperEnv, "spawn")
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.p.command = self
+	req := request()
+	req.Timeout = 3 * time.Second
+	_, err = r.p.Call(context.Background(), req)
+	wantKind(t, err, "timeout")
+	wantChildStopped(t, r.rec)
 }

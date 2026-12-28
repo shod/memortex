@@ -660,3 +660,31 @@ func TestTickMaxPairsZeroStillReappliesVerdicts(t *testing.T) {
 		t.Errorf("links after the tick = %d, want 1", len(links))
 	}
 }
+
+// namedScript records another model name than the llm.model setting.
+type namedScript struct{ *scriptProvider }
+
+func (namedScript) ModelName(string) string { return "own-model" }
+
+// A failed call has no response: the row takes the model name of the provider,
+// or the llm.model setting for a provider without one.
+func TestScanOneFailedCallModel(t *testing.T) {
+	for _, tc := range []struct {
+		namer bool
+		want  string
+	}{{false, "haiku"}, {true, "own-model"}} {
+		f := newDetFix(t, 1)
+		f.prov.pushErr(&carder.CallError{Kind: "timeout", SafeMsg: "call timed out"})
+		if tc.namer {
+			f.det.Provider = namedScript{f.prov}
+		}
+		res, err := f.det.ScanOne(t.Context(), f.scanCard(0))
+		var failed *FailedError
+		if !errors.As(err, &failed) {
+			t.Fatalf("error = %v, want *FailedError", err)
+		}
+		if len(res.Calls) != 1 || res.Calls[0].Model != tc.want {
+			t.Errorf("namer %v: calls = %+v, want the model %q", tc.namer, res.Calls, tc.want)
+		}
+	}
+}

@@ -148,13 +148,20 @@ func mapEventError(msg string) error {
 // @created-by T006
 func providerText(msg string) string {
 	trimmed := strings.TrimSpace(msg)
-	if strings.ContainsAny(trimmed, "\r\n") || containsAny(strings.ToLower(trimmed), inputMarkers...) {
+	if strings.ContainsAny(trimmed, "\r\n") || quotesInput(trimmed) {
 		return noDetailText
 	}
 	if safe := carder.SafeText(trimmed); safe != "" {
 		return safe
 	}
 	return noDetailText
+}
+
+// quotesInput reports whether s holds a marker of the input of the call.
+//
+// @created-by T011
+func quotesInput(s string) bool {
+	return containsAny(strings.ToLower(s), inputMarkers...)
 }
 
 // containsAny reports whether s holds one of the words.

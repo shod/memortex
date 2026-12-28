@@ -12,6 +12,7 @@ import (
 	"github.com/shod/memortex/internal/carder"
 	"github.com/shod/memortex/internal/carder/anthropicapi"
 	"github.com/shod/memortex/internal/carder/claudecli"
+	"github.com/shod/memortex/internal/carder/codexcli"
 	"github.com/shod/memortex/internal/config"
 	"github.com/shod/memortex/internal/exthost"
 	"github.com/shod/memortex/internal/store"
@@ -27,6 +28,13 @@ import (
 // @created-by T026
 // @modified-by T027
 var claudeCommand = "claude"
+
+// codexCommand is the command the codex-cli provider runs. It is a variable for
+// the same reason as claudeCommand.
+//
+// @created-by T010
+// @spec FR-001
+var codexCommand = "codex"
 
 // carderClock adapts the scheduler clock to carder.Clock. done ends the
 // goroutine of a pending After when the daemon stops, so no goroutine outlives
@@ -77,6 +85,25 @@ func newProvider(cfg config.Config, injected carder.Provider, testCommand string
 	}
 
 	return claudecli.New(command, config.LLMWorkDir(cfg.DataDir))
+}
+
+// newCodexProvider returns the codex-cli provider. It works in the same LLM
+// working folder as claude-cli, which the Codex collector excludes. When codex
+// is not in PATH the provider is still returned and its Ready reports
+// ErrNotReady.
+//
+// @created-by T010
+// @spec FR-001
+func newCodexProvider(cfg config.Config, testCommand string) carder.Provider {
+	command := codexCommand
+	if testCommand != "" {
+		command = testCommand
+	}
+	if path, err := exec.LookPath(command); err == nil {
+		command = path
+	}
+
+	return codexcli.New(command, config.LLMWorkDir(cfg.DataDir))
 }
 
 // stoppedReasonMax is the longest error text, in runes, that goes into the
@@ -160,12 +187,23 @@ func (s safeCarder) Wake() { s.c.Wake() }
 // injected provider of a test replaces them (see buildCarderRunner).
 //
 // @created-by T048
+// @modified-by T010
 // @spec FR-014, FR-020
-func providerDeps(cfg config.Config, testCommand string, logger *slog.Logger) carder.Deps {
+func providerDeps(cfg config.Config, claudeTestCommand, codexTestCommand string, logger *slog.Logger) carder.Deps {
 	return carder.Deps{Factories: map[string]carder.Factory{
-		"claude-cli":    func() carder.Provider { return newProvider(cfg, nil, testCommand) },
+		"claude-cli":    func() carder.Provider { return newProvider(cfg, nil, claudeTestCommand) },
 		"anthropic-api": func() carder.Provider { return anthropicapi.New(anthropicapi.WithLogger(logger)) },
+		"codex-cli":     func() carder.Provider { return newCodexProvider(cfg, codexTestCommand) },
 	}}
+}
+
+// providerDeps returns the real providers with the test commands of the hooks.
+// The carder and the contradiction check both use it, so they cannot differ.
+//
+// @created-by T010
+// @spec FR-001
+func (h *runHooks) providerDeps(cfg config.Config, logger *slog.Logger) carder.Deps {
+	return providerDeps(cfg, h.claudeCommand, h.codexCommand, logger)
 }
 
 // buildCarderRunner builds the carder Runner. The carder always runs: a
@@ -184,6 +222,7 @@ func providerDeps(cfg config.Config, testCommand string, logger *slog.Logger) ca
 // @modified-by T022
 // @modified-by T011
 // @modified-by T004
+// @modified-by T010
 // @spec FR-001, FR-017, FR-020, FR-021
 // @spec 010-obsidian-export/FR-013
 // @spec 042-agent-collector-switch/FR-004, 042-agent-collector-switch/SC-002
@@ -198,7 +237,7 @@ func buildCarderRunner(ctx context.Context, st *store.Store, p carder.Provider, 
 		opts = append(opts, carder.WithProfile(profile))
 	}
 	if hooks.provider == nil {
-		opts = append(opts, carder.WithDeps(providerDeps(cfg, hooks.claudeCommand, logger)))
+		opts = append(opts, carder.WithDeps(hooks.providerDeps(cfg, logger)))
 	}
 
 	return safeCarder{c: carder.New(st, p, opts...), log: logger, st: st}

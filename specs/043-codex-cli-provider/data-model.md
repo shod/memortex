@@ -40,10 +40,17 @@ This feature adds no table, no column and no migration.
 |---|---|---|
 | limit | `carder.LimitError` | the message names a usage or rate limit |
 | `auth` | `carder.CallError` | the user is not signed in to Codex |
-| `schema` | `carder.CallError` | the Codex command rejects the schema |
+| `schema` | `carder.CallError` | the Codex command rejects the schema, or the schema is over the depth or node limit |
 | `version` | `carder.CallError` | the command does not know an option |
 | `provider` | `carder.CallError` | another error event |
-| `exit`, `timeout`, `start`, `workdir`, `empty` | `carder.CallError` | the same meaning as for `claude-cli` |
+| `output` | `carder.CallError` | stdout is over the limit of 64 MiB; the command is stopped |
+| `workdir` | `carder.CallError` | the provider cannot create the working folder or write the schema file, or the path is not safe for a `.cmd` or `.bat` command |
+| `start` | `carder.CallError` | the command cannot start |
+| `model` | `carder.CallError` | `llm.model` is not a valid model name for Codex; no command starts |
+| `exit`, `timeout`, `empty` | `carder.CallError` | the same meaning as for `claude-cli` |
+
+The provider keeps only the first 64 KiB of stderr and discards the rest. The command continues
+to run. A request without a schema gives no schema file and no `--output-schema`.
 
 ## Files
 

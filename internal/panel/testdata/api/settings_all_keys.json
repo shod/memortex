@@ -1,5 +1,5 @@
 {"settings":[
- {"key":"llm.provider","type":"enum","value":"claude-cli","default":"claude-cli","values":["claude-cli","anthropic-api"],"label":"llm.provider"},
+ {"key":"llm.provider","type":"enum","value":"claude-cli","default":"claude-cli","values":["claude-cli","anthropic-api","codex-cli"],"label":"llm.provider"},
  {"key":"llm.model","type":"text","value":"haiku","default":"haiku","min":1,"max":100,"label":"llm.model"},
  {"key":"llm.timeout_s","type":"int","value":300,"default":300,"min":30,"max":1800,"label":"llm.timeout_s"},
  {"key":"llm.max_card_chars","type":"int","value":12000,"default":12000,"min":2000,"max":100000,"label":"llm.max_card_chars"},

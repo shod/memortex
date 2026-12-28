@@ -21,27 +21,29 @@ func namedProvider(name string) *fakeProvider {
 }
 
 // selectDeps registers one fake per provider name.
-func selectDeps(cli, api *fakeProvider) Deps {
+func selectDeps(cli, api, codex *fakeProvider) Deps {
 	return Deps{Factories: map[string]Factory{
 		"claude-cli":    func() Provider { return cli },
 		"anthropic-api": func() Provider { return api },
+		"codex-cli":     func() Provider { return codex },
 	}}
 }
 
 func TestNewProviderReturnsRegisteredProvider(t *testing.T) {
 	cli, api := namedProvider("claude-cli"), namedProvider("anthropic-api")
-	deps := selectDeps(cli, api)
+	codex := namedProvider("codex-cli")
+	deps := selectDeps(cli, api, codex)
 
-	if got := NewProvider("claude-cli", deps); got != Provider(cli) {
-		t.Errorf("NewProvider(claude-cli) = %v, want the claude-cli provider", got.Name())
-	}
-	if got := NewProvider("anthropic-api", deps); got != Provider(api) {
-		t.Errorf("NewProvider(anthropic-api) = %v, want the anthropic-api provider", got.Name())
+	for name, want := range map[string]*fakeProvider{"claude-cli": cli, "anthropic-api": api, "codex-cli": codex} {
+		if got := NewProvider(name, deps); got != Provider(want) {
+			t.Errorf("NewProvider(%s) = %v, want the %s provider", name, got.Name(), name)
+		}
 	}
 }
 
 func TestNewProviderUnknownNameIsNotReady(t *testing.T) {
-	p := NewProvider("no-such-provider", selectDeps(namedProvider("claude-cli"), namedProvider("anthropic-api")))
+	p := NewProvider("no-such-provider", selectDeps(
+		namedProvider("claude-cli"), namedProvider("anthropic-api"), namedProvider("codex-cli")))
 
 	err := p.Ready(t.Context())
 	if !errors.Is(err, ErrNotReady) {
@@ -113,7 +115,7 @@ func TestProviderSwitchesAtNextBatch(t *testing.T) {
 		cli.push(Response{Text: partAnswer(t, i), Model: "m", TokensIn: 10, TokensOut: 5, CostUSD: 0.001, CostReported: true})
 		api.push(Response{Text: partAnswer(t, i), Model: "m", TokensIn: 10, TokensOut: 5})
 	}
-	c := New(r.st, r.prov, WithClock(r.clock), WithDeps(selectDeps(cli, api)))
+	c := New(r.st, r.prov, WithClock(r.clock), WithDeps(selectDeps(cli, api, namedProvider("codex-cli"))))
 
 	r.set("llm.provider", "claude-cli")
 	if !r.run(c) {

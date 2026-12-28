@@ -123,7 +123,12 @@ words, in lower case:
 
 A non-zero exit with no event gives kind `exit` with the exit code and the redacted, cut stderr.
 An exit with "unexpected argument" in stderr gives kind `version`: "the codex command is too old;
-update Codex". The input text and stdout never go into a message.
+update Codex". The input text and stdout never go into a message. The provider keeps only the
+first 64 KiB of stderr and discards the rest.
+
+The provider also gives these kinds itself: `output` (stdout is over 64 MiB; the command is
+stopped), `workdir` (the working folder or the schema file cannot be written), `start` (the command
+cannot start), `timeout` and `empty`.
 
 The message of an event goes into the `provider` error only when it has a safe shape: it is one
 line after the trim, and it holds no input marker (`<stdin>`, `<meta>`, `<content>` or a closing
@@ -152,13 +157,16 @@ migration and no new setting.
 ## R9. Ready, status and doctor (FR-012, FR-013)
 
 **Decision**: `Ready` checks only that the command exists (`exec.LookPath`) and gives the reason
-"codex command not found". `status` and `doctor` need no new code: they print the provider name
-from the settings and the stored reason, and `doctor --llm` builds the provider from the same
-factory map.
+"codex command not found". `doctor --llm` builds the provider from the same factory map. `status`
+prints the provider name from the settings and the stored reason. For `codex-cli` it prints the
+model that the calls record (`codex-default` when `llm.model` is not a Codex model).
 
 **Rationale**: `Ready` must not make a paid call. `codex login status` is free, but it starts a
 process before each batch; the `auth` error of the first call gives the same message. On Windows
-the installed command is `codex.exe`, so `LookPath("codex")` finds it.
+the installed command is `codex.exe`, so `LookPath("codex")` finds it. An installation can also
+give `codex.cmd` or `codex.bat`. `cmd.exe` cuts an argument at the first line end, so the provider
+then sends the system prompt on stdin before the input (`contracts/codex-command.md`). The provider also
+starts `cmd.exe` with its own raw command line, so that a path with a space works.
 
 ## R10. Wiring (FR-001, FR-010)
 

@@ -88,6 +88,13 @@ const tickEnv = "MEMORTEX_TEST_TICK"
 // @spec FR-001
 const claudeCommandEnv = "MEMORTEX_TEST_CLAUDE_COMMAND"
 
+// codexCommandEnv is a test-only variable like claudeCommandEnv, for the command
+// of the codex-cli provider.
+//
+// @created-by T010
+// @spec FR-001
+const codexCommandEnv = "MEMORTEX_TEST_CODEX_COMMAND"
+
 // minTestTick is the lowest accepted MEMORTEX_TEST_TICK. A lower value would make
 // the planning loop query the store in a tight loop; it is ignored with a
 // warning and the default tick is kept.
@@ -172,6 +179,11 @@ type runHooks struct {
 	// claudeCommand is the test-only command of the claude-cli provider
 	// ("" = claude from PATH), MEMORTEX_TEST_CLAUDE_COMMAND.
 	claudeCommand string
+	// codexCommand is the test-only command of the codex-cli provider
+	// ("" = codex from PATH), MEMORTEX_TEST_CODEX_COMMAND.
+	//
+	// @created-by T010
+	codexCommand string
 	// exportClock is a test-only clock of the export Runner (nil = real
 	// clock), so a test does not wait the real 30 s debounce. Production code
 	// leaves it nil.
@@ -222,6 +234,7 @@ type runHooks struct {
 // @modified-by T030
 // @modified-by T051
 // @modified-by T003
+// @modified-by T010
 // @spec FR-003
 // @spec FR-018
 // @spec NFR-03
@@ -242,6 +255,7 @@ func runCommand(ctx context.Context, env cmdEnv, _ []string) int {
 			hooks.tick = d
 		}
 		hooks.claudeCommand = env.Getenv(claudeCommandEnv)
+		hooks.codexCommand = env.Getenv(codexCommandEnv)
 	}
 	sigs := make(chan os.Signal, 2)
 	signal.Notify(sigs, os.Interrupt, syscall.SIGTERM)
@@ -543,7 +557,7 @@ func runDaemonWith(ctx context.Context, cfg config.Config, stderr io.Writer, hoo
 	}
 	var contradictDeps *carder.Deps
 	if hooks.provider == nil {
-		d := providerDeps(cfg, hooks.claudeCommand, logger)
+		d := hooks.providerDeps(cfg, logger)
 		contradictDeps = &d
 	}
 	contradictRun := buildContradictRunner(st, provider, contradictDeps, contradictClock, pause.Paused, logger)

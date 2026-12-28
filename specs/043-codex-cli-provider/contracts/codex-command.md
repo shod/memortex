@@ -8,16 +8,32 @@ for each row of the output table. Checked with `codex-cli 0.180`.
 ```text
 codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules
   --sandbox read-only --web-search disabled --no-read-memories --no-subagents
-  --output-schema <schema file> [-m <model>] [<system prompt>]
+  [--output-schema <schema file>] [-m <model>] [<system prompt>]
 ```
+
+The `--output-schema` option is absent when the request has no schema.
 
 | Part | Value |
 |---|---|
 | Working folder | `<data dir>/llm-workdir` |
 | stdin | the masked input (`<meta>...</meta><content>...</content>`) |
 | Prompt argument | the system prompt; absent when the system prompt is empty |
-| `-m` | present only for a Codex model |
+| `-m` | present only for a Codex model; a value that is not a valid model name fails the call (`settings.md`) |
 | Schema file | the strict copy of the request schema |
+
+### A `.cmd` or `.bat` command
+
+`cmd.exe` ends the command line at the first line end. A multi-line prompt argument arrives broken.
+When the resolved command has the extension `.cmd` or `.bat` (any letter case), the provider
+passes no prompt argument. It sends the system prompt on stdin before the input:
+`<system prompt>`, an empty line, `<input>`. Codex reads its instructions from stdin when it has no
+prompt argument.
+
+The provider starts such a command through `cmd.exe` (from `%ComSpec%`) with this raw command line:
+`/d /s /c ""<full path>" <arguments>"`. An argument with a space is in double quotes. A path with a
+space then works. An argument with `"`, `%`, `^`, `&`, `|`, `<`, `>`, `!` or a control character
+fails the call before the start, with the error
+`the LLM working folder path is not supported for a codex script command`.
 
 ## Output: JSON lines on stdout
 

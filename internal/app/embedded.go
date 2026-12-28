@@ -36,6 +36,12 @@ import (
 // @created-by T017
 const missingClaudeCommand = "memortex-embedded-missing-claude"
 
+// missingCodexCommand is the codex command of an embedded daemon. No program with
+// this name exists, so no real LLM runs.
+//
+// @created-by T010
+const missingCodexCommand = "memortex-embedded-missing-codex"
+
 // embeddedReadyWait is the time that StartEmbedded waits for the ready record.
 //
 // @created-by T017
@@ -189,13 +195,18 @@ func (l *embeddedBuffer) String() string {
 }
 
 // embeddedEnv returns the environment of an embedded daemon and of its CLI calls. It holds
-// only the test variable of the claude command, so nothing of the real environment leaks in.
+// only the test variables of the claude and codex commands, so nothing of the real environment
+// leaks in.
 //
 // @created-by T017
+// @modified-by T010
 func embeddedEnv(claude string) func(string) string {
 	return func(key string) string {
-		if key == claudeCommandEnv {
+		switch key {
+		case claudeCommandEnv:
 			return claude
+		case codexCommandEnv:
+			return missingCodexCommand
 		}
 		return ""
 	}
@@ -247,7 +258,8 @@ func StartEmbedded(ctx context.Context, o EmbeddedOptions) (*Embedded, error) {
 	ready := make(chan struct{})
 	var readyOnce sync.Once
 	hooks := &runHooks{
-		host: host, moduleNames: moduleNamesOf(o.Modules), tick: o.Tick, claudeCommand: claude, afterTick: o.AfterTick,
+		host: host, moduleNames: moduleNamesOf(o.Modules), tick: o.Tick, claudeCommand: claude, codexCommand: missingCodexCommand,
+		afterTick:   o.AfterTick,
 		moduleClock: clock.Now, exportClock: clock, exchangeClock: clock, contradictClock: clock,
 		jobClock: clock, scopeClock: clock,
 		afterStart: func(_ *scheduler.Scheduler, st *store.Store) { e.st = st },

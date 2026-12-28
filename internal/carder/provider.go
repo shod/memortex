@@ -11,13 +11,34 @@ import (
 // @created-by T013
 // @spec FR-014 FR-015 FR-016 FR-017 FR-013a
 type Provider interface {
-	// Name returns the setting value: "claude-cli" or "anthropic-api".
+	// Name returns the setting value: "claude-cli", "anthropic-api" or "codex-cli".
 	Name() string
 	// Ready returns nil, or an error that wraps ErrNotReady with a safe reason.
 	// It must not make a paid call.
 	Ready(ctx context.Context) error
 	// Call sends one request and returns the raw answer text.
 	Call(ctx context.Context, req Request) (Response, error)
+}
+
+// ModelNamer is an optional interface of a Provider whose model name can differ
+// from the llm.model setting.
+//
+// @created-by T011
+type ModelNamer interface {
+	// ModelName returns the model that a call with this setting records.
+	ModelName(setting string) string
+}
+
+// ModelName returns the model name to record when no response names it: for a
+// failed call and for the carder state. It is the setting itself for a provider
+// that is not a ModelNamer.
+//
+// @created-by T011
+func ModelName(p Provider, setting string) string {
+	if namer, ok := p.(ModelNamer); ok {
+		return namer.ModelName(setting)
+	}
+	return setting
 }
 
 // Request is one LLM call.

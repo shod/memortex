@@ -70,7 +70,7 @@ type settingDef struct {
 // @spec FR-022
 // @spec FR-023
 var settingsRegistry = []settingDef{
-	{Key: "llm.provider", Type: typeEnum, Default: "claude-cli", Values: []string{"claude-cli", "anthropic-api"}, Label: "LLM provider"},
+	{Key: "llm.provider", Type: typeEnum, Default: "claude-cli", Values: []string{"claude-cli", "anthropic-api", "codex-cli"}, Label: "LLM provider"},
 	{Key: "llm.model", Type: typeText, Default: "haiku", Min: 1, Max: 100, Label: "LLM model name"},
 	{Key: "llm.timeout_s", Type: typeInt, Default: "300", Min: 30, Max: 1800, Label: "LLM call timeout, seconds"},
 	{Key: "llm.max_card_chars", Type: typeInt, Default: "12000", Min: 2000, Max: 100000, Label: "Largest card input, characters"},

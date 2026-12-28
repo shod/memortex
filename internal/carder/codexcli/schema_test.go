@@ -600,3 +600,58 @@ func TestSchemaFileWriteFails(t *testing.T) {
 		t.Errorf("schemaFile = %q, want an error", path)
 	}
 }
+
+// withoutHardLinks makes each link fail, like a FAT or exFAT file system. A test
+// that uses it must not run in parallel.
+func withoutHardLinks(t *testing.T) {
+	t.Helper()
+	old := linkFile
+	linkFile = func(oldname, newname string) error {
+		return &os.LinkError{Op: "link", Old: oldname, New: newname, Err: errors.ErrUnsupported}
+	}
+	t.Cleanup(func() { linkFile = old })
+}
+
+func TestSchemaFileWithoutHardLinks(t *testing.T) {
+	withoutHardLinks(t)
+	dir := shortTempDir(t)
+	const strict = `{"type":"object"}`
+	path := writeSchemaFile(t, dir, strict)
+	assertOnlySchemaFile(t, dir, path, strict)
+
+	if again := writeSchemaFile(t, dir, strict); again != path {
+		t.Errorf("path = %q, want %q", again, path)
+	}
+	assertOnlySchemaFile(t, dir, path, strict)
+}
+
+func TestPublishWithoutHardLinksDoesNotReplace(t *testing.T) {
+	withoutHardLinks(t)
+	dir := shortTempDir(t)
+	path := filepath.Join(dir, "schema.json")
+	if err := publish(path, []byte("first")); err != nil {
+		t.Fatalf("publish: %v", err)
+	}
+	if err := publish(path, []byte("first")); err != nil {
+		t.Errorf("publish of the same bytes: %v", err)
+	}
+	if err := publish(path, []byte("second")); !errors.Is(err, errSchemaContent) {
+		t.Errorf("publish of other bytes: %v, want %v", err, errSchemaContent)
+	}
+	assertOnlySchemaFile(t, dir, path, "first")
+}
+
+func TestPublishParallelWithoutHardLinks(t *testing.T) {
+	withoutHardLinks(t)
+	dir := shortTempDir(t)
+	path := filepath.Join(dir, "schema.json")
+	const strict = `{"type":"object"}`
+
+	runParallel(func() {
+		if err := publish(path, []byte(strict)); err != nil {
+			t.Errorf("publish: %v", err)
+		}
+	})
+
+	assertOnlySchemaFile(t, dir, path, strict)
+}

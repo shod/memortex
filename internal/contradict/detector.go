@@ -238,7 +238,7 @@ func (d *Detector) judge(ctx context.Context, run *scanRun, older store.Card, ne
 func (d *Detector) callRow(run *scanRun, olderUID string, attempt int, resp carder.Response, started, ended time.Time) store.ContradictionCall {
 	model := resp.Model
 	if model == "" {
-		model = run.set.Model
+		model = carder.ModelName(run.prov, run.set.Model)
 	}
 	return store.ContradictionCall{
 		OlderUID:      olderUID,

@@ -209,7 +209,7 @@ func (c *Carder) setPausedUser(ctx context.Context, set Settings) {
 		State:     "paused_user",
 		ResumeAt:  resume,
 		Provider:  c.provider.Name(),
-		Model:     set.Model,
+		Model:     ModelName(c.provider, set.Model),
 		UpdatedAt: c.clock.Now(),
 	})
 }
@@ -258,7 +258,7 @@ func (c *Carder) providerReady(ctx context.Context, set Settings) bool {
 		Reason:    reason,
 		ResumeAt:  resume,
 		Provider:  c.provider.Name(),
-		Model:     set.Model,
+		Model:     ModelName(c.provider, set.Model),
 		UpdatedAt: c.clock.Now(),
 	})
 	if key := c.provider.Name() + "|" + reason; key != c.notReadyKey {
@@ -327,7 +327,7 @@ func (c *Carder) budgetExhausted(ctx context.Context, set Settings) bool {
 		Reason:       reason,
 		ResumeAt:     &resume,
 		Provider:     c.provider.Name(),
-		Model:        set.Model,
+		Model:        ModelName(c.provider, set.Model),
 		ExhaustedDay: day,
 		UpdatedAt:    now,
 	})
@@ -360,7 +360,7 @@ func (c *Carder) setState(ctx context.Context, state string, set Settings) {
 	_ = c.st.SetCarderState(ctx, store.CarderState{
 		State:     state,
 		Provider:  c.provider.Name(),
-		Model:     set.Model,
+		Model:     ModelName(c.provider, set.Model),
 		UpdatedAt: c.clock.Now(),
 	})
 }

@@ -277,7 +277,7 @@ func (c *Carder) pauseForLimit(ctx context.Context, set Settings, b store.Batch,
 		Reason:    "provider usage limit",
 		ResumeAt:  &resume,
 		Provider:  c.provider.Name(),
-		Model:     set.Model,
+		Model:     ModelName(c.provider, set.Model),
 		UpdatedAt: c.clock.Now(),
 	})
 	c.log.Warn("carder: provider limit, paused", "batch", b.ID, "resume_at", resume.UTC().Format(time.RFC3339))
@@ -330,7 +330,7 @@ func (c *Carder) llmCall(b store.Batch, prof Profile, part, attempt int, set Set
 	}
 	model := resp.Model
 	if model == "" {
-		model = set.Model
+		model = ModelName(c.provider, set.Model)
 	}
 
 	return store.LLMCall{

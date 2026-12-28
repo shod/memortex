@@ -1,10 +1,6 @@
 package carder
 
 import (
-	"context"
-	"os/exec"
-	"runtime"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -53,18 +49,4 @@ func IsLimitText(s string) bool {
 		strings.Contains(l, "rate limit") ||
 		strings.Contains(l, "hit your limit") ||
 		strings.Contains(l, "limit reached")
-}
-
-// KillTree stops the process; on Windows it stops the child processes too.
-//
-// @created-by T001
-func KillTree(ctx context.Context, cmd *exec.Cmd) error {
-	if cmd.Process == nil {
-		return nil
-	}
-	if runtime.GOOS == "windows" {
-		kill := exec.CommandContext(context.WithoutCancel(ctx), "taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid)) //nolint:gosec // pid is our own child
-		_ = kill.Run()
-	}
-	return cmd.Process.Kill()
 }

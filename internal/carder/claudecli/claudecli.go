@@ -124,6 +124,7 @@ func (p *Provider) Call(ctx context.Context, req carder.Request) (carder.Respons
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	cmd.Cancel = func() error { return carder.KillTree(runCtx, cmd) }
+	carder.SetProcessGroup(cmd)
 	cmd.WaitDelay = killGrace
 
 	runErr := cmd.Run()

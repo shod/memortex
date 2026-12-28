@@ -27,7 +27,7 @@ type settingSpec struct {
 }
 
 var settingSpecs = []settingSpec{
-	{key: "llm.provider", typ: "enum", def: "claude-cli", values: []string{"claude-cli", "anthropic-api"}},
+	{key: "llm.provider", typ: "enum", def: "claude-cli", values: []string{"claude-cli", "anthropic-api", "codex-cli"}},
 	{key: "llm.model", typ: "text", def: "haiku", min: "1", max: "100"},
 	{key: "llm.timeout_s", typ: "int", def: "300", min: "30", max: "1800"},
 	{key: "llm.max_card_chars", typ: "int", def: "12000", min: "2000", max: "100000"},

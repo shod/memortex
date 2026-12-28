@@ -19,13 +19,17 @@
 | empty, `haiku`, `sonnet`, `opus`, or a value that starts with `claude` | no `-m`; the default model of the Codex login |
 | any other value | `-m <value>` |
 
+A value for `-m` must match `^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$`. Otherwise the call fails with
+the error `llm.model is not a valid model name for codex`, and no command starts. The calls and the
+status then show `codex-default`, not the value.
+
 ## Command output
 
 `memortex status`:
 
 ```text
 carder:              not_ready — codex command not found
-provider:            codex-cli / haiku
+provider:            codex-cli / codex-default
 ```
 
 `memortex doctor --llm` on failure:

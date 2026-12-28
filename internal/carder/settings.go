@@ -60,7 +60,7 @@ func ReadSettings(ctx context.Context, st *store.Store) Settings {
 	r := settingsReader{ctx: ctx, st: st, log: slog.Default()}
 
 	return Settings{
-		Provider:     r.enum(keyProvider, defProvider, "claude-cli", "anthropic-api"),
+		Provider:     r.enum(keyProvider, defProvider, "claude-cli", "anthropic-api", "codex-cli"),
 		Model:        r.text(keyModel, defModel),
 		MaxCardChars: r.integer(keyMaxCardChars, defMaxCardChars, 2000, 100000),
 		Timeout:      time.Duration(r.integer(keyTimeoutS, defTimeoutS, 30, 1800)) * time.Second,

@@ -3,9 +3,11 @@
 // It prints the file named by FAKECODEX_OUT, records its args, stdin, working
 // folder and the --output-schema file in FAKECODEX_RECORD, prints
 // FAKECODEX_STDERR to stderr, can sleep FAKECODEX_SLEEP and can exit with
-// FAKECODEX_EXIT.
+// FAKECODEX_EXIT. FAKECODEX_REPEAT prints the output file that many times; the
+// file done.txt in FAKECODEX_RECORD then shows that each write succeeded.
 //
 // @created-by T002
+// @modified-by T007
 package main
 
 import (
@@ -37,13 +39,33 @@ func main() {
 	}
 	if out := os.Getenv("FAKECODEX_OUT"); out != "" {
 		if b, err := os.ReadFile(out); err == nil {
-			_, _ = os.Stdout.Write(b)
+			printOutput(b)
 		}
 	}
 	if c := os.Getenv("FAKECODEX_EXIT"); c != "" {
 		if n, err := strconv.Atoi(c); err == nil {
 			os.Exit(n)
 		}
+	}
+}
+
+// printOutput writes b to stdout once, or FAKECODEX_REPEAT times. It stops at
+// the first write error: the reader is gone.
+//
+// @created-by T007
+func printOutput(b []byte) {
+	repeat, err := strconv.Atoi(os.Getenv("FAKECODEX_REPEAT"))
+	if err != nil {
+		_, _ = os.Stdout.Write(b)
+		return
+	}
+	for range repeat {
+		if _, err := os.Stdout.Write(b); err != nil {
+			return
+		}
+	}
+	if dir := os.Getenv("FAKECODEX_RECORD"); dir != "" {
+		_ = os.WriteFile(filepath.Join(dir, "done.txt"), nil, 0o600)
 	}
 }
 

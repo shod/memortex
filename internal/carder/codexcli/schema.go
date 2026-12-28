@@ -39,6 +39,12 @@ var (
 	errSchemaContent = errors.New("codexcli: the schema file has another content")
 )
 
+// linkFile publishes the schema file. It is a variable so that a test can act as
+// a file system without hard links.
+//
+// @created-by T009
+var linkFile = os.Link
+
 // schemaMu guards the schema file against parallel calls of schemaFile.
 var schemaMu sync.Mutex
 
@@ -318,7 +324,7 @@ func schemaFile(workDir string, strict []byte) (string, error) {
 	path := filepath.Join(workDir, "codex-schema-"+hex.EncodeToString(sum[:8])+".json")
 
 	// The lock keeps the calls of this process apart. Another process is handled
-	// by publish, which never replaces a file.
+	// by publish.
 	schemaMu.Lock()
 	defer schemaMu.Unlock()
 
@@ -366,9 +372,11 @@ func checkSchemaFile(path string, data []byte) error {
 
 // publish writes data to a synced temp file with mode 0600 and links it to path,
 // so a parallel reader does not see a part of the file. The link fails when path
-// exists: a file that another process published stays as it is.
+// exists: a file that another process published stays as it is. A file system
+// without hard links gets a rename instead.
 //
 // @created-by T004
+// @modified-by T009
 func publish(path string, data []byte) error {
 	temp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp-*")
 	if err != nil {
@@ -382,11 +390,34 @@ func publish(path string, data []byte) error {
 	if err := errors.Join(writeErr, temp.Sync(), temp.Close()); err != nil {
 		return err
 	}
-	err = os.Link(temp.Name(), path)
-	if errors.Is(err, fs.ErrExist) {
+	err = linkFile(temp.Name(), path)
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, fs.ErrExist):
 		return checkSchemaFile(path, data)
 	}
-	return err
+	return renameNew(temp.Name(), path, data)
+}
+
+// renameNew moves temp to path when nothing is at path. A rename replaces a
+// file, so the check runs first. Another process can write path between the two
+// steps; the name comes from the content, so its file has the same content.
+//
+// @created-by T009
+func renameNew(temp, path string, data []byte) error {
+	if err := checkSchemaFile(path, data); !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	renameErr := os.Rename(temp, path)
+	if renameErr == nil {
+		return nil
+	}
+	// Windows refuses the rename while another process holds the target.
+	if err := checkSchemaFile(path, data); !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return renameErr
 }
 
 // removeFile removes path. A path that does not exist is not an error.
