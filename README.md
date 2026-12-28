@@ -28,6 +28,66 @@ memortex keeps that history and makes it searchable:
 - **Costs are under control.** Daily limits on cards and on money. Each card records its model,
   tokens and cost.
 
+## What it reads and what leaves your machine
+
+Read this section first if you review memortex for a team or for an AI agent.
+
+### What it reads
+
+| Source | Folder | Default |
+|---|---|---|
+| Claude Code sessions | `~/.claude/projects` | On |
+| Codex sessions | `~/.codex/sessions` | On |
+| Markdown folders | Only the folders that you name in `config.toml` | Off |
+
+memortex reads nothing else. It does not read chats from claude.ai, ChatGPT, a browser or a
+messenger.
+
+The daemon links each card to its project. Search can filter by project, so an agent can ask
+about one project only.
+
+### What leaves your machine
+
+| Data | Goes to | When |
+|---|---|---|
+| Masked text segments of sessions and Markdown files | The LLM provider that you configure | When the daemon makes a card |
+| Finished cards | A sync folder that you configure | Only when you set `[sync] dir`. Off by default |
+
+Search makes no network request and no LLM call.
+
+- Secret masking runs before the text reaches the LLM. The LLM never gets the original text.
+- The default provider `claude-cli` uses your own Claude login. Your Claude Code sessions were
+  already sent to this provider when you had them, so no new party gets this text.
+- Codex sessions are different: their text goes to Anthropic, which did not have it before. Turn
+  the Codex collector off if this is a problem.
+- There is no local LLM provider yet. Cards always need a remote model.
+
+### Start small: documents only
+
+You do not have to give memortex your session history. You can start with project documents only.
+
+1. Open `config.toml`.
+2. Turn the session collectors off:
+
+   ```toml
+   [collectors]
+   claude_code = false
+   codex = false
+   ```
+
+3. Add the folder with your documents:
+
+   ```toml
+   [[markdown.sources]]
+   path = "C:\\Work\\project-docs"
+   exclude = ["drafts/**"]
+   ```
+
+4. Start the daemon again.
+
+Now the daemon makes cards only from these documents. Agents search them over MCP. A file that
+does not change spends no LLM call. You can turn a session collector on later.
+
 ## How it works
 
 ```text
@@ -146,8 +206,9 @@ a variable, and a variable wins over the file.
 
 ## Privacy
 
-- All data stays on your machine. Only the LLM provider and the sources you connect get
-  requests.
+- The database is one local file. Two things can leave the machine: masked text for the LLM
+  provider, and cards for a sync folder if you set one. See
+  [What leaves your machine](#what-leaves-your-machine).
 - The local API listens on `127.0.0.1` only and checks a token. CORS is closed.
 - Secret masking covers common token and key formats. Tests cover each type.
 - The sessions that the daemon starts to make cards are not collected again.
@@ -169,7 +230,9 @@ memortex does not do everything yet. Know these limits before you depend on it.
   tools are not collected yet.
 - **MCP transport:** the MCP server uses stdio only. There is no HTTP transport.
 - **LLM for cards:** cards need the `claude` CLI (a Claude subscription) or an Anthropic API key.
-  Search itself makes no LLM calls.
+  Search itself makes no LLM calls. There is no local LLM provider.
+- **No filter by project at collection:** a session collector is on or off for all projects. You
+  cannot skip the sessions of one project. Search can filter by project.
 - **No graph view:** you cannot see the cards as a graph.
 - **Platforms:** Windows 11 is the main platform. Linux and macOS have no autostart at login. macOS is a
   preview and has no `memortex-tray`.
