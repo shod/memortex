@@ -116,16 +116,19 @@ words, in lower case:
 
 | Words in the message | Result |
 |---|---|
-| `usage limit`, `rate limit`, `limit reached`, `hit your limit`, `try again in` | `LimitError`, retry in 1 hour (no reset time is parsed) |
-| `not logged in`, `login`, `unauthorized`, `401` | `CallError` kind `auth`: "sign in to Codex: run `codex login`" |
+| `usage limit`, `rate limit`, `limit reached`, `hit your limit`; or `try again in` with `limit`, `quota` or `rate` | `LimitError`, retry in 1 hour (no reset time is parsed) |
+| `not logged in`, `codex login`, `log in`, `please login`, `sign in`, `unauthorized`, `401` (separate words only) | `CallError` kind `auth`: "sign in to Codex: run `codex login`" |
 | `invalid schema`, `invalid_json_schema` | `CallError` kind `schema` with a fixed text |
-| anything else | `CallError` kind `provider` with the redacted, cut message |
+| anything else | `CallError` kind `provider` with the redacted, cut message, or a fixed text (see below) |
 
 A non-zero exit with no event gives kind `exit` with the exit code and the redacted, cut stderr.
 An exit with "unexpected argument" in stderr gives kind `version`: "the codex command is too old;
-update Codex". The input text and stdout never go into a message. The message of the Codex
-command passes through `pkg/redact` and is cut to 500 characters, the same rule as for the stderr
-of `claude-cli`.
+update Codex". The input text and stdout never go into a message.
+
+The message of an event goes into the `provider` error only when it has a safe shape: it is one
+line after the trim, and it holds no input marker (`<stdin>`, `<meta>`, `<content>` or a closing
+form, in any case). Then it passes through `pkg/redact` and is cut to 500 characters. Each other
+message gives the fixed text "codex reported an error" (FR-014).
 
 **Rationale**: The same error classes as `claude-cli`, so the queue, the pause and the retry need
 no change. The real message for a wrong model was "The 'haiku' model is not supported when using
