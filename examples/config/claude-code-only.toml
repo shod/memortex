@@ -1,0 +1,18 @@
+# memortex profile: Claude Code sessions only.
+#
+# The daemon reads the Claude Code sessions in ~/.claude/projects.
+# It does not read Codex sessions.
+#
+# Warning: the collector reads the sessions of ALL projects in that folder.
+# You cannot skip one project. If the folder has private sessions that must
+# stay out, use docs-only.toml.
+#
+# Copy this file to the config path before the first start of the daemon.
+# Guide: docs/agent-install.md
+
+[collectors]
+claude_code = true
+# false: the daemon does not read the session files of this agent.
+codex = false
+# There is no Cursor collector yet. false keeps it off when one is added.
+cursor = false
