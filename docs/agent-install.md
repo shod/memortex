@@ -120,12 +120,54 @@ without a yes.
 4. Run `memortex doctor`. Each line gives a fix when a check fails. `memortex doctor --json`
    gives the same report as JSON.
 
+## 8. Tell the agent when to use the memory
+
+An agent with the MCP server connected does not always search the memory. A short rule in the
+instruction file of the agent makes the search a habit.
+
+Warning: ask the user before you change an instruction file.
+
+1. Choose the file:
+
+   | Agent | All projects | One project |
+   |---|---|---|
+   | Claude Code | `~/.claude/CLAUDE.md` | `CLAUDE.md` in the project root |
+   | Codex | `~/.codex/AGENTS.md` | `AGENTS.md` in the project root |
+
+2. Add this block to the file:
+
+   ```markdown
+   ## Memory (memortex)
+
+   memortex holds my past work from all my projects: decisions, fixed errors and how-tos.
+   Use it before you spend time on a problem that I possibly solved before.
+
+   - At the start of a new task, call `search` with 2-3 short queries about the task.
+   - Before you fix an error, call `search` with the error text and the name of the technology.
+     Set `type` to `error_fix`.
+   - If the problem is not specific to this project, call `find_similar_features`. It searches my
+     other projects, for example the projects on the same stack.
+   - Before you propose a design, call `get_decisions` for this project. Do not propose a rejected
+     option again without a new reason.
+   - A card can be old. Check its facts against the current code before you use them.
+   - After you use a card, call `rate_card`: `useful` or `wrong`.
+   - After I confirm a decision, call `record_note` with the decision and its reason.
+   - If two queries give nothing useful, continue without memortex.
+   ```
+
+3. Optional, Claude Code only: a `SessionStart` hook gives each new session the past decisions of
+   its project without an MCP call. See
+   [`session-start-hook.md`](https://github.com/shod/memortex/blob/main/docs/session-start-hook.md).
+
+Examples of what this gives: [`use-cases.md`](https://github.com/shod/memortex/blob/main/docs/use-cases.md).
+
 ## Do not do these things without a yes from the user
 
 - Do not turn on a session collector that the profile turns off.
 - Do not set `[sync] dir`. It writes cards to a shared folder.
 - Do not raise the daily limits.
 - Do not replace a config file that is already there.
+- Do not change an instruction file of the agent (`CLAUDE.md`, `AGENTS.md`) or its settings.
 
 ## Remove memortex
 
