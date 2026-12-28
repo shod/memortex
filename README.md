@@ -31,6 +31,19 @@ memortex keeps that history and makes it searchable:
 - **Costs are under control.** Daily limits on cards and on money. Each card records its model,
   tokens and cost.
 
+## What you can do with it
+
+- **Reuse a fix from another project.** The agent is stuck in one Go project. It finds the fix
+  that you made a month ago in another Go project.
+- **Stop repeated mistakes.** Agents step on the same problems in each new session and spend
+  tokens on them. With memortex the agent finds the known fix at once.
+- **Keep decisions.** The agent sees why you decided something and which options you rejected. It
+  does not propose them again.
+- **Start with context.** A new session, a new tool or a new account knows your projects from the
+  first message.
+
+All cases with the tools that the agent calls: [`docs/use-cases.md`](https://github.com/shod/memortex/blob/main/docs/use-cases.md).
+
 ## What it reads and what leaves your machine
 
 Read this section first if you review memortex for a team or for an AI agent.
@@ -265,6 +278,8 @@ Enterprise modules plug in through the extension API `ext`. How to write a modul
 
 ## Documentation
 
+- Use cases: [`docs/use-cases.md`](https://github.com/shod/memortex/blob/main/docs/use-cases.md)
+- Install guide for AI agents: [`docs/agent-install.md`](https://github.com/shod/memortex/blob/main/docs/agent-install.md)
 - Why and success criteria: [`docs/intent.md`](https://github.com/shod/memortex/blob/main/docs/intent.md)
 - Requirements: [`docs/prd.md`](https://github.com/shod/memortex/blob/main/docs/prd.md)
 - Architecture: [`docs/design/architecture.md`](https://github.com/shod/memortex/blob/main/docs/design/architecture.md)
