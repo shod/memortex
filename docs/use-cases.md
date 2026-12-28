@@ -89,3 +89,26 @@ reads only these folders and no agent sessions. Each team member runs a local in
 
 **Result:** an agent asks "why did the shelf disappear and how did we fix it?" and gets the card
 with the answer and a link to the source file.
+
+## 8. You already have your own memory
+
+**Situation:** your team already has a memory for agents: a database, a search and an MCP server.
+It gets a new record only when an agent or a person saves one. You want it to fill itself from
+finished sessions, but you do not want to replace it.
+
+**What memortex does:** it works as the collector only. It reads the sessions, masks the secrets,
+makes the cards and gives them to your system. You keep your own search and your own MCP server.
+There are three ways to read the cards:
+
+| Way | How | Use it when |
+|---|---|---|
+| Markdown files | `memortex export --dir <folder>` writes one file per card with YAML frontmatter (id, type, project, date, keywords, source). The next run updates only the changed files. | Your system reads files. |
+| Local HTTP API | `GET /cards` gives pages of cards with filters by project, type and dates. `GET /search` gives ranked results. Each request needs the token from the file `api.token` in the config folder. See [`openapi.yaml`](openapi.yaml). | Your system pulls data on a schedule. |
+| MCP server | Connect `memortex mcp` next to your own MCP server. | The agent can use two memories. |
+
+**Result:** your memory gets the outcomes, decisions and error fixes of each finished session
+without an action from the agent. The hard part of an automatic memory (incremental reading,
+masking, a queue and cost limits) is already done.
+
+Note: memortex still needs an LLM provider to make the cards. See
+[What leaves your machine](https://github.com/shod/memortex#what-leaves-your-machine).
