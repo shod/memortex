@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"log/slog"
 	"math"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -24,6 +26,7 @@ import (
 	"github.com/shod/memortex/internal/queue"
 	"github.com/shod/memortex/internal/store"
 	"github.com/shod/memortex/internal/store/storetest"
+	"github.com/shod/memortex/pkg/apiclient"
 )
 
 // @created-by T008
@@ -504,4 +507,348 @@ func TestCodexProviderDailyLimits(t *testing.T) {
 	if calls != 1 {
 		t.Errorf("llm_calls rows = %d, want 1", calls)
 	}
+}
+
+// TestCodexProviderNotReady goes through the real path with llm.provider =
+// codex-cli and a missing command: the status command shows not_ready with the
+// reason and the provider, the segment waits without an attempt and no card or
+// call is recorded.
+//
+// @created-by T013
+// @spec FR-012
+func TestCodexProviderNotReady(t *testing.T) {
+	cfg, home, record := newCodexDaemon(t, "ok.jsonl")
+	t.Setenv(codexCommandEnv, "brain-test-no-such-codex-command")
+	withAPI(t, &cfg)
+	seedCodexSegment(t, cfg, home, "The demo app fails on an empty config file, "+codexSegmentMarker)
+
+	// The run command sets the process-wide memory limit; put the old one back.
+	limit := debug.SetMemoryLimit(-1)
+	t.Cleanup(func() { debug.SetMemoryLimit(limit) })
+	runCtx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var stderr bytes.Buffer
+	done := make(chan int, 1)
+	go func() {
+		done <- runCommand(runCtx, cmdEnv{Config: cfg, Stderr: &stderr, Getenv: os.Getenv}, nil)
+	}()
+	waitNotReady(t, cfg.DataDir, done, &stderr, cancel)
+
+	var out, errOut bytes.Buffer
+	env := cmdEnv{Config: cfg, Stdout: &out, Stderr: &errOut, Getenv: os.Getenv, Autostart: &recordingAutostart{}}
+	if code := statusCommand(t.Context(), env, nil); code != ExitOK {
+		t.Errorf("status exit code = %d, want %d; stderr: %s", code, ExitOK, errOut.String())
+	}
+	// Wake the carder two times: each new model in the state shows one more
+	// pass. The segment must stay as it is and the error must not repeat.
+	api := dialDaemon(t, cfg)
+	for _, model := range []string{"demo-model-1", "demo-model-2"} {
+		patchSettings(t, api, `{"llm.model": "`+model+`"}`)
+		pollUntil(t, 10*time.Second, "a carder pass with "+model, func() (bool, string) {
+			s, ok := readStatus(cfg.DataDir)
+			return ok && s.State.State == "not_ready" && s.State.Model == model, s.State.State + " " + s.State.Model
+		})
+	}
+	stopDaemon(t, cancel, done, &stderr)
+
+	lines := map[string]string{}
+	for line := range strings.SplitSeq(out.String(), "\n") {
+		if key, value, found := strings.Cut(line, ":"); found {
+			lines[key] = strings.TrimSpace(value)
+		}
+	}
+	for key, want := range map[string]string{
+		"carder":   "not_ready — codex command not found",
+		"provider": "codex-cli / codex-default",
+	} {
+		if lines[key] != want {
+			t.Errorf("status line %s = %q, want %q\n%s", key, lines[key], want, out.String())
+		}
+	}
+
+	var (
+		segment, lastError string
+		attempts, calls    int
+	)
+	queryCodexRow(t, cfg, `SELECT status, attempts, COALESCE(last_error, '') FROM segments`,
+		&segment, &attempts, &lastError)
+	if segment != "pending" || attempts != 0 || lastError != "" {
+		t.Errorf("segment = %q, attempts %d, last error %q, want pending without an attempt", segment, attempts, lastError)
+	}
+	if s, ok := readStatus(cfg.DataDir); !ok || s.Queue.Pending != 1 || s.Queue.Processing != 0 || s.Queue.Failed != 0 {
+		t.Errorf("queue = %+v (read ok = %v), want one pending segment only", s.Queue, ok)
+	}
+	queryCodexRow(t, cfg, `SELECT COUNT(*) FROM llm_calls`, &calls)
+	if calls != 0 {
+		t.Errorf("llm_calls rows = %d, want 0", calls)
+	}
+	if cards, ok := readCards(cfg.DataDir); !ok || len(cards) != 0 {
+		t.Errorf("cards = %d (read ok = %v), want 0", len(cards), ok)
+	}
+	if got, log := errorRecords(t, cfg.DataDir); got != 1 {
+		t.Errorf("error log records = %d, want 1\n%s", got, log)
+	}
+	if _, err := os.Stat(filepath.Join(record, "args.json")); err == nil {
+		t.Error("the codex command was called")
+	}
+}
+
+// withAPI turns on the local API of the test daemon on a free port.
+func withAPI(t *testing.T, cfg *config.Config) {
+	t.Helper()
+	cfg.ConfigPath = filepath.Join(shortTempDir(t), "config.toml")
+	cfg.ShutdownTimeout = 5 * time.Second
+	cfg.APIPort = loopbackPort(t)
+}
+
+// dialDaemon waits for the API of the test daemon and returns a client of it.
+func dialDaemon(t *testing.T, cfg config.Config) *pauseDaemon {
+	t.Helper()
+	var ep apiclient.Endpoint
+	pollUntil(t, 10*time.Second, "the API of the daemon", func() (bool, string) {
+		var err error
+		ep, err = apiclient.Discover(apiclient.DiscoverOptions{ConfigPath: cfg.ConfigPath, DataDir: cfg.DataDir, Getenv: func(string) string { return "" }})
+		if err != nil {
+			return false, err.Error()
+		}
+		_, err = apiclient.New(ep, apiclient.WithTimeout(3*time.Second)).Status(t.Context())
+		return err == nil, "status: " + ep.Addr
+	})
+	return &pauseDaemon{ep: ep}
+}
+
+// patchSettings sends PATCH /settings and fails on another answer than 200.
+func patchSettings(t *testing.T, api *pauseDaemon, body string) {
+	t.Helper()
+	if code, data := api.call(t, http.MethodPatch, "/settings", body); code != http.StatusOK {
+		t.Fatalf("PATCH /settings = %d %s, want 200", code, data)
+	}
+}
+
+// TestCodexProviderNotSignedIn goes through the real path with a codex command
+// that reports a missing login: the status command shows not_ready with the
+// sign-in text, the segment waits without an attempt and nothing fails. After
+// the login, the next pass makes the card.
+//
+// @spec FR-012
+func TestCodexProviderNotSignedIn(t *testing.T) {
+	cfg, home, _ := newCodexDaemon(t, "auth.jsonl")
+	signedIn, err := filepath.Abs(filepath.Join("..", "carder", "codexcli", "testdata", "ok.jsonl"))
+	if err != nil {
+		t.Fatalf("fixture path: %v", err)
+	}
+	withAPI(t, &cfg)
+	seedCodexSegment(t, cfg, home, "The demo app fails on an empty config file, "+codexSegmentMarker)
+
+	// The run command sets the process-wide memory limit; put the old one back.
+	limit := debug.SetMemoryLimit(-1)
+	t.Cleanup(func() { debug.SetMemoryLimit(limit) })
+	runCtx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var stderr bytes.Buffer
+	done := make(chan int, 1)
+	go func() {
+		done <- runCommand(runCtx, cmdEnv{Config: cfg, Stderr: &stderr, Getenv: os.Getenv}, nil)
+	}()
+	waitNotReady(t, cfg.DataDir, done, &stderr, cancel)
+
+	// A second pass while signed out: no new error record.
+	api := dialDaemon(t, cfg)
+	patchSettings(t, api, `{"llm.model": "demo-model"}`)
+	pollUntil(t, 10*time.Second, "a second signed-out pass", func() (bool, string) {
+		s, ok := readStatus(cfg.DataDir)
+		return ok && s.State.State == "not_ready" && s.State.Model == "demo-model", s.State.State + " " + s.State.Model
+	})
+
+	var out, errOut bytes.Buffer
+	env := cmdEnv{Config: cfg, Stdout: &out, Stderr: &errOut, Getenv: os.Getenv, Autostart: &recordingAutostart{}}
+	if code := statusCommand(t.Context(), env, nil); code != ExitOK {
+		t.Errorf("status exit code = %d, want %d; stderr: %s", code, ExitOK, errOut.String())
+	}
+	lines := map[string]string{}
+	for line := range strings.SplitSeq(out.String(), "\n") {
+		if key, value, found := strings.Cut(line, ":"); found {
+			lines[key] = strings.TrimSpace(value)
+		}
+	}
+	for key, want := range map[string]string{
+		"carder":   "not_ready — sign in to Codex: run codex login",
+		"provider": "codex-cli / demo-model",
+	} {
+		if lines[key] != want {
+			t.Errorf("status line %s = %q, want %q\n%s", key, lines[key], want, out.String())
+		}
+	}
+	var (
+		segment, lastError, outcomes string
+		attempts                     int
+	)
+	queryCodexRow(t, cfg, `SELECT status, attempts, COALESCE(last_error, '') FROM segments`,
+		&segment, &attempts, &lastError)
+	if segment != "pending" || attempts != 0 || lastError != "" {
+		t.Errorf("segment = %q, attempts %d, last error %q, want pending without an attempt", segment, attempts, lastError)
+	}
+	if s, ok := readStatus(cfg.DataDir); !ok || s.Queue.Pending != 1 || s.Queue.Failed != 0 {
+		t.Errorf("queue = %+v (read ok = %v), want one pending segment and nothing failed", s.Queue, ok)
+	}
+	// Each signed-out call is recorded, without cost.
+	queryCodexRow(t, cfg, `SELECT group_concat(outcome || ':' || cost_usd) FROM llm_calls`, &outcomes)
+	if outcomes != "error:0.0,error:0.0" {
+		t.Errorf("llm_calls = %q, want two error rows without cost", outcomes)
+	}
+
+	t.Setenv("FAKECODEX_OUT", signedIn)
+	patchSettings(t, api, `{"llm.provider": "codex-cli"}`)
+	pollUntil(t, 30*time.Second, "a card after the login", func() (bool, string) {
+		cards, _ := readCards(cfg.DataDir)
+		s, _ := readStatus(cfg.DataDir)
+		return len(cards) == 1, "state " + s.State.State + ", reason " + s.State.Reason
+	})
+	stopDaemon(t, cancel, done, &stderr)
+	if got, log := errorRecords(t, cfg.DataDir); got != 1 {
+		t.Errorf("error log records = %d, want 1\n%s", got, log)
+	}
+}
+
+// TestCodexProviderAppliesWithoutRestart starts one daemon with claude-cli and a
+// missing Claude command, changes llm.provider to codex-cli through PATCH
+// /settings and waits for the card: the next carder run uses codex-cli.
+//
+// @created-by T013
+// @spec FR-010
+func TestCodexProviderAppliesWithoutRestart(t *testing.T) {
+	cfg, home, record := newCodexDaemon(t, "ok.jsonl")
+	withAPI(t, &cfg)
+	seedCodexSegment(t, cfg, home, "The demo app fails on an empty config file, "+codexSegmentMarker)
+	selectProvider(t, cfg, "claude-cli")
+
+	// The run command sets the process-wide memory limit; put the old one back.
+	limit := debug.SetMemoryLimit(-1)
+	t.Cleanup(func() { debug.SetMemoryLimit(limit) })
+	runCtx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var stderr bytes.Buffer
+	done := make(chan int, 1)
+	go func() {
+		done <- runCommand(runCtx, cmdEnv{Config: cfg, Stderr: &stderr, Getenv: os.Getenv}, nil)
+	}()
+
+	before := waitNotReady(t, cfg.DataDir, done, &stderr, cancel)
+	if before.State.Provider != "claude-cli" || before.State.Reason != "claude command not found" {
+		t.Fatalf("state = %q / %q, want claude-cli / claude command not found", before.State.Provider, before.State.Reason)
+	}
+	if _, err := os.Stat(filepath.Join(record, "args.json")); err == nil {
+		t.Fatal("the codex command was called before the change")
+	}
+
+	patchSettings(t, dialDaemon(t, cfg), `{"llm.provider": "codex-cli"}`)
+	// An idle carder looks again only after one minute. The deadline is shorter,
+	// so the card shows that the settings write wakes the carder.
+	pollUntil(t, 30*time.Second, "a card from codex-cli and a new carder state", func() (bool, string) {
+		cards, _ := readCards(cfg.DataDir)
+		s, ok := readStatus(cfg.DataDir)
+		ready := ok && len(cards) == 1 && s.State.Provider == "codex-cli" && s.State.State != "not_ready"
+		return ready, "cards " + strconv.Itoa(len(cards)) + ", state " + s.State.State +
+			", provider " + s.State.Provider + ", reason " + s.State.Reason
+	})
+	select {
+	case code := <-done:
+		t.Fatalf("daemon ended with %d, want one run without a restart\nstderr: %s", code, stderr.String())
+	default:
+	}
+	stopDaemon(t, cancel, done, &stderr)
+
+	s, ok := readStatus(cfg.DataDir)
+	if !ok || strings.Contains(s.State.Reason, "claude") {
+		t.Errorf("reason = %q (read ok = %v), want no Claude reason", s.State.Reason, ok)
+	}
+	var provider string
+	queryCodexRow(t, cfg, `SELECT group_concat(provider) FROM llm_calls`, &provider)
+	if provider != "codex-cli" {
+		t.Errorf("llm_calls providers = %q, want one codex-cli row", provider)
+	}
+	if _, err := os.Stat(filepath.Join(record, "args.json")); err != nil {
+		t.Errorf("the fake codex command was not called: %v", err)
+	}
+}
+
+// TestCodexProviderSwitchClearsOtherProviderLimit starts one daemon whose codex
+// command reports a usage limit, then changes llm.provider to claude-cli with a
+// working fake command: the card is made at once, not after the limit of codex.
+//
+// @spec 043-codex-cli-provider/FR-010
+func TestCodexProviderSwitchClearsOtherProviderLimit(t *testing.T) {
+	cfg, home, _ := newCodexDaemon(t, "limit.jsonl")
+	withAPI(t, &cfg)
+	seedCodexSegment(t, cfg, home, "The demo app fails on an empty config file, "+codexSegmentMarker)
+	useFakeClaude(t)
+
+	// The run command sets the process-wide memory limit; put the old one back.
+	limit := debug.SetMemoryLimit(-1)
+	t.Cleanup(func() { debug.SetMemoryLimit(limit) })
+	runCtx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var stderr bytes.Buffer
+	done := make(chan int, 1)
+	go func() {
+		done <- runCommand(runCtx, cmdEnv{Config: cfg, Stderr: &stderr, Getenv: os.Getenv}, nil)
+	}()
+
+	pollUntil(t, 30*time.Second, "the limit pause of codex-cli", func() (bool, string) {
+		s, ok := readStatus(cfg.DataDir)
+		return ok && s.State.State == "paused_limit" && s.State.Provider == "codex-cli", "state " + s.State.State
+	})
+
+	patchSettings(t, dialDaemon(t, cfg), `{"llm.provider": "claude-cli"}`)
+	// The limit of codex lasts hours. The deadline is much shorter.
+	pollUntil(t, 30*time.Second, "a card from claude-cli", func() (bool, string) {
+		cards, _ := readCards(cfg.DataDir)
+		s, ok := readStatus(cfg.DataDir)
+		ready := ok && len(cards) == 1 && s.State.Provider == "claude-cli" && s.State.State == "idle"
+		return ready, "cards " + strconv.Itoa(len(cards)) + ", state " + s.State.State +
+			", provider " + s.State.Provider + ", reason " + s.State.Reason
+	})
+
+	var out, errOut bytes.Buffer
+	env := cmdEnv{Config: cfg, Stdout: &out, Stderr: &errOut, Getenv: os.Getenv, Autostart: &recordingAutostart{}}
+	if code := statusCommand(t.Context(), env, nil); code != ExitOK {
+		t.Errorf("status exit code = %d, want %d; stderr: %s", code, ExitOK, errOut.String())
+	}
+	if strings.Contains(out.String(), "limit)") || strings.Contains(out.String(), "usage limit") {
+		t.Errorf("status still shows the limit:\n%s", out.String())
+	}
+	stopDaemon(t, cancel, done, &stderr)
+
+	var calls string
+	queryCodexRow(t, cfg, `SELECT group_concat(provider || ':' || outcome) FROM (SELECT * FROM llm_calls ORDER BY id)`, &calls)
+	if want := "codex-cli:limit,claude-cli:cards"; calls != want {
+		t.Errorf("llm_calls = %q, want %q", calls, want)
+	}
+}
+
+// useFakeClaude points the claude-cli provider of a test daemon at the fake
+// command, which answers with the example card.
+func useFakeClaude(t *testing.T) {
+	t.Helper()
+	answer, err := os.ReadFile(filepath.Join("..", "carder", "testdata", "answers", "example.json"))
+	if err != nil {
+		t.Fatalf("read answer: %v", err)
+	}
+	result, err := json.Marshal(map[string]any{
+		"type": "result", "subtype": "success", "is_error": false, "result": "",
+		"structured_output": json.RawMessage(answer), "total_cost_usd": 0.0123,
+		"usage": map[string]any{"input_tokens": 120, "output_tokens": 45},
+	})
+	if err != nil {
+		t.Fatalf("marshal claude output: %v", err)
+	}
+	outFile := filepath.Join(shortTempDir(t), "claude-out.json")
+	if err := os.WriteFile(outFile, result, 0o600); err != nil {
+		t.Fatalf("write claude output: %v", err)
+	}
+	t.Setenv("FAKECLAUDE_OUT", outFile)
+	t.Setenv("FAKECLAUDE_RECORD", "")
+	t.Setenv("FAKECLAUDE_SLEEP", "")
+	t.Setenv("FAKECLAUDE_EXIT", "")
+	t.Setenv("MEMORTEX_TEST_CLAUDE_COMMAND", fakeClaude(t))
 }

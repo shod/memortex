@@ -117,7 +117,7 @@ words, in lower case:
 | Words in the message | Result |
 |---|---|
 | `usage limit`, `rate limit`, `limit reached`, `hit your limit`; or `try again in` with `limit`, `quota` or `rate` | `LimitError`, retry in 1 hour (no reset time is parsed) |
-| `not logged in`, `codex login`, `log in`, `please login`, `sign in`, `unauthorized`, `401` (separate words only) | `CallError` kind `auth`: "sign in to Codex: run `codex login`" |
+| `not logged in`, `codex login`, `log in`, `please login`, `sign in`, `unauthorized`, `401` (separate words only) | not ready (wraps `ErrNotReady`): "sign in to Codex: run `codex login`". No attempt is used |
 | `invalid schema`, `invalid_json_schema` | `CallError` kind `schema` with a fixed text |
 | anything else | `CallError` kind `provider` with the redacted, cut message, or a fixed text (see below) |
 
@@ -162,7 +162,7 @@ prints the provider name from the settings and the stored reason. For `codex-cli
 model that the calls record (`codex-default` when `llm.model` is not a Codex model).
 
 **Rationale**: `Ready` must not make a paid call. `codex login status` is free, but it starts a
-process before each batch; the `auth` error of the first call gives the same message. On Windows
+process before each batch; the not-ready error of the first call gives the same message and state. On Windows
 the installed command is `codex.exe`, so `LookPath("codex")` finds it. An installation can also
 give `codex.cmd` or `codex.bat`. `cmd.exe` cuts an argument at the first line end, so the provider
 then sends the system prompt on stdin before the input (`contracts/codex-command.md`). The provider also

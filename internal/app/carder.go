@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"os/exec"
+	"strings"
 	"time"
 
 	"github.com/shod/memortex/internal/api"
@@ -177,11 +178,46 @@ func stoppedReason(err error) string {
 // Wait waits for the carder to end.
 func (s safeCarder) Wait(timeout time.Duration) bool { return s.c.Wait(timeout) }
 
-// Wake ends the idle wait of the carder, so it sees a pause or a resume at once.
+// Wake ends the idle wait of the carder, so it sees a pause, a resume or a
+// settings change at once.
 //
 // @created-by T057
 // @spec FR-021
 func (s safeCarder) Wake() { s.c.Wake() }
+
+// wakingSettings returns a settings writer that calls wake after a successful
+// write of a key that the carder reads: llm.* and budget.*. So a new provider
+// or a new limit applies at once, not after the idle wait. The panel saves
+// through the API, so it takes this path too. wake must not block. Without a
+// writer or without a carder it returns w as it is.
+//
+// @spec 043-codex-cli-provider/FR-010
+func wakingSettings(w api.SettingsWriter, wake func()) api.SettingsWriter {
+	if w == nil || wake == nil {
+		return w
+	}
+	return carderSettings{w: w, wake: wake}
+}
+
+// carderSettings is the writer of wakingSettings.
+type carderSettings struct {
+	w    api.SettingsWriter
+	wake func()
+}
+
+// SetSettings writes the values, then wakes the carder when one of them is its own.
+func (s carderSettings) SetSettings(ctx context.Context, values map[string]string) error {
+	if err := s.w.SetSettings(ctx, values); err != nil {
+		return err
+	}
+	for key := range values {
+		if strings.HasPrefix(key, "llm.") || strings.HasPrefix(key, "budget.") {
+			s.wake()
+			break
+		}
+	}
+	return nil
+}
 
 // providerDeps registers the real providers by their llm.provider name. An
 // injected provider of a test replaces them (see buildCarderRunner).

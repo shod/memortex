@@ -622,10 +622,12 @@ func runDaemonWith(ctx context.Context, cfg config.Config, stderr io.Writer, hoo
 		profileFn = profileRun.Profile
 		group = append(group, profileRun)
 	}
+	var wakeCarder func() // nil without a carder
 	if cr := buildCarderRunner(ctx, st, provider, cfg, logger, hooks, hub, pause.Paused, wakeCards, profileFn, modHooks); cr != nil {
 		group = append(group, cr)
 		if w, ok := cr.(interface{ Wake() }); ok {
 			pause.setWake(w.Wake)
+			wakeCarder = w.Wake
 		}
 	}
 	if expRunner != nil {
@@ -740,7 +742,8 @@ func runDaemonWith(ctx context.Context, cfg config.Config, stderr io.Writer, hoo
 		sched: sched, pause: pause, settings: st, outcomes: st, instOpt: instOpt,
 		exchange: exchRunner, inst: inst, wakeCards: wakeCards, modHooks: modHooks, quality: qualityRun,
 		stopper: stopRequester{logger: logger, cancel: cancelRun}, host: hooks.host,
-		edition: editionOf(hooks.moduleNames),
+		wakeCarder: wakeCarder,
+		edition:    editionOf(hooks.moduleNames),
 	})
 	if apiSt.State != apiproto.APIOff {
 		if err := publishAPIState(runPath, apiSt); err != nil {

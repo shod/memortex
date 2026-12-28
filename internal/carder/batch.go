@@ -23,6 +23,10 @@ const maxValidationChars = 1000
 // limitPause is the pause after a provider limit that names no resume time.
 const limitPause = time.Hour
 
+// errCallNotReady says that a call found the provider not ready and that the
+// batch is back in the queue. RunOnce turns it into an idle wait.
+var errCallNotReady = errors.New("carder: provider not ready at the call")
+
 // invalidAnswerError is the error of an answer that failed validation twice.
 // Its text is the validator text (redacted and cut), never the answer.
 type invalidAnswerError struct{ msg string }
@@ -197,6 +201,7 @@ func (c *Carder) askUnit(ctx context.Context, set Settings, b, u store.Batch, bc
 			return store.CardResult{}, append(calls, row), err
 		}
 
+		c.callNotReadyKey = ""
 		ans, verr := Validate(resp.Text, mode, prof.Types)
 		if verr == nil {
 			mapped := MapAnswer(b, ans, resp, set, PromptVersion)
@@ -222,8 +227,10 @@ func (c *Carder) askUnit(ctx context.Context, set Settings, b, u store.Batch, bc
 
 // handleFailure records a failed call of a batch. A stop of ctx is returned
 // as it is: the segments stay processing and the next start takes them again.
-// A provider limit releases the batch and pauses the carder. Any other error
-// is a failed attempt with the backoff time. It returns nil when the failure
+// A provider limit releases the batch and pauses the carder. A provider that
+// is not ready (ErrNotReady, for example a missing login) releases the batch
+// without an attempt and returns errCallNotReady. Any other error is a failed
+// attempt with the backoff time. It returns nil when that failure or the limit
 // was recorded.
 //
 // @created-by T032
@@ -236,6 +243,10 @@ func (c *Carder) handleFailure(ctx context.Context, set Settings, b store.Batch,
 	var le *LimitError
 	if errors.As(cause, &le) {
 		return c.pauseForLimit(ctx, set, b, calls, le)
+	}
+
+	if errors.Is(cause, ErrNotReady) {
+		return c.releaseNotReady(ctx, set, b, calls, cause)
 	}
 
 	attempts := 0
@@ -254,6 +265,22 @@ func (c *Carder) handleFailure(ctx context.Context, set Settings, b store.Batch,
 	return nil
 }
 
+// releaseNotReady gives the batch back without an attempt and sets the state
+// not_ready, like a failed Ready check. The call happened, so its row stays.
+//
+// @spec 043-codex-cli-provider/FR-012
+func (c *Carder) releaseNotReady(ctx context.Context, set Settings, b store.Batch, calls []store.LLMCall, cause error) error {
+	if err := c.st.ReleaseBatch(ctx, b.ID, calls); err != nil {
+		return fmt.Errorf("carder: release batch %d: %w", b.ID, err)
+	}
+	if key := c.setNotReady(ctx, set, notReadyReason(cause)); key != c.callNotReadyKey {
+		c.callNotReadyKey = key
+		c.logNotReady(cause)
+	}
+
+	return errCallNotReady
+}
+
 // pauseForLimit gives the batch back without an attempt, sets the state
 // paused_limit and blocks new calls until the resume time (FR-013a).
 //
@@ -270,6 +297,7 @@ func (c *Carder) pauseForLimit(ctx context.Context, set Settings, b store.Batch,
 	}
 	c.mu.Lock()
 	c.pausedUntil = resume
+	c.pausedBy = c.provider.Name()
 	c.mu.Unlock()
 	// The error is ignored on purpose: the state is a status display only.
 	_ = c.st.SetCarderState(ctx, store.CarderState{

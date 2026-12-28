@@ -550,6 +550,20 @@ func TestTickSkipsWhenMaxPairsZero(t *testing.T) {
 	}
 }
 
+func TestTickCallNotReadyUsesNoAttempt(t *testing.T) {
+	f := newDetFix(t, 1)
+	f.prov.pushErr(carder.NotReady("sign in first"))
+
+	res, err := f.det.Tick(t.Context(), 10)
+	if !errors.Is(err, carder.ErrNotReady) || res.Failed != 0 || f.prov.callCount() != 1 {
+		t.Fatalf("tick = %+v, error = %v, calls %d; want ErrNotReady after one call", res, err, f.prov.callCount())
+	}
+	queued, _ := f.st.ScanQueue(t.Context(), f.clock.Now(), 10)
+	if len(queued) != 2 || queued[0].Attempts != 0 {
+		t.Errorf("queue = %+v, want both cards with 0 attempts", queued)
+	}
+}
+
 func TestTickProviderNotReady(t *testing.T) {
 	f := newDetFix(t, 1)
 	f.prov.readyErr = carder.NotReady("no key")

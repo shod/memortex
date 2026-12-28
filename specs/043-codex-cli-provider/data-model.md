@@ -12,7 +12,7 @@ This feature adds no table, no column and no migration.
 | `llm_calls` | `tokens_in`, `tokens_out` | the usage of the Codex call |
 | `llm_calls` | `cost_usd`, `cost_reported` | an estimate from tokens; `cost_reported = 0` |
 | `contradiction_calls` | the same columns | the same rules |
-| `carder_state` | `provider`, `model`, reason | `codex-cli`; reason `codex command not found` when not ready |
+| `carder_state` | `provider`, `model`, reason | `codex-cli`; reason `codex command not found` when not ready; `provider` also names the owner of a limit pause (`resume_at`) |
 
 ## Values in memory
 
@@ -39,7 +39,7 @@ This feature adds no table, no column and no migration.
 | Kind | Type | When |
 |---|---|---|
 | limit | `carder.LimitError` | the message names a usage or rate limit |
-| `auth` | `carder.CallError` | the user is not signed in to Codex |
+| not ready | wraps `carder.ErrNotReady` | the user is not signed in to Codex |
 | `schema` | `carder.CallError` | the Codex command rejects the schema, or the schema is over the depth or node limit |
 | `version` | `carder.CallError` | the command does not know an option |
 | `provider` | `carder.CallError` | another error event |
@@ -48,6 +48,11 @@ This feature adds no table, no column and no migration.
 | `start` | `carder.CallError` | the command cannot start |
 | `model` | `carder.CallError` | `llm.model` is not a valid model name for Codex; no command starts |
 | `exit`, `timeout`, `empty` | `carder.CallError` | the same meaning as for `claude-cli` |
+
+A not-ready error from `Call` acts like a failed `Ready` check, for each provider. The card
+maker state becomes `not_ready` with the reason `sign in to Codex: run codex login`. The segments
+stay `pending` and use no attempt. The call gets an `llm_calls` row with the outcome `error` and no
+cost. The next pass tries again.
 
 The provider keeps only the first 64 KiB of stderr and discards the rest. The command continues
 to run. A request without a schema gives no schema file and no `--output-schema`.

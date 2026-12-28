@@ -296,6 +296,19 @@ func assertCallError(t *testing.T, err error, kind, msg string) {
 	}
 }
 
+// assertNotReady checks a not-ready error with the exact safe reason.
+//
+// @spec 043-codex-cli-provider/FR-012
+func assertNotReady(t *testing.T, err error, reason string) {
+	t.Helper()
+	if !errors.Is(err, carder.ErrNotReady) {
+		t.Fatalf("error = %v, want one that wraps carder.ErrNotReady", err)
+	}
+	if want := "provider not ready: " + reason; err.Error() != want {
+		t.Errorf("error = %q, want %q", err, want)
+	}
+}
+
 // The groups have a fixed order: limit, auth, schema, provider.
 //
 // @created-by T005
@@ -348,6 +361,10 @@ func TestMapEventErrorCall(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
+			if tt.kind == "auth" {
+				assertNotReady(t, mapEventError(tt.in), tt.msg)
+				return
+			}
 			assertCallError(t, mapEventError(tt.in), tt.kind, tt.msg)
 		})
 	}

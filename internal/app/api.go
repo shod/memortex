@@ -104,6 +104,8 @@ type apiControl struct {
 	inst brainsync.Instance
 	// wakeCards wakes the Runners that react to a new card (T018); nil in tests.
 	wakeCards func()
+	// wakeCarder wakes the card maker after a settings write; nil without a carder.
+	wakeCarder func()
 	// modHooks calls the card and note hooks of the modules (T024); nil when no module has one.
 	modHooks *exthost.Hooks
 	// quality is the quality Runner of POST /quality/rebuild (T020); nil in
@@ -257,7 +259,7 @@ func startAPI(ctx context.Context, cfg config.Config, logger *slog.Logger, hub *
 			Probe:        prober,
 			Status:       statusSource{cfg: cfg, addr: addr, started: ownStartTime(cfg), st: st, inst: ctl.inst, host: ctl.host, edition: ctl.edition},
 			Store:        st,
-			Settings:     ctl.settings,
+			Settings:     wakingSettings(ctl.settings, ctl.wakeCarder),
 			Syncer:       schedulerSyncer{sched: ctl.sched, st: st},
 			Pauser:       ctl.pause,
 			Stopper:      ctl.stopper,

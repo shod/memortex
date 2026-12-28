@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/shod/memortex/internal/api/apitest"
 	"github.com/shod/memortex/pkg/apiclient"
 	"github.com/shod/memortex/pkg/apiproto"
 )
@@ -836,4 +837,24 @@ func TestSettingsGroupsGolden(t *testing.T) {
 	}
 	mustContain(t, body, "2 settings differ from their defaults.")
 	golden(t, "settings-groups", body)
+}
+
+// TestSettingsOffersCodexProvider renders the settings page over the real API,
+// so the options come from the daemon's settings table and not from a fixture.
+//
+// @created-by T012
+// @spec FR-010
+func TestSettingsOffersCodexProvider(t *testing.T) {
+	daemon := apitest.Start(t, 0)
+	be := newAPIBackend(writeDiscovery(t, daemon.Addr, daemon.Token), func(string) string { return "" })
+	srv, client := newTestPanel(t, be)
+	login(t, srv, client)
+	status, body := getBody(t, srv, client, "/settings")
+	if status != http.StatusOK {
+		t.Fatalf("status = %d, want 200", status)
+	}
+
+	f := settingBlock(t, body, "llm.provider")
+	tagOf(t, f, `<select[^>]*name="llm.provider"[^>]*>`)
+	tagOf(t, f, `<option[^>]*value="codex-cli"[^>]*>`)
 }

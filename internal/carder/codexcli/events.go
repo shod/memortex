@@ -124,7 +124,8 @@ func (r *result) fail(msg string) {
 }
 
 // mapEventError turns the message of an error event into the error of the call:
-// a *carder.LimitError or a *carder.CallError. The order of the checks is fixed.
+// a *carder.LimitError, a *carder.CallError or, for a missing login, an error
+// that wraps carder.ErrNotReady. The order of the checks is fixed.
 //
 // @created-by T005
 // @modified-by T006
@@ -134,7 +135,7 @@ func mapEventError(msg string) error {
 	case carder.IsLimitText(msg) || (strings.Contains(lower, "try again in") && limitWords.MatchString(lower)):
 		return &carder.LimitError{RetryAt: time.Now().Add(limitRetry)}
 	case authWords.MatchString(lower):
-		return &carder.CallError{Kind: "auth", SafeMsg: authText}
+		return carder.NotReady(authText)
 	case containsAny(lower, "invalid schema", "invalid_json_schema"):
 		return &carder.CallError{Kind: "schema", SafeMsg: schemaText}
 	}

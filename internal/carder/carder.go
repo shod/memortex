@@ -37,7 +37,11 @@ type Carder struct {
 	done        chan struct{} // closed when the current Run returns; nil before the first Run
 	pausedUntil time.Time     // no provider call before this time; zero when not paused
 	loaded      bool          // the stored pause was read once
+	pausedBy    string        // provider whose limit set pausedUntil
 	notReadyKey string        // provider and reason of the last not_ready error record; empty when ready
+	// callNotReadyKey is notReadyKey for a not_ready error of Call. Ready does
+	// not see that state, so only an answered call clears it.
+	callNotReadyKey string
 }
 
 // Option changes a Carder built by New.
@@ -133,6 +137,14 @@ func (c *Carder) RunOnce(ctx context.Context) (bool, error) {
 	// is read first, so a not_ready state below cannot erase it (FR-013a).
 	c.loadPause(ctx)
 
+	// The provider is chosen again for every pass, so a change of llm.provider
+	// needs no restart (FR-020). It is chosen before any state is written, so a
+	// stored resume time always stands next to the provider that it belongs to.
+	if c.deps != nil {
+		c.provider = NewProvider(set.Provider, *c.deps)
+	}
+	c.dropOtherPause()
+
 	// The user pause wins over every other state: the user asked for it, so no
 	// budget, limit or not_ready state may replace paused_user (FR-021). It sits
 	// after loadPause, so a stored limit pause is read before this state is written.
@@ -141,9 +153,8 @@ func (c *Carder) RunOnce(ctx context.Context) (bool, error) {
 		return false, nil
 	}
 
-	// The provider is chosen again for every batch, so a change of llm.provider
-	// needs no restart (FR-020). A provider that is not ready gives the state
-	// not_ready and no batch (FR-017); the next pass checks it again.
+	// A provider that is not ready gives the state not_ready and no batch
+	// (FR-017); the next pass checks it again.
 	if !c.providerReady(ctx, set) {
 		return false, nil
 	}
@@ -176,7 +187,12 @@ func (c *Carder) RunOnce(ctx context.Context) (bool, error) {
 	}
 
 	c.setState(ctx, "working", set)
-	if err := c.processBatch(ctx, set, b); err != nil {
+	err = c.processBatch(ctx, set, b)
+	if errors.Is(err, errCallNotReady) {
+		// The batch is back in the queue: wait, do not call again at once.
+		return false, nil
+	}
+	if err != nil {
 		return true, err
 	}
 
@@ -227,23 +243,47 @@ func (c *Carder) Wake() {
 	}
 }
 
-// providerReady picks the provider for the next batch and checks it. When it is
+// dropOtherPause ends a limit pause of another provider than the selected one:
+// a usage limit belongs to the provider that reported it. The daily budget and
+// the user pause are not stored here, so they stay.
+//
+// @spec 043-codex-cli-provider/FR-010
+func (c *Carder) dropOtherPause() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.pausedBy != c.provider.Name() {
+		c.pausedUntil = time.Time{}
+	}
+}
+
+// providerReady checks the provider of the next batch. When it is
 // not ready it writes the state not_ready with the safe reason, logs one error
 // record for the same provider and reason, and returns false.
 //
 // @created-by T048
 // @spec FR-017, FR-020
 func (c *Carder) providerReady(ctx context.Context, set Settings) bool {
-	if c.deps != nil {
-		c.provider = NewProvider(set.Provider, *c.deps)
-	}
 	err := c.provider.Ready(ctx)
 	if err == nil {
 		c.notReadyKey = ""
 		return true
 	}
 
-	reason := notReadyReason(err)
+	key := c.setNotReady(ctx, set, notReadyReason(err))
+	if key != c.notReadyKey {
+		c.notReadyKey = key
+		c.logNotReady(err)
+	}
+
+	return false
+}
+
+// setNotReady writes the state not_ready with the safe reason. It returns the
+// key of the provider and the reason for the repeat guard of the error record.
+//
+// @created-by T048
+// @spec FR-017
+func (c *Carder) setNotReady(ctx context.Context, set Settings, reason string) string {
 	// A limit pause keeps its resume time in the not_ready state, so a later
 	// restart still waits for it (FR-013a).
 	var resume *time.Time
@@ -261,12 +301,13 @@ func (c *Carder) providerReady(ctx context.Context, set Settings) bool {
 		Model:     ModelName(c.provider, set.Model),
 		UpdatedAt: c.clock.Now(),
 	})
-	if key := c.provider.Name() + "|" + reason; key != c.notReadyKey {
-		c.notReadyKey = key
-		c.log.Error("carder: provider not ready", "provider", c.provider.Name(), "reason", reason)
-	}
 
-	return false
+	return c.provider.Name() + "|" + reason
+}
+
+// logNotReady writes the error record of a provider that is not ready.
+func (c *Carder) logNotReady(err error) {
+	c.log.Error("carder: provider not ready", "provider", c.provider.Name(), "reason", notReadyReason(err))
 }
 
 // loadPause reads the stored carder_state once. A paused_limit state with a
@@ -296,6 +337,7 @@ func (c *Carder) loadPause(ctx context.Context) {
 	if limitState && s.ResumeAt != nil && s.ResumeAt.After(c.clock.Now()) {
 		c.mu.Lock()
 		c.pausedUntil = *s.ResumeAt
+		c.pausedBy = s.Provider
 		c.mu.Unlock()
 	}
 }
