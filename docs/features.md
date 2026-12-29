@@ -34,7 +34,7 @@ The daemon fills the memory on its own. You do not write notes, and the agent do
 | Markdown source | Ready | User guide: [`markdown-source.md`](markdown-source.md). Reads `*.md` and `*.txt` files of local folders or git repositories (FR-85). A file is one segment; a long file is split by `##` headings. It watches with `fsnotify` and also runs a full check on a timer. An unchanged file spends no LLM call. A moved file keeps its card. Frontmatter becomes card fields without an LLM. A bad file gives a counter and a warning. |
 | Stale cards | Ready | A deleted file keeps its cards, marked stale. Stale cards rank lower (`search.stale_pct`). `search --no-stale` leaves them out. |
 | Due items | Ready | User guide: [`due-items.md`](due-items.md). Notes with a `next_action_date` in the past, today or soon, and tracked notes that nobody changed for a long time. `memortex due`, the MCP tool `list_due` and the `due:` line in `status`. No LLM call. |
-| Other sources | Planned | Git and Spec Kit files, Gmail, Notion, Codex, Cursor. |
+| Other sources | Planned | Git and Spec Kit files, Gmail, Notion, Cursor. |
 
 ## 2. Secret masking
 
@@ -53,12 +53,12 @@ A card is one topic or episode. It is not one session.
 |---|---|---|
 | Card format | Ready | Title, summary, keywords, likely questions, atoms (facts, decisions, errors, fixes, commands), entities, importance and a link to the source. |
 | Card types | Ready | `note`, `decision`, `task`, `error_fix`, `howto`, `person`, `idea`, `run`. |
-| Two LLM providers | Ready | `claude-cli` (runs `claude -p`, a subscription is enough) and `anthropic-api` (a cheap model, needs `ANTHROPIC_API_KEY`). You can change the provider without a restart. |
+| Three LLM providers | Ready | `claude-cli` (runs `claude -p`, a subscription is enough), `anthropic-api` (a cheap model, needs `ANTHROPIC_API_KEY`) and `codex-cli` (runs `codex exec` with your Codex login). Select one with `llm.provider`. A change applies from the next card call, without a restart. |
 | Validation and retry | Ready | The daemon accepts only an answer that matches the JSON schema. An invalid answer gets one retry. Then the backoff is 15 min, 1 h, 6 h, and the final status is `failed` after 4 attempts. |
 | Daily budget | Ready | Limits on the number of cards and on the cost per day. At the limit, the daemon pauses until midnight. |
 | Cost accounting | Ready | Each card records its model, prompt version, tokens and cost. |
 | No repeated cost | Ready | Unchanged text is not sent to the LLM again (`content_hash`). |
-| Limit handling | Ready | A subscription or API limit (429, 529) pauses the worker until the reset time. |
+| Limit handling | Ready | A subscription or API limit pauses the worker until the reset time. The pause belongs to the provider that reported the limit. |
 | Entities and links | Ready | Cards share entities (tech, person, topic, org, file). The daemon links related cards without an LLM. |
 | Contradictions | Ready | A cheap LLM finds cards that replace (`supersedes`) or contradict (`conflicts`) each other. This has its own daily budget. You can reject a wrong link with `reject-link`. |
 
@@ -284,7 +284,7 @@ Details: [`installation.md`](installation.md) and [`mcp-setup.md`](mcp-setup.md)
 
 ## 17. Planned
 
-- More sources: git and Spec Kit, Gmail and Notion, Codex and Cursor.
+- More sources: git and Spec Kit, Gmail and Notion, Cursor.
 - MCP over HTTP with a token.
 - A graph view of cards and entities in the panel.
 - Linux autostart and the macOS tray.

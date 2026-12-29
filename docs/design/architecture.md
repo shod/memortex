@@ -39,7 +39,7 @@ sync every 15 minutes; weight half-life of 120 days; top 8 cards in about 0.1 s.
 | Masking | `pkg/redact` | secrets → `[REDACTED:type]` before the write to the database |
 | Collectors | `internal/collector/*` | incremental read of the sources → `items` + `segments` ([Claude Code spec](spec-collector-claude-code.md), [Codex dialect](#codex-collector-and-the-dialect-seam)) |
 | Queue | `internal/queue` | batches of segments, daily budget, backoff |
-| Carder (card builder) | `internal/carder` | one worker: takes a batch from the queue, calls the LLM through a provider (`internal/carder/claudecli` or `internal/carder/anthropicapi`), validates and masks the answer, writes the cards ([`card-prompt.md`](card-prompt.md), [`card.schema.json`](card.schema.json)) |
+| Carder (card builder) | `internal/carder` | one worker: takes a batch from the queue, calls the LLM through a provider (`internal/carder/claudecli`, `internal/carder/anthropicapi` or `internal/carder/codexcli`), validates and masks the answer, writes the cards ([`card-prompt.md`](card-prompt.md), [`card.schema.json`](card.schema.json)) |
 | MCP server | `internal/mcpserver` | fourteen tools: `search`, `get_card`, `recent`, `about_me`, `get_project_summary`, `search_context`, `find_similar_features`, `get_decisions`, `record_outcome`, `record_note`, `rate_card`, `list_due`, `explain_scope`, `list_sources` (a module can add tools, [section](#extension-api-and-modules)); only `record_outcome`, `record_note` and `rate_card` write, and they write through the local API ([section](#agent-work-outcomes-and-mcp-failures), [feedback section](#card-quality-and-feedback)) |
 | Card quality | `internal/quality`, `internal/app/quality.go` | thin cards, near-duplicate groups, validation and masking of card feedback; the `qualityRunner` of the daemon rebuilds the marks; no I/O of its own ([section below](#card-quality-and-feedback), [spec](../../specs/028-card-quality-feedback/spec.md)) |
 | Work outcomes | `internal/outcome` | validation, masking, hash and build of the feature outcome cards; `Recorder` writes them through `internal/store` |
@@ -137,7 +137,8 @@ The package `internal/carder` makes cards from batches of segments. Details: `sp
   retry with the error text (FR-008). (5) The answer and the error text are masked. (6) One transaction writes
   the cards, entities, auto links and `llm_calls` rows.
 - **Providers.** The interface `carder.Provider`: `Name`, `Ready`, `Call`. The name is read from the setting
-  `llm.provider` again for each batch, so a provider change needs no restart (FR-020).
+  `llm.provider` again for each batch, so a provider change needs no restart (FR-020). A settings write of an
+  `llm.*` or `budget.*` key wakes the worker, so the change applies from the next card call.
   The provider factories are registered by `internal/app`: the package `carder` cannot import the providers.
   - `claude-cli` (`internal/carder/claudecli`): the `claude` command from `PATH`, a call on the subscription. The flags are in
     [`card-prompt.md`](card-prompt.md) §3. No API key is needed.
@@ -145,12 +146,18 @@ The package `internal/carder` makes cards from batches of segments. Details: `sp
     `github.com/anthropics/anthropic-sdk-go/v2`. The key comes only from the variable `ANTHROPIC_API_KEY`
     (it goes to the header `X-Api-Key`). The alias `haiku` becomes `claude-haiku-5-5`, other values
     go to the API as they are. The cost is calculated from the tokens and the prices `llm.price_*_usd_per_mtok`.
+  - `codex-cli` (`internal/carder/codexcli`): the `codex` command from `PATH`, a call with the user's Codex login.
+    The call contract is in [`card-prompt.md`](card-prompt.md) §3. The cost is an estimate from the tokens and the
+    same prices. A model that is not a Codex model is recorded as `codex-default`.
   - A subscription or API limit (429, 529) gives `LimitError`. The batch returns without an attempt, the carder
     sets a pause until the reset time (1 hour by default). The SDK does not retry a 429 answer by itself.
+    The pause belongs to the provider that reported the limit: after a change of `llm.provider` it does not hold.
 - **State.** One row of the table `carder_state`: `idle`, `working`, `paused_budget`, `paused_limit`,
-  `paused_user`, `not_ready`, `stopped`. The state `not_ready` means the provider is not ready (no `claude` command or no key):
+  `paused_user`, `not_ready`, `stopped`. The state `not_ready` means the provider is not ready (no `claude` or `codex`
+  command, no key or no Codex login):
   batches are not taken, the reason is safe, one `error` entry goes to the log per pair "provider + reason",
-  and the check repeats on each pass. The state `stopped` means the carder run ended with an error: the
+  and the check repeats on each pass. A provider can also report "not ready" during a call (for example, no Codex
+  login). Then the batch goes back to the queue without an attempt. The state `stopped` means the carder run ended with an error: the
   daemon keeps running, the reason is redacted and cut to 200 characters, and a daemon restart starts the
   carder again. `memortex status` reads this row ([contract](../../specs/005-card-generation/contracts/status-output.md)).
 - **Budget.** The table `llm_calls` keeps one row for each call (cards, skip, invalid answer,
@@ -489,6 +496,7 @@ These features are done, plus the MCP extension (018), card quality (028), scope
 - 003: secret masking (`pkg/redact`);
 - 004: Claude Code collector (`internal/collector/claudecode`, `internal/queue`);
 - 005: card generation (`internal/carder`, `internal/carder/claudecli`, `internal/carder/anthropicapi`);
+- 043: the `codex-cli` provider (`internal/carder/codexcli`);
 - 006: MCP server (`internal/mcpserver`, `internal/collector/profile`);
 - 018: agent tools and work outcomes (`internal/mcpserver`, `internal/outcome`, `POST /outcomes`, `POST /mcp/failures`);
 - 007: local API (`internal/api`, `pkg/apiproto`, `internal/app/api.go`, `internal/app/pause.go`);

@@ -66,17 +66,33 @@ about one project only.
 
 | Data | Goes to | When |
 |---|---|---|
-| Masked text segments of sessions and Markdown files | The LLM provider that you configure | When the daemon makes a card |
+| Masked text segments of sessions and Markdown files | The LLM provider that you select | When the daemon makes a card |
 | Finished cards | A sync folder that you configure | Only when you set `[sync] dir`. Off by default |
 
 Search makes no network request and no LLM call.
 
 - Secret masking runs before the text reaches the LLM. The LLM never gets the original text.
-- The default provider `claude-cli` uses your own Claude login. Your Claude Code sessions were
-  already sent to this provider when you had them, so no new party gets this text.
-- Codex sessions are different: their text goes to Anthropic, which did not have it before. Turn
-  the Codex collector off if this is a problem.
 - There is no local LLM provider yet. Cards always need a remote model.
+
+You select one of three providers with the setting `llm.provider`. The default is `claude-cli`.
+
+| Provider | What it needs | Where the masked text goes |
+|---|---|---|
+| `claude-cli` | The `claude` command, signed in with your Claude login | Anthropic |
+| `anthropic-api` | An Anthropic API key in the `ANTHROPIC_API_KEY` variable | Anthropic |
+| `codex-cli` | The `codex` command, signed in with your Codex (ChatGPT) login | OpenAI, through Codex |
+
+The collectors decide what memortex reads. The provider decides where the masked text goes.
+The provider also gets the text of cards when memortex checks if two cards contradict each other.
+
+- With `claude-cli` or `anthropic-api`, the text of your Claude Code sessions goes to Anthropic,
+  which already had it if you use Claude Code with Anthropic. The text of your Codex sessions also
+  goes to Anthropic, which did not have it before.
+- With `codex-cli`, memortex sends nothing to Anthropic. The text of your Codex sessions goes to
+  OpenAI, which already had it if you use Codex with your ChatGPT login. The text of your Claude
+  Code sessions goes to OpenAI, which did not have it before.
+- Markdown files go to the provider that you select.
+- If this is a problem for one agent, turn its collector off before the daemon makes cards.
 
 ### Start small: documents only
 
@@ -113,7 +129,7 @@ Ready config files for this and other setups are in
 Claude Code (~/.claude/projects) and Codex (~/.codex/sessions) session files
         │  collector: incremental read, split into dialogs and runs
         ▼
-   secret masking ──► queue ──► cheap LLM (claude -p or Anthropic API) ──► cards
+   secret masking ──► queue ──► cheap LLM (claude -p, codex exec, API) ──► cards
                                                                             │
                                 SQLite + FTS5 (one local file) ◄────────────┘
                                          │
@@ -169,10 +185,61 @@ Other agents and details: [`docs/mcp-setup.md`](https://github.com/shod/memortex
 
 ### LLM for cards
 
-The default provider is `claude-cli`. It runs `claude -p` with the `haiku` model, so a Claude
-subscription is enough. The other provider is `anthropic-api`, which needs an API key.
-Change the provider, the model and the daily limits in the panel settings or through the
-local API (`/settings`).
+There are three providers:
+
+- `claude-cli` (default) runs `claude -p` with the `haiku` model, so a Claude subscription is
+  enough.
+- `anthropic-api` calls the Anthropic API. It needs an API key.
+- `codex-cli` runs `codex exec` with your own Codex login. It is tested with
+  `codex-cli 0.180.0-alpha.5.1`.
+
+Change the provider, the model and the daily limits in the panel settings or with
+`PATCH /settings` on the local API. A change applies from the next card call. You do not restart
+the daemon.
+
+`memortex doctor --llm` tests the selected provider with one small call. Before the first start of
+the daemon, the command tests the default provider. The daily card limit and the daily money limit
+work with every provider.
+
+#### The `codex-cli` provider
+
+Sign in before you select it: run `codex login`.
+
+**Model.** The setting `llm.model` is `haiku` by default. For `codex-cli`, these values mean the
+default model of Codex: `haiku`, `sonnet`, `opus` and names that start with
+`claude`. memortex records this model as `codex-default`. It passes another valid name to Codex
+with `-m`.
+
+**Cost.** Codex reports tokens, not money. memortex records the tokens and an estimate of the
+cost. The estimate uses `llm.price_in_usd_per_mtok` and `llm.price_out_usd_per_mtok`. Their
+defaults (0.10 and 0.50 USD per million tokens) are set for the Haiku model, not for Codex models.
+So the money in `memortex status` is an estimate, and you can change the prices. With a ChatGPT
+subscription, a call uses the limits of your plan.
+
+**Errors.** In these cases, the text segments wait in the queue. memortex does not mark them as
+failed.
+
+- No `codex` command: the status is `not_ready — codex command not found`.
+- Not signed in: the status is `not_ready — sign in to Codex: run codex login`.
+- Usage limit: the queue pauses for this provider. If you select another provider, the queue
+  continues at once.
+
+**Limits of the call.** memortex runs Codex with these restrictions:
+
+- A read-only sandbox, no web search and no subagents.
+- Codex saves no session (`--ephemeral`) and reads no memories.
+- Your Codex `config.toml` and execution policy (`.rules`) files are not loaded.
+- A reduced environment. memortex removes the variables of Claude and memortex and the variables
+  that look like secrets of other tools. Proxy variables stay, also with a password in the address.
+  `OPENAI_*` and `CODEX_*` variables stay, unless the value is a URL with a password.
+
+> **Warning:** a read-only sandbox does not stop the model from reading local files. Secret
+> masking of the input and these options are layers of protection, not a guarantee. Text that the
+> model reads from a local file goes to OpenAI.
+
+**Platforms.** The Codex command line is checked with real calls of `codex.exe` on Windows. The
+provider also supports the npm script `codex.cmd`; this path is checked with a test script only.
+A real Codex call is not yet verified on macOS or Linux.
 
 ## MCP tools
 
@@ -248,8 +315,9 @@ memortex does not do everything yet. Know these limits before you depend on it.
 - **Sources:** only Claude Code sessions, Codex sessions and Markdown folders. Other agents and
   tools are not collected yet.
 - **MCP transport:** the MCP server uses stdio only. There is no HTTP transport.
-- **LLM for cards:** cards need the `claude` CLI (a Claude subscription) or an Anthropic API key.
-  Search itself makes no LLM calls. There is no local LLM provider.
+- **LLM for cards:** cards need one of three: the `claude` CLI (a Claude subscription), an
+  Anthropic API key or the `codex` CLI (a Codex login). Search itself makes no LLM calls. There is
+  no local LLM provider.
 - **No filter by project at collection:** a session collector is on or off for all projects. You
   cannot skip the sessions of one project. Search can filter by project.
 - **No graph view:** you cannot see the cards as a graph.

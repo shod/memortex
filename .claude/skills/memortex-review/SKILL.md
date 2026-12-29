@@ -65,7 +65,8 @@ for the coding agent.
   (config → daemon or app → store → API or status).
 - A new config key or limit has a test that fails when the caller does not use it.
 - Tests do not start real external programs or LLMs. Daemon tests set
-  `MEMORTEX_TEST_CLAUDE_COMMAND`.
+  `MEMORTEX_TEST_CLAUDE_COMMAND` and `MEMORTEX_TEST_CODEX_COMMAND` to a missing command,
+  or to a fake command built from `testdata/`. A test never starts the real `claude` or `codex`.
 - Tests do not use a fixed port. They listen on `127.0.0.1:0`.
 - Date tests set the time zone explicitly.
 - Speed tests use `MEMORTEX_PERF_SLACK`; a change does not raise a limit in the test.

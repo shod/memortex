@@ -1,7 +1,8 @@
 # Contract: the Codex command call
 
 The provider `codex-cli` depends on this behavior of the `codex` command. A test fixture exists
-for each row of the output table. Checked with `codex-cli 0.180`.
+for each row of the output table. Checked with
+`codex-cli 0.180.0-alpha.5.1`.
 
 ## Input
 

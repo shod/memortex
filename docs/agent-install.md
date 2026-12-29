@@ -13,10 +13,11 @@ The user decides which data memortex reads. Do not choose a profile for the user
 | What does it read? | Claude Code sessions in `~/.claude/projects`, Codex sessions in `~/.codex/sessions`, and the Markdown folders that the config names. Nothing else. |
 | Can a source be turned off? | Yes. Each session collector has a switch in `[collectors]`. |
 | Can one project be skipped? | No. A session collector reads the sessions of all projects in its folder. |
-| What leaves the machine? | Masked text segments go to the LLM provider to make cards. Cards go to a sync folder only if `[sync] dir` is set. |
-| Which LLM provider? | The default is `claude-cli`: the `claude` command with the user's own Claude login. The other provider is `anthropic-api`. There is no local provider. |
+| What leaves the machine? | Masked text segments go to the LLM provider to make cards. The provider also gets the text of cards when memortex checks them for contradictions. Cards go to a sync folder only if `[sync] dir` is set. |
+| Which LLM provider? | One of three; there is no local provider. `claude-cli` (default) needs the `claude` command with the user's Claude login; the masked text goes to Anthropic. `anthropic-api` needs an Anthropic API key in `ANTHROPIC_API_KEY`; the text goes to Anthropic. `codex-cli` needs the `codex` command with the user's Codex (ChatGPT) login; the text goes to OpenAI through Codex. |
+| What can the Codex call do? | With `codex-cli`: a read-only sandbox, no web search, no subagents, no saved session and a reduced environment. A read-only sandbox does not stop the model from reading local files. Text that the model reads from a local file goes to OpenAI. |
 | Are secrets masked? | Yes, before the text reaches the database, the LLM, a log or an export. |
-| What does it cost? | The default daily limits are 300 cards and $1.00. Search makes no LLM call. |
+| What does it cost? | The default daily limits are 300 cards and $1.00. With `codex-cli`, the money is an estimate, and a call uses the limits of the user's plan. Search makes no LLM call. |
 | Which network ports? | The local API and the panel listen on `127.0.0.1` only. |
 | How mature is it? | Before 1.0, one maintainer. macOS is a preview. The binaries are not code-signed. |
 
@@ -32,7 +33,25 @@ Ask these questions before you install anything.
    memory?
 2. Do the Codex sessions on this machine have private talks that must stay out of the memory?
 3. Is there a folder of project documents (Markdown files) to add?
-4. Is the `claude` command installed and signed in? Cards need it, or an Anthropic API key.
+4. Which login do you have for the cards: Claude, Codex (ChatGPT) or an Anthropic API key? Which
+   one must memortex use?
+
+The answer to question 4 selects the provider. It also selects the company that gets the text:
+
+| Login | Provider | Where the masked text goes |
+|---|---|---|
+| Claude | `claude-cli` (default) | Anthropic |
+| Anthropic API key | `anthropic-api` | Anthropic |
+| Codex (ChatGPT) | `codex-cli` | OpenAI, through Codex |
+
+Tell the user these facts before they answer:
+
+- The collectors decide what memortex reads. The provider decides where the masked text goes.
+- With `claude-cli` or `anthropic-api`, the text of Codex sessions goes to Anthropic, unless the
+  Codex collector is off.
+- With `codex-cli`, memortex sends nothing to Anthropic. The text of Claude Code sessions goes to
+  OpenAI, unless the Claude Code collector is off.
+- Markdown files go to the selected provider.
 
 ## 2. Choose a profile
 
@@ -42,7 +61,12 @@ Ask these questions before you install anything.
 | Claude Code has only work, Codex has private talks or is not used | [`claude-code-only.toml`](https://github.com/shod/memortex/blob/main/examples/config/claude-code-only.toml) |
 | No private talks in either agent | [`full.toml`](https://github.com/shod/memortex/blob/main/examples/config/full.toml) |
 
-Tell the user which profile you chose and what it reads. Continue after the user agrees.
+No profile is for Codex only. If the user wants memortex to read Codex sessions and no Claude Code
+sessions, use `full.toml` and set `claude_code = false` in step 4. With `codex-cli`, only this
+Codex data and the documents then go to OpenAI.
+
+Tell the user which profile you chose, what it reads and which provider gets the text. Continue
+after the user agrees.
 
 ## 3. Install the programs
 
@@ -80,11 +104,78 @@ sessions of each collector that is on.
 4. If the profile has a `[[markdown.sources]]` block, set `path` to the document folder of the
    user. Use an absolute path. Remove the block if the user has no document folder.
 
+Warning: the daemon starts with `claude-cli`. If the `claude` command is installed, the daemon can
+send text to Anthropic before you select another provider.
+
+5. If the user chose `codex-cli`, hold the sources back for the first start:
+   1. Save a copy of the config file as `config.full.toml` in the same folder.
+   2. Set `claude_code = false` and `codex = false` in `[collectors]`.
+   3. Remove each `[[markdown.sources]]` block.
+6. If the user chose `anthropic-api`, ask the user to set `ANTHROPIC_API_KEY` in the environment of
+   the daemon before the start. Do not ask for the key, and do not write it into a file.
+
 ## 5. Start the daemon
 
 1. Start the daemon: `memortex run`. The command runs until it is stopped, so start it in its own
    terminal or as a background process.
-2. On Windows, ask the user before you turn on autostart: `memortex install-autostart`.
+2. If the user chose `codex-cli` or `anthropic-api`, select the provider now. See
+   [Select the LLM provider](#select-the-llm-provider).
+3. On Windows, ask the user before you turn on autostart: `memortex install-autostart`.
+
+### Select the LLM provider
+
+Skip this part if the user chose `claude-cli`.
+
+Until you select the provider, the daemon uses `claude-cli`. For `codex-cli`, you held the sources
+back in section 4. So the daemon has no session or document text to send. A change of the provider
+applies from the next card call, with no restart.
+
+Warning: set only the provider that the user chose in question 4.
+
+1. For `codex-cli`, if the user is not signed in to Codex, ask the user to run `codex login` in
+   their own terminal. The login is interactive. Do not handle the credentials.
+2. Set the provider through the local API. The command reads the API token from the file
+   `api.token` in the config folder. Do not print the token. For `anthropic-api`, replace
+   `codex-cli` in the command. If the config file sets `api_port`, replace `47821`.
+
+   macOS and Linux:
+
+   ```sh
+   curl -sS -X PATCH http://127.0.0.1:47821/settings \
+     -H "Authorization: Bearer $(cat ~/.config/memortex/api.token)" \
+     -d '{"llm.provider": "codex-cli"}'
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   $token = (Get-Content "$env:APPDATA\memortex\api.token" -Raw).Trim()
+   Invoke-RestMethod -Method Patch -Uri http://127.0.0.1:47821/settings `
+     -Headers @{ Authorization = "Bearer $token" } `
+     -ContentType 'application/json' -Body '{"llm.provider": "codex-cli"}'
+   ```
+
+   If `XDG_CONFIG_HOME` or `MEMORTEX_CONFIG` is set, use the folder of the config file that
+   `memortex status` shows in `config_path`.
+
+   The user can also select the provider in the settings page of the panel (`memortex-panel`).
+3. Run `memortex status`. For `codex-cli`, the `provider:` line must be the line below. If the line
+   names another provider, stop: do not do step 6, and tell the user.
+
+   ```text
+   provider:            codex-cli / codex-default
+   ```
+
+4. Read the `carder:` line. `not_ready — codex command not found` means that the daemon does not
+   find the `codex` command.
+5. Run `memortex doctor --llm`. It makes one small call to the selected provider. The call uses the
+   limits of the user's plan or costs a small amount of money. If the output contains
+   `sign in to Codex`, do step 1 and run this command again.
+6. If you held the sources back in section 4, turn them on now:
+   1. Run `memortex stop`.
+   2. Copy `config.full.toml` over `config.toml`. This restores the file that you wrote in section 4.
+   3. Delete `config.full.toml`.
+   4. Start the daemon again: `memortex run`.
 
 ## 6. Check the sources
 
@@ -164,6 +255,7 @@ Examples of what this gives: [`use-cases.md`](https://github.com/shod/memortex/b
 ## Do not do these things without a yes from the user
 
 - Do not turn on a session collector that the profile turns off.
+- Do not change `llm.provider`. It decides which company gets the text. Question 4 asks for it.
 - Do not set `[sync] dir`. It writes cards to a shared folder.
 - Do not raise the daily limits.
 - Do not replace a config file that is already there.

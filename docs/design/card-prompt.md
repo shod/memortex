@@ -205,7 +205,22 @@ JSON that matches `card.schema.json`:
   - The key comes only from the `ANTHROPIC_API_KEY` variable, in the `X-Api-Key` header. The key is never written anywhere.
   - A 429 or 529 answer is a limit: pause until `Retry-After` (1 hour if there is no header). The SDK does not retry 429 by itself.
   - The API does not return the price. The cost is computed from the tokens and the settings `llm.price_in_usd_per_mtok` and `llm.price_out_usd_per_mtok`.
-- In both cases the daemon **validates** the answer against the schema. Invalid: 1 retry with the validation error text. Invalid again: all segments of the batch get `status='failed'`, `last_error`, `attempts+1` and `next_attempt_at` with backoff (15 min, 1 h, 6 h after the 1st, 2nd and 3rd attempt; after the 4th, `NULL` and no retry).
+- **Through Codex (`codex exec`)** (`codex-cli`): works with the user's Codex login. The daemon runs the `codex` command from `PATH` in the LLM folder:
+
+  ```text
+  codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules
+    --sandbox read-only --web-search disabled --no-read-memories --no-subagents
+    [--output-schema <schema file>] [-m <model>] [<system prompt>]
+  ```
+
+  - The input goes through stdin. The system prompt is the last argument. The time limit is `llm.timeout_s`.
+  - For a `.cmd` or `.bat` command on Windows, there is no prompt argument. The system prompt goes on stdin, before a `<stdin>` block with the input.
+  - The schema file holds a strict copy of the schema: each optional key becomes required and can be `null`. The daemon removes these `null` keys from the answer.
+  - The answer is JSON event lines. The answer text is in the last `agent_message` item, and the tokens are in the `usage` of `turn.completed`. An `error` or `turn.failed` event fails the call: it can be a limit, a missing login or another error.
+  - The command gets a reduced environment: the daemon removes the variables of Claude and memortex and the variables that look like secrets. The full rule is in the [command contract](../../specs/043-codex-cli-provider/contracts/codex-command.md).
+  - `-m` is present only for a Codex model. `haiku`, `sonnet`, `opus` and names that start with `claude` mean the default model of the login, recorded as `codex-default`. An invalid model name fails the call, and no command starts.
+  - Codex does not report money. The cost is an estimate from the tokens and the settings `llm.price_in_usd_per_mtok` and `llm.price_out_usd_per_mtok`.
+- In all cases the daemon **validates** the answer against the schema. Invalid: 1 retry with the validation error text. Invalid again: all segments of the batch get `status='failed'`, `last_error`, `attempts+1` and `next_attempt_at` with backoff (15 min, 1 h, 6 h after the 1st, 2nd and 3rd attempt; after the 4th, `NULL` and no retry).
 
 ---
 

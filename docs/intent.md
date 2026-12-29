@@ -1,6 +1,6 @@
 # Intent: memortex — a second brain for AI agents
 
-> Version: 0.6 · Updated: 2026-12-10 · Owner: Oleg Shmyk
+> Version: 0.7 · Updated: 2026-12-29 · Owner: Oleg Shmyk
 > Layer: constitution → **intent** → PRD → specs. Specs reference the IDs below.
 
 ## Why
@@ -89,7 +89,8 @@ install and use alone.
   `CGO_ENABLED=0`; the data folder follows XDG. Autostart on Linux is not supported yet.
 - Data is stored locally. Only requests to the chosen LLM provider and to the connected sources leave the machine.
 - AI-first development: agents write the code from Spec Kit specifications; the human is the architect and the reviewer.
-- Personal budget: a cheap model or a Claude Max subscription (`claude -p`) for cards.
+- Personal budget: cards use a cheap model through an API, or a subscription that the user already
+  has (Claude through `claude -p`, or Codex through `codex exec`).
 - Personal mode is first-class: every team feature is optional and off until a bundle is configured.
 
 ## Related documents
@@ -106,3 +107,4 @@ install and use alone.
 - 2026-11-27 0.5 — OOS-7 narrowed to actions in outside systems; process workflows and cases get their own intent (moved to the Enterprise area in 0.6)
 - 2026-11-26 0.4 — team contour: second audience (a small team with shared files); G-6 (personal never leaks to the team level), G-7 (team specifics live in a settings bundle); SC-8, SC-9; OOS-1 narrowed to a cloud service, a shared server and a shared live database; OOS-7 (actions and workflows); new section "Open source and Enterprise"; new constraint (personal mode is first-class)
 - 2026-12-10 0.6 — section "Open source and Enterprise": process workflows and cases are the first Enterprise module, and Enterprise parts plug in through the extension API; OOS-7 and the related documents no longer point to a separate workflows intent
+- 2026-12-29 0.7 — the budget constraint also allows a Codex subscription for cards (feature 043)
