@@ -104,39 +104,69 @@ sessions of each collector that is on.
 4. If the profile has a `[[markdown.sources]]` block, set `path` to the document folder of the
    user. Use an absolute path. Remove the block if the user has no document folder.
 
-Warning: the daemon starts with `claude-cli`. If the `claude` command is installed, the daemon can
-send text to Anthropic before you select another provider.
-
-5. If the user chose `codex-cli`, hold the sources back for the first start:
-   1. Save a copy of the config file as `config.full.toml` in the same folder.
-   2. Set `claude_code = false` and `codex = false` in `[collectors]`.
-   3. Remove each `[[markdown.sources]]` block.
-6. If the user chose `anthropic-api`, ask the user to set `ANTHROPIC_API_KEY` in the environment of
-   the daemon before the start. Do not ask for the key, and do not write it into a file.
-
-## 5. Start the daemon
-
-1. Start the daemon: `memortex run`. The command runs until it is stopped, so start it in its own
-   terminal or as a background process.
-2. If the user chose `codex-cli` or `anthropic-api`, select the provider now. See
-   [Select the LLM provider](#select-the-llm-provider).
-3. On Windows, ask the user before you turn on autostart: `memortex install-autostart`.
-
-### Select the LLM provider
-
-Skip this part if the user chose `claude-cli`.
-
-Until you select the provider, the daemon uses `claude-cli`. For `codex-cli`, you held the sources
-back in section 4. So the daemon has no session or document text to send. A change of the provider
-applies from the next card call, with no restart.
+Warning: do step 5 before the first start. Without the `[llm] provider` key, a new daemon uses
+`claude-cli`. If the `claude` command is installed, the daemon can send text to Anthropic.
 
 Warning: set only the provider that the user chose in question 4.
 
+5. Set the provider. Add these lines at the end of the config file. Replace `codex-cli` with the
+   provider from the table in question 4.
+
+   ```toml
+   [llm]
+   provider = "codex-cli"
+   ```
+
+   The key is optional. It accepts `claude-cli`, `anthropic-api` and `codex-cli`. A wrong value
+   stops the start with an error. The key selects only the provider. The model and the limits stay
+   in the settings.
+6. If the user chose `anthropic-api`, ask the user to set `ANTHROPIC_API_KEY` in the environment of
+   the daemon before the start. Do not ask for the key, and do not write it into a file.
+
+The daemon applies the key at the start, before it reads a source or makes a card. So the first card
+call already goes to the selected provider.
+
+## 5. Start the daemon
+
 1. For `codex-cli`, if the user is not signed in to Codex, ask the user to run `codex login` in
    their own terminal. The login is interactive. Do not handle the credentials.
-2. Set the provider through the local API. The command reads the API token from the file
-   `api.token` in the config folder. Do not print the token. For `anthropic-api`, replace
-   `codex-cli` in the command. If the config file sets `api_port`, replace `47821`.
+2. Start the daemon: `memortex run`. The command runs until it is stopped, so start it in its own
+   terminal or as a background process.
+3. Run `memortex status`. The `provider:` line must name the provider that the user chose. For
+   `codex-cli`, the line must be the line below.
+
+   ```text
+   provider:            codex-cli / codex-default
+   ```
+
+   If the line names another provider, run `memortex stop`. Do not continue, and tell the user.
+4. Read the `carder:` line. `not_ready — codex command not found` means that the daemon does not
+   find the `codex` command.
+5. Run `memortex doctor --llm`. It tests the provider that the next daemon start will use, also
+   before the first start. It makes one small call to this provider. The call uses the limits of the
+   user's plan or costs a small amount of money. If the database exists but cannot be read, the
+   check fails and tests no provider. For a database of another schema version, the message is
+   `the database has another schema version; the llm check did not run`. Then start the daemon one
+   time and run this command again. If the output contains `sign in to Codex`, do step 1 and run
+   this command again.
+6. On Windows, ask the user before you turn on autostart: `memortex install-autostart`.
+
+### Change the provider later
+
+Use this part only to change the provider of a daemon that runs. For a new install, use the config
+key in section 4.
+
+The daemon applies the config key one time for each new value. A change through the panel or
+`PATCH /settings` stays in force after a restart. It stays until someone changes the key in the
+config file to another value, or removes the key.
+
+Warning: the daemon can already have sent collected text to the earlier provider.
+
+Warning: set only the provider that the user chose. Ask question 4 again.
+
+1. Set the provider through the local API. The command reads the API token from the file
+   `api.token` in the config folder. Do not print the token. Replace `codex-cli` in the command with
+   the new provider. If the config file sets `api_port`, replace `47821`.
 
    macOS and Linux:
 
@@ -159,23 +189,8 @@ Warning: set only the provider that the user chose in question 4.
    `memortex status` shows in `config_path`.
 
    The user can also select the provider in the settings page of the panel (`memortex-panel`).
-3. Run `memortex status`. For `codex-cli`, the `provider:` line must be the line below. If the line
-   names another provider, stop: do not do step 6, and tell the user.
-
-   ```text
-   provider:            codex-cli / codex-default
-   ```
-
-4. Read the `carder:` line. `not_ready — codex command not found` means that the daemon does not
-   find the `codex` command.
-5. Run `memortex doctor --llm`. It makes one small call to the selected provider. The call uses the
-   limits of the user's plan or costs a small amount of money. If the output contains
-   `sign in to Codex`, do step 1 and run this command again.
-6. If you held the sources back in section 4, turn them on now:
-   1. Run `memortex stop`.
-   2. Copy `config.full.toml` over `config.toml`. This restores the file that you wrote in section 4.
-   3. Delete `config.full.toml`.
-   4. Start the daemon again: `memortex run`.
+2. Run `memortex status`. Check the `provider:` line. The change applies from the next card call,
+   with no restart.
 
 ## 6. Check the sources
 
@@ -260,6 +275,7 @@ Examples of what this gives: [`use-cases.md`](https://github.com/shod/memortex/b
 
 - Do not turn on a session collector that the profile turns off.
 - Do not change `llm.provider`. It decides which company gets the text. Question 4 asks for it.
+  This rule includes the config key `[llm] provider`. Set the key only to the answer of question 4.
 - Do not set `[sync] dir`. It writes cards to a shared folder.
 - Do not raise the daily limits.
 - Do not replace a config file that is already there.

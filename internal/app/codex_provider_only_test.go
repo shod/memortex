@@ -3,7 +3,9 @@ package app
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"io"
+	"log"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -12,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shod/memortex/internal/carder"
 	"github.com/shod/memortex/internal/config"
 	"github.com/shod/memortex/internal/doctor"
 	"github.com/shod/memortex/internal/perfslack"
@@ -240,9 +243,11 @@ func setDailyMoneyLimit(t *testing.T, cfg config.Config, usd string) {
 }
 
 // TestDoctorLLMBeforeFirstStartTestsDefaultProvider checks that without a
-// database `doctor --llm` tests the default provider, claude-cli.
+// database and without the config key `doctor --llm` tests the default
+// provider, claude-cli, and creates no database.
 //
 // @created-by T020
+// @modified-by T003
 // @spec FR-013
 func TestDoctorLLMBeforeFirstStartTestsDefaultProvider(t *testing.T) {
 	cfg, _, record := newCodexDaemon(t, "ok.jsonl")
@@ -252,7 +257,221 @@ func TestDoctorLLMBeforeFirstStartTestsDefaultProvider(t *testing.T) {
 	if res.Status != doctor.StatusFail || !strings.Contains(res.Message, "provider claude-cli is not ready") {
 		t.Errorf("result = %v %q, want a claude-cli failure", res.Status, res.Message)
 	}
+	assertCodexNotStarted(t, record)
+	if _, err := os.Stat(config.StorePath(cfg.DataDir)); !os.IsNotExist(err) {
+		t.Errorf("doctor created the database (stat error %v)", err)
+	}
+}
+
+// TestDoctorLLMBeforeFirstStartUsesDefaultModel checks that without a database
+// the request names the model that the first daemon start stores.
+//
+// @created-by T003
+func TestDoctorLLMBeforeFirstStartUsesDefaultModel(t *testing.T) {
+	cfg := config.Config{DataDir: shortTempDir(t)}
+	f := &fakeDoctorProvider{}
+	// A broken read also gives haiku, but it logs a warning.
+	warnings := captureDefaultLog(t)
+
+	res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv},
+		func(config.Config) carder.Provider { return f }, true)
+
+	if res.Status != doctor.StatusOK || f.req.Model != "haiku" {
+		t.Errorf("result = %v %q, model = %q, want ok and haiku", res.Status, res.Message, f.req.Model)
+	}
+	if strings.Contains(warnings.String(), "carder setting") {
+		t.Errorf("the settings were not read from a new database:\n%s", warnings.String())
+	}
+}
+
+// captureDefaultLog sends the default logger to a buffer until the test ends.
+//
+// @created-by T003
+func captureDefaultLog(t *testing.T) *bytes.Buffer {
+	t.Helper()
+	old, out, flags := slog.Default(), log.Writer(), log.Flags()
+	t.Cleanup(func() {
+		slog.SetDefault(old)
+		log.SetOutput(out)
+		log.SetFlags(flags)
+	})
+	buf := &bytes.Buffer{}
+	slog.SetDefault(slog.New(slog.NewTextHandler(buf, nil)))
+
+	return buf
+}
+
+// TestDoctorLLMBeforeFirstStartUsesConfigKey checks that without a database
+// the config key selects the tested provider.
+//
+// @created-by T003
+func TestDoctorLLMBeforeFirstStartUsesConfigKey(t *testing.T) {
+	cfg, _, record := newCodexDaemon(t, "ok.jsonl")
+	cfg.LLMProvider = "codex-cli"
+
+	res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv}, nil, true)
+
+	if res.Status != doctor.StatusOK {
+		t.Errorf("result = %v %q, want ok", res.Status, res.Message)
+	}
+	if _, err := os.Stat(filepath.Join(record, "args.json")); err != nil {
+		t.Errorf("the codex command was not started: %v", err)
+	}
+	if _, err := os.Stat(config.StorePath(cfg.DataDir)); !os.IsNotExist(err) {
+		t.Errorf("doctor created the database (stat error %v)", err)
+	}
+}
+
+// TestDoctorLLMPendingConfigKeyWinsOverStoredProvider checks that a config
+// value that the next start applies is the tested provider, and that doctor
+// writes nothing.
+//
+// @created-by T003
+func TestDoctorLLMPendingConfigKeyWinsOverStoredProvider(t *testing.T) {
+	for name, marker := range map[string]string{"no marker": "", "another marker": "anthropic-api"} {
+		t.Run(name, func(t *testing.T) {
+			cfg, _, record := newCodexDaemon(t, "ok.jsonl")
+			cfg.LLMProvider = "codex-cli"
+			withStore(t, cfg, func(st *store.Store) {
+				if marker == "" {
+					return
+				}
+				if err := st.SetSetting(t.Context(), providerMarkerKey, marker); err != nil {
+					t.Fatalf("set marker: %v", err)
+				}
+			})
+
+			res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv}, nil, true)
+
+			if res.Status != doctor.StatusOK {
+				t.Errorf("result = %v %q, want ok", res.Status, res.Message)
+			}
+			if _, err := os.Stat(filepath.Join(record, "args.json")); err != nil {
+				t.Errorf("the codex command was not started: %v", err)
+			}
+			assertProviderSettings(t, cfg, "claude-cli", marker)
+		})
+	}
+}
+
+// TestDoctorLLMAppliedConfigKeyKeepsStoredProvider checks that after the
+// daemon applied the config value, a later stored choice is the tested one.
+//
+// @created-by T003
+func TestDoctorLLMAppliedConfigKeyKeepsStoredProvider(t *testing.T) {
+	cfg, _, record := newCodexDaemon(t, "ok.jsonl")
+	cfg.LLMProvider = "codex-cli"
+	withStore(t, cfg, func(st *store.Store) {
+		if err := st.SetSetting(t.Context(), providerMarkerKey, "codex-cli"); err != nil {
+			t.Fatalf("set marker: %v", err)
+		}
+	})
+
+	res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv}, nil, true)
+
+	if res.Status != doctor.StatusFail || !strings.Contains(res.Message, "provider claude-cli is not ready") {
+		t.Errorf("result = %v %q, want a claude-cli failure", res.Status, res.Message)
+	}
+	assertCodexNotStarted(t, record)
+}
+
+// TestDoctorLLMUnreadableDatabaseTestsNoProvider checks that a database file
+// that cannot be read fails the check, and that no provider command starts.
+//
+// @created-by T003
+func TestDoctorLLMUnreadableDatabaseTestsNoProvider(t *testing.T) {
+	for _, key := range []string{"", "codex-cli"} {
+		t.Run("config key "+key, func(t *testing.T) {
+			cfg, _, record := newCodexDaemon(t, "ok.jsonl")
+			_, claudeRecord := recordFakeClaude(t)
+			cfg.LLMProvider = key
+			content := []byte(strings.Repeat("this is not a database ", 100))
+			if err := os.WriteFile(config.StorePath(cfg.DataDir), content, 0o600); err != nil {
+				t.Fatalf("write database file: %v", err)
+			}
+
+			res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv}, nil, true)
+
+			assertLLMCheckNotRun(t, res, "cannot read the settings database; the llm check did not run",
+				errDoctorSettings.Hint)
+			assertCodexNotStarted(t, record)
+			entries, err := os.ReadDir(claudeRecord)
+			if err != nil || len(entries) != 0 {
+				t.Errorf("the claude command was started (%d record files, err %v)", len(entries), err)
+			}
+			got, err := os.ReadFile(config.StorePath(cfg.DataDir))
+			if err != nil || !bytes.Equal(got, content) {
+				t.Errorf("doctor changed the database file (read error %v)", err)
+			}
+		})
+	}
+}
+
+// assertLLMCheckNotRun checks a failure that stopped the check before a
+// provider call: the fixed text and hint, without the words of a failed call.
+//
+// @created-by T003
+func assertLLMCheckNotRun(t *testing.T, res doctor.Result, message, hint string) {
+	t.Helper()
+	if res.Status != doctor.StatusFail || res.Message != message || res.Hint != hint {
+		t.Errorf("result = %v %q (hint %q), want fail %q (hint %q)", res.Status, res.Message, res.Hint, message, hint)
+	}
+	if strings.Contains(res.Hint, "credentials") {
+		t.Errorf("hint = %q, want no hint about credentials", res.Hint)
+	}
+}
+
+// TestDoctorLLMOtherSchemaVersionTestsNoProvider checks that a database of an
+// older or a newer schema version fails the check with the next step, that no
+// provider command starts and that the file does not change.
+//
+// @created-by T003
+func TestDoctorLLMOtherSchemaVersionTestsNoProvider(t *testing.T) {
+	for name, pragma := range map[string]string{
+		"older": `PRAGMA user_version = 1`,
+		"newer": `PRAGMA user_version = 9999`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			cfg, _, record := newCodexDaemon(t, "ok.jsonl")
+			_, claudeRecord := recordFakeClaude(t)
+			cfg.LLMProvider = "codex-cli"
+			withStore(t, cfg, func(*store.Store) {})
+			db, err := sql.Open("sqlite", rawStoreDSN(config.StorePath(cfg.DataDir)))
+			if err != nil {
+				t.Fatalf("open database: %v", err)
+			}
+			_, err = db.ExecContext(t.Context(), pragma)
+			if closeErr := db.Close(); err != nil || closeErr != nil {
+				t.Fatalf("set user_version: %v, close: %v", err, closeErr)
+			}
+			content, err := os.ReadFile(config.StorePath(cfg.DataDir))
+			if err != nil {
+				t.Fatalf("read database: %v", err)
+			}
+
+			res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv}, nil, true)
+
+			assertLLMCheckNotRun(t, res, "the database has another schema version; the llm check did not run",
+				errDoctorSchema.Hint)
+			if !strings.Contains(res.Hint, "start the daemon one time with this program") {
+				t.Errorf("hint = %q, want the next step", res.Hint)
+			}
+			assertCodexNotStarted(t, record)
+			assertClaudeNotStarted(t, claudeRecord)
+			got, err := os.ReadFile(config.StorePath(cfg.DataDir))
+			if err != nil || !bytes.Equal(got, content) {
+				t.Errorf("doctor changed the database file (read error %v)", err)
+			}
+		})
+	}
+}
+
+// assertCodexNotStarted fails when the fake codex command recorded a start.
+//
+// @created-by T003
+func assertCodexNotStarted(t *testing.T, record string) {
+	t.Helper()
 	if _, err := os.Stat(filepath.Join(record, "args.json")); !os.IsNotExist(err) {
-		t.Errorf("the codex command was started before the first start (stat error %v)", err)
+		t.Errorf("the codex command was started (stat error %v)", err)
 	}
 }

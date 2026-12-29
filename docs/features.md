@@ -53,7 +53,7 @@ A card is one topic or episode. It is not one session.
 |---|---|---|
 | Card format | Ready | Title, summary, keywords, likely questions, atoms (facts, decisions, errors, fixes, commands), entities, importance and a link to the source. |
 | Card types | Ready | `note`, `decision`, `task`, `error_fix`, `howto`, `person`, `idea`, `run`. |
-| Three LLM providers | Ready | `claude-cli` (runs `claude -p`, a subscription is enough), `anthropic-api` (a cheap model, needs `ANTHROPIC_API_KEY`) and `codex-cli` (runs `codex exec` with your Codex login). Select one with `llm.provider`. A change applies from the next card call, without a restart. |
+| Three LLM providers | Ready | `claude-cli` (runs `claude -p`, a subscription is enough), `anthropic-api` (a cheap model, needs `ANTHROPIC_API_KEY`) and `codex-cli` (runs `codex exec` with your Codex login). Select one with `llm.provider`. A change applies from the next card call, without a restart. The config key `[llm] provider` can also select the provider, also before the first start. |
 | Validation and retry | Ready | The daemon accepts only an answer that matches the JSON schema. An invalid answer gets one retry. Then the backoff is 15 min, 1 h, 6 h, and the final status is `failed` after 4 attempts. |
 | Daily budget | Ready | Limits on the number of cards and on the cost per day. At the limit, the daemon pauses until midnight. |
 | Cost accounting | Ready | Each card records its model, prompt version, tokens and cost. |

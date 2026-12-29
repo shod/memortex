@@ -47,6 +47,17 @@
 # Scope that MCP tools use when the client sends none: "personal", "team" or "all". Default: "all".
 # default_scope = "all"
 
+# [llm]
+# LLM provider that makes the cards: "claude-cli", "anthropic-api" or "codex-cli".
+# The daemon applies each new value one time at the start. A later change in the panel or
+# the API stays until you change or remove this value. Without the key, a new database uses
+# "claude-cli".
+# If you remove the key, start the daemon and add it again, the daemon applies it again.
+# The first time that the key appears on an existing install, it replaces an earlier choice
+# from the panel. So if you remove the "#" below, "claude-cli" replaces that choice.
+# After a change of the key, check the "provider:" line of "memortex status".
+# provider = "claude-cli"
+
 # [collectors]
 # Switch of each agent session collector. false turns the collector off: it reads no
 # session files and makes no cards from waiting segments. Stored data stays.

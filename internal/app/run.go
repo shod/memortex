@@ -365,6 +365,7 @@ func runDaemon(ctx context.Context, cfg config.Config, stderr io.Writer) int {
 // @modified-by T017
 // @modified-by T031
 // @modified-by T003
+// @modified-by T002
 // @spec FR-018
 // @spec 042-agent-collector-switch/FR-007
 func runDaemonWith(ctx context.Context, cfg config.Config, stderr io.Writer, hooks *runHooks) int {
@@ -485,6 +486,19 @@ func runDaemonWith(ctx context.Context, cfg config.Config, stderr io.Writer, hoo
 			return earlyStop()
 		}
 		return code
+	}
+
+	// A new value of the config key [llm] provider is stored before a collector, the
+	// carder or the contradiction check starts. A failure stops the start: the daemon
+	// must not run with another provider than the config names.
+	if err := applyConfigProvider(ctx, st, cfg.LLMProvider, logger); err != nil {
+		_ = st.Close()
+		if ctx.Err() != nil {
+			return earlyStop()
+		}
+		logger.Error("start failed", "error", err.Error())
+		fail(stderr, err)
+		return ExitFailure
 	}
 
 	// The default registry holds the claude_code collector; sources of unknown

@@ -75,6 +75,8 @@ Search makes no network request and no LLM call.
 - There is no local LLM provider yet. Cards always need a remote model.
 
 You select one of three providers with the setting `llm.provider`. The default is `claude-cli`.
+To use another provider from the first card call, set the [config key](#llm-for-cards) before the
+first start.
 
 | Provider | What it needs | Where the masked text goes |
 |---|---|---|
@@ -197,13 +199,50 @@ Change the provider, the model and the daily limits in the panel settings or wit
 `PATCH /settings` on the local API. A change applies from the next card call. You do not restart
 the daemon.
 
-`memortex doctor --llm` tests the selected provider with one small call. Before the first start of
-the daemon, the command tests the default provider. The daily card limit and the daily money limit
-work with every provider.
+The daily card limit and the daily money limit work with every provider.
+
+#### The config key for the provider
+
+You can also set the provider in `config.toml`:
+
+```toml
+[llm]
+provider = "codex-cli"
+```
+
+- The key is optional. It accepts `claude-cli`, `anthropic-api` and `codex-cli`. A wrong value
+  stops the start with an error.
+- Without the key nothing changes: a new database uses `claude-cli`.
+- The daemon applies the key at the start, before it reads a source or makes a card. It applies
+  each new value of the key one time. It also applies the key when the stored provider is missing
+  or not allowed.
+- If you set the key before the first start, the first card call already goes to this provider.
+- A later change through the panel or `PATCH /settings` stays in force after a restart. It stays
+  until someone changes the key in the config file to another value, or removes the key.
+- If you remove the key, start the daemon and add the key again, the daemon applies it again.
+- The first time that the key appears on an existing install, it replaces an earlier choice from
+  the panel.
+- After you change the key, run `memortex status` and check the `provider:` line.
+- The key selects only the provider. The model and the limits stay in the settings.
+
+#### Test the provider
+
+`memortex doctor --llm` makes one small call. It tests the provider that the next daemon start will
+use, also before the first start. Without a database, this is the provider from the config key, then
+the default.
+
+If the database file exists but cannot be opened or read, the check fails and tests no provider.
+The message is `cannot read the settings database; the llm check did not run`.
+
+A database of another schema version gives the message
+`the database has another schema version; the llm check did not run`. This happens after an update,
+before the new daemon started. Start the daemon one time, then run the check again.
 
 #### The `codex-cli` provider
 
-Sign in before you select it: run `codex login`.
+Sign in before you select it: run `codex login`. To use it from the first card call, set
+`provider = "codex-cli"` in the [config file](#the-config-key-for-the-provider) before the first
+start.
 
 **Model.** The setting `llm.model` is `haiku` by default. For `codex-cli`, these values mean the
 default model of Codex: `haiku`, `sonnet`, `opus` and names that start with

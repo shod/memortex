@@ -108,6 +108,10 @@ type File struct {
 	// @created-by T004
 	// @spec FR-011
 	MCPProfiles map[string]MCPProfile
+	// LLMProvider is llm.provider as written; "" means the key is not set.
+	//
+	// @created-by T001
+	LLMProvider string
 	// SyncDir is sync.dir as written; "" means the exchange is off.
 	//
 	// @created-by T013
@@ -246,6 +250,11 @@ type Config struct {
 	// @created-by T003
 	// @spec FR-011
 	MCPProfiles map[string]MCPProfile
+	// LLMProvider is llm.provider: "claude-cli", "anthropic-api" or
+	// "codex-cli"; empty means the key is not set. It has no default here.
+	//
+	// @created-by T001
+	LLMProvider string
 	// SyncDir is sync.dir: the exchange folder; empty means the exchange is
 	// off.
 	//
@@ -417,6 +426,7 @@ type rawFile struct {
 	Markdown        *rawMarkdown `toml:"markdown"` // @created-by T007
 	Due             *rawDue      `toml:"due"`      // @created-by T004
 	MCP             *rawMCP      `toml:"mcp"`      // @created-by T004
+	LLM             *rawLLM      `toml:"llm"`      // @created-by T001
 	// Collectors is the [collectors] table. It has no toml tag on purpose:
 	// go-toml matches the key "collectors" by field name, an unknown key in a
 	// free map does not stop the load, and the template key test lists only
@@ -450,6 +460,49 @@ type MCPProfile struct {
 	MaxScope     string
 	DefaultScope string
 	Problem      string
+}
+
+// rawLLM is the [llm] table.
+//
+// @created-by T001
+type rawLLM struct {
+	Provider *string `toml:"provider"`
+}
+
+// llmProviders names the allowed values of llm.provider in error texts. The list
+// must stay equal to the values of the setting llm.provider in ReadSettings
+// (internal/carder/settings.go); the config package does not import carder.
+//
+// @created-by T001
+const llmProviders = "claude-cli, anthropic-api or codex-cli"
+
+// ValidLLMProvider reports whether v is an allowed value of llm.provider.
+//
+// @created-by T001
+func ValidLLMProvider(v string) bool {
+	switch v {
+	case "claude-cli", "anthropic-api", "codex-cli":
+		return true
+	}
+
+	return false
+}
+
+// applyLLMKeys checks the [llm] table and copies it to f.
+//
+// @created-by T001
+func applyLLMKeys(path string, data []byte, raw *rawLLM, f *File) error {
+	if raw == nil || raw.Provider == nil {
+		return nil
+	}
+	v := *raw.Provider
+	if !ValidLLMProvider(v) {
+		line, col := tableKeyPosition(data, "llm", "provider")
+		return &Error{Path: path, Line: line, Column: col, Msg: fmt.Sprintf("llm.provider: must be %s, got %q", llmProviders, v)}
+	}
+	f.LLMProvider = v
+
+	return nil
 }
 
 // rawBundle is the [bundle] table.
@@ -544,13 +597,18 @@ func legacyTables(raw rawFile) map[string]map[string]any {
 // decodeError maps a go-toml error to an *Error with its position.
 //
 // @created-by T009
+// @modified-by T001
 // @spec FR-009
 func decodeError(path string, err error) error {
 	var strict *toml.StrictMissingError
 	if errors.As(err, &strict) && len(strict.Errors) > 0 {
 		de := strict.Errors[0]
 		line, col := de.Position()
-		return &Error{Path: path, Line: line, Column: col, Msg: "unknown key " + strings.Join(de.Key(), ".")}
+		msg := "unknown key " + strings.Join(de.Key(), ".")
+		if key := de.Key(); len(key) > 1 && key[0] == "llm" {
+			msg += " (the only key in [llm] is provider: " + llmProviders + ")"
+		}
+		return &Error{Path: path, Line: line, Column: col, Msg: msg}
 	}
 	var de *toml.DecodeError
 	if errors.As(err, &de) {
@@ -568,6 +626,7 @@ func decodeError(path string, err error) error {
 //
 // @created-by T009
 // @modified-by T003
+// @modified-by T001
 // @spec FR-009
 func validate(path string, data []byte, raw rawFile) (File, error) {
 	fail := func(key, problem string) error {
@@ -647,6 +706,9 @@ func validate(path string, data []byte, raw rawFile) (File, error) {
 		}
 	}
 	if err := applyScopeKeys(path, data, raw, &f); err != nil {
+		return File{}, err
+	}
+	if err := applyLLMKeys(path, data, raw.LLM, &f); err != nil {
 		return File{}, err
 	}
 	f.markdown = newMarkdownFile(data, raw.Markdown)
@@ -891,6 +953,7 @@ func validLevel(s string) bool {
 // @modified-by T012
 // @modified-by T007
 // @modified-by T003
+// @modified-by T001
 // @spec FR-009
 // @spec FR-010
 func Resolve(flags Overrides, env func(string) string, goos, home string) (Config, error) {
@@ -960,6 +1023,7 @@ func Resolve(flags Overrides, env func(string) string, goos, home string) (Confi
 	cfg.InstanceMode = firstSet(file.InstanceMode, instanceModeNormal)
 	cfg.MCPDefaultScope = firstSet(file.MCPDefaultScope, scopeAll)
 	cfg.MCPProfiles = file.MCPProfiles
+	cfg.LLMProvider = file.LLMProvider
 	cfg.InstanceName = file.InstanceName
 	if cfg.InstanceName == "" {
 		cfg.InstanceName = defaultInstanceName()

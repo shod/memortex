@@ -207,26 +207,25 @@ Windows developer setup (git hooks, Spec Kit, checks): [`setup.md`](https://gith
 
 ## First start
 
-> **Warning:** the daemon starts with `claude-cli`. If the `claude` command is installed, the daemon
-> sends text to Anthropic until you select another provider. To start with another provider, turn
-> the collectors off in the config file for the first start, set `llm.provider` in the panel
-> settings, then turn the collectors on and restart the daemon.
+> **Warning:** to use another provider than `claude-cli`, set it before the first start. Without the
+> `[llm] provider` key, a new daemon uses `claude-cli`. If the `claude` command is installed, the
+> daemon then sends text to Anthropic.
 >
 > The config file does not exist before the first start. Create it at the path in the table below,
-> with these lines:
+> with these lines. Replace `codex-cli` with your provider (`anthropic-api` or `codex-cli`):
 >
 > ```toml
-> [collectors]
-> claude_code = false
-> codex = false
+> [llm]
+> provider = "codex-cli"
 > ```
 >
-> A change of the provider applies from the next card call, without a restart.
+> The first card call then goes to this provider. To change the provider later, read
+> [LLM for cards](https://github.com/shod/memortex/blob/main/README.md#llm-for-cards).
 
 1. Start the daemon: `memortex run`. On the first start, the daemon creates the database. It also
    creates the config file with comments, if the file does not exist. With the default config, it
-   then reads the Claude Code and Codex history and makes cards with the default provider
-   `claude-cli`.
+   then reads the Claude Code and Codex history and makes cards with the selected provider. The
+   default is `claude-cli`.
 2. In a second terminal, check the state: `memortex status`.
 3. Connect the MCP server to your agent: [`mcp-setup.md`](https://github.com/shod/memortex/blob/main/docs/mcp-setup.md).
 4. Optional, Windows only: turn on autostart at login with `memortex install-autostart`.
@@ -349,7 +348,7 @@ runs. Check it with `memortex status`.
    `Quality:` line.
 2. For `claude-cli`, run `claude --version`. The command must work in the same terminal as the
    daemon. For `codex-cli`, run `codex --version` there.
-3. Run `memortex doctor --llm`. It tests the selected provider with one small call. The call uses
+3. Run `memortex doctor --llm`. It tests the provider that the next daemon start will use. It makes one small call. The call uses
    the limits of your plan or costs a small amount of money.
 4. Read the log in the `logs/` folder of the data folder.
 

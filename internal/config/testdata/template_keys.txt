@@ -10,6 +10,7 @@ export.obsidian_dir
 instance.name
 instance.mode
 mcp.default_scope
+llm.provider
 sync.dir
 sync.import_projects
 sync.import_namespaces
