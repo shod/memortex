@@ -39,10 +39,56 @@ that allows approvals.
 immediately rejects approval requests"). With the read-only sandbox a command cannot write. A check
 call with an input that asked for a new file and a shell command wrote no file, ran no command
 item and returned a normal answer. `--ignore-user-config` does not load the user's `config.toml`,
-so the user's MCP servers and instructions are not used; the login still works.
+so the MCP servers and the instructions from that file are not used; the login still works. It does
+not stop the load of the global `AGENTS.md` (see below).
 
 **Alternatives considered**: A separate `CODEX_HOME` for the daemon: rejected, because the login
 lives in `CODEX_HOME` and the user would have to sign in twice.
+
+### Global AGENTS.md (checked 2026-12-29)
+
+**Result**: Codex loads the global `AGENTS.md` of the user (`CODEX_HOME/AGENTS.md`) in a card
+call. The file held the line `Start each card title with the word MARKER-7F3A.`, and the card title
+started with `MARKER-7F3A`. So FR-008 is not met for this file. `--ignore-user-config` skips only
+`config.toml`. `--ignore-rules` skips only the execution policy `.rules` files.
+
+**Tried, with no effect**:
+
+- `-c project_doc_max_bytes=0`.
+- `-c 'project_doc_fallback_filenames=[]'`. The help text marks `-c` as "Deprecated. Override a
+  legacy configuration key".
+
+`codex exec --help` and `codex features list` of this version show no option and no feature flag
+that turns the file off.
+
+**Not tried, on purpose**: a private `CODEX_HOME` with a copy of the login file. A token refresh
+would then write to the copy, and the real login of the user can become invalid.
+
+**Effect**:
+
+- The file is the user's own file on the user's own machine.
+- Codex adds its text to each card call. This uses more tokens.
+- Its text goes to OpenAI. OpenAI also gets it in the normal Codex sessions of the user.
+- Instructions in the file can change the form or the content of cards.
+- The file does not give write access or network access. The sandbox options still apply.
+- A project `AGENTS.md` is not in play: the call runs in the LLM work folder of memortex
+  (`config.LLMWorkDir(dataDir)`), and this folder has no `AGENTS.md`.
+
+**Mitigation**: the provider puts a fixed guard text in front of the system prompt of each call
+(see the [command contract](contracts/codex-command.md)). The text tells the model to ignore
+instructions from `AGENTS.md`, memories, skills and plugins. It lowers the risk and is not
+reliable. The shared card prompt and `prompt_version` do not change.
+
+Result of the real check (quickstart.md, check 7b): the guard text worked in 1 of 2 card calls.
+The sample is small.
+
+**Conclusion**: keep the guard text. It costs about 60 tokens per call and helps in part. The real
+fix needs a Codex option, or another way to start Codex without the file.
+
+**Follow-up**: open an issue. Ideas for the issue:
+
+- A `doctor` warning when the provider is `codex-cli` and `CODEX_HOME/AGENTS.md` exists.
+- A check of a later Codex version for an option that turns the file off.
 
 ## R3. No session file, and the collector skip (FR-009)
 
@@ -227,6 +273,11 @@ call does not need it.
 
 **Limit**: The read-only sandbox does not stop file reads. The model can read the auth file in
 `CODEX_HOME`, `.env` files and SSH keys. So the reduced environment is one layer only.
+
+**Observation (2026-12-29, Windows, `codex-cli 0.180.0-alpha.5.1`)**: a prompt asked the model to
+read a local file with a shell command, Codex rejected each of the 4 `command_execution` items
+(`Rejected("approval request failed")`), and the file content did not appear in the output; this is
+one observation, not a guarantee for other systems or versions.
 
 **Alternative**: An allow list was rejected. It can break Codex installs, proxies and
 certificates, which depend on variables that the daemon cannot know.

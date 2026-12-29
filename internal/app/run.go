@@ -173,8 +173,9 @@ type runHooks struct {
 	//
 	// @created-by T029
 	afterStart func(sched *scheduler.Scheduler, st *store.Store)
-	// provider is a test-only carder provider (nil = claude-cli, as in
-	// production), so a test can run the carder with a fake.
+	// provider is a test-only carder provider (nil = the provider of the
+	// llm.provider setting, as in production), so a test can run the carder
+	// with a fake.
 	provider carder.Provider
 	// claudeCommand is the test-only command of the claude-cli provider
 	// ("" = claude from PATH), MEMORTEX_TEST_CLAUDE_COMMAND.

@@ -124,9 +124,9 @@ requirement and its data destination.
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T020 Compare `specs/043-codex-cli-provider/quickstart.md`, `contracts/` and the changed documents with the tests: each described behavior has a test. Add a missing test or correct the document. Check that no file outside tests names a provider list with only two values (`grep -rn "claude-cli" --include=*.go --include=*.md . | grep -v codex-cli` and read each hit)
-- [ ] T021 Run `mise run check`. Correct each finding without a lint or architecture exception
-- [ ] T022 Manual check 5 of `specs/043-codex-cli-provider/quickstart.md` with the real Codex command: a daemon with its own data folder and ports, collectors off, one Markdown file, provider `codex-cli`; one card appears, `memortex doctor --llm` passes, and `~/.codex/sessions` has no new session file. Write the result (date, Codex version, tokens of the call) at the end of `quickstart.md`
+- [x] T020 Compare `specs/043-codex-cli-provider/quickstart.md`, `contracts/` and the changed documents with the tests: each described behavior has a test. Add a missing test or correct the document. Check that no file outside tests names a provider list with only two values (`grep -rn "claude-cli" --include=*.go --include=*.md . | grep -v codex-cli` and read each hit)
+- [x] T021 Run `mise run check`. Correct each finding without a lint or architecture exception
+- [x] T022 Manual check 5 of `specs/043-codex-cli-provider/quickstart.md` with the real Codex command: a daemon with its own data folder and ports, collectors off, one Markdown file, provider `codex-cli`; one card appears, `memortex doctor --llm` passes, and `~/.codex/sessions` has no new session file. Write the result (date, Codex version, tokens of the call) at the end of `quickstart.md`
 
 ---
 

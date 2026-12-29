@@ -229,6 +229,15 @@ failed.
 - A read-only sandbox, no web search and no subagents.
 - Codex saves no session (`--ephemeral`) and reads no memories.
 - Your Codex `config.toml` and execution policy (`.rules`) files are not loaded.
+- Codex still loads your global `AGENTS.md` file (`~/.codex/AGENTS.md`), if the file exists. The
+  tested Codex version has no option to turn this off.
+  - The install guide for agents adds a memortex block to this file.
+  - The text of the file goes to OpenAI with each card call, without secret masking. It uses
+    tokens of your plan.
+  - Instructions in the file can change the cards.
+  - memortex adds a guard text that tells the model to ignore such files. In our check with the
+    tested version, the model still followed the file in 1 of 2 calls. So do not rely on the text.
+  - If your `AGENTS.md` has instructions that must not change the cards, use another provider.
 - A reduced environment. memortex removes the variables of Claude and memortex and the variables
   that look like secrets of other tools. Proxy variables stay, also with a password in the address.
   `OPENAI_*` and `CODEX_*` variables stay, unless the value is a URL with a password.
@@ -237,9 +246,9 @@ failed.
 > masking of the input and these options are layers of protection, not a guarantee. Text that the
 > model reads from a local file goes to OpenAI.
 
-**Platforms.** The Codex command line is checked with real calls of `codex.exe` on Windows. The
-provider also supports the npm script `codex.cmd`; this path is checked with a test script only.
-A real Codex call is not yet verified on macOS or Linux.
+**Platforms.** The provider made real card calls through `codex.exe` on Windows (one daemon run,
+2026-12-29). The provider also supports the npm script `codex.cmd`; this path is checked with a
+test script only. A real call is not yet verified on macOS or Linux.
 
 ## MCP tools
 

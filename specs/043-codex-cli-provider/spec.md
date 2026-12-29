@@ -186,6 +186,15 @@ profile or a step for a Codex user.
 - **FR-017**: The existing providers `claude-cli` and `anthropic-api` MUST work as before. An
   install that does not select `codex-cli` MUST see no change in behavior.
 
+### Known gaps
+
+- FR-008 (and User Story 3, acceptance scenario 4) is met for `config.toml`, rules files, memories
+  and saved sessions. It is NOT met for the global `AGENTS.md` of Codex, which a card call loads.
+  See [research R2](research.md#global-agentsmd-checked-2026-12-29).
+  - Status: documented limit; not yet accepted by the product owner.
+  - Mitigation: guard text; in the manual check it worked in 1 of 2 calls (research R2).
+  - Follow-up: issue: to be opened with the pull request.
+
 ### Key Entities
 
 - **Card provider**: The way the daemon calls an LLM to make a card. It has a setting value, a

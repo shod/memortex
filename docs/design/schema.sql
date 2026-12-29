@@ -182,7 +182,7 @@ CREATE TABLE cards (
     pinned          INTEGER NOT NULL DEFAULT 0, -- a pinned card does not age ("who am I", key decisions)
     occurred_at     TEXT NOT NULL,              -- copy of items.occurred_at for freshness without a JOIN
     -- origin and cost
-    model           TEXT,                       -- claude-haiku-…, claude -p
+    model           TEXT,                       -- claude-haiku-…, claude -p, codex-default
     prompt_version  INTEGER NOT NULL DEFAULT 1, -- the prompt changed → the cards can be rebuilt
     tokens_in       INTEGER NOT NULL DEFAULT 0,
     tokens_out      INTEGER NOT NULL DEFAULT 0,
@@ -321,7 +321,7 @@ CREATE TABLE llm_calls (
     item_id        INTEGER REFERENCES items(id) ON DELETE SET NULL,
     part           INTEGER NOT NULL DEFAULT 0,  -- part of a large segment; 0 = the whole segment
     attempt        INTEGER NOT NULL,   -- 1 = first request, 2 = retry with the validation error
-    provider       TEXT NOT NULL,      -- claude-cli | anthropic-api
+    provider       TEXT NOT NULL,      -- claude-cli | anthropic-api | codex-cli
     model          TEXT NOT NULL,
     prompt_version INTEGER NOT NULL,
     outcome        TEXT NOT NULL CHECK (outcome IN ('cards', 'skip', 'invalid', 'error', 'limit')),

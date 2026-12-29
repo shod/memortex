@@ -15,7 +15,7 @@ The user decides which data memortex reads. Do not choose a profile for the user
 | Can one project be skipped? | No. A session collector reads the sessions of all projects in its folder. |
 | What leaves the machine? | Masked text segments go to the LLM provider to make cards. The provider also gets the text of cards when memortex checks them for contradictions. Cards go to a sync folder only if `[sync] dir` is set. |
 | Which LLM provider? | One of three; there is no local provider. `claude-cli` (default) needs the `claude` command with the user's Claude login; the masked text goes to Anthropic. `anthropic-api` needs an Anthropic API key in `ANTHROPIC_API_KEY`; the text goes to Anthropic. `codex-cli` needs the `codex` command with the user's Codex (ChatGPT) login; the text goes to OpenAI through Codex. |
-| What can the Codex call do? | With `codex-cli`: a read-only sandbox, no web search, no subagents, no saved session and a reduced environment. A read-only sandbox does not stop the model from reading local files. Text that the model reads from a local file goes to OpenAI. |
+| What can the Codex call do? | With `codex-cli`: a read-only sandbox, no web search, no subagents, no saved session and a reduced environment. A read-only sandbox does not stop the model from reading local files. Text that the model reads from a local file goes to OpenAI. Codex still loads the user's global `AGENTS.md` (`~/.codex/AGENTS.md`) if the file exists. Its text goes to OpenAI with each card call, without masking, and uses tokens. Its instructions can change the cards. A guard text tells the model to ignore the file. It is not reliable: the model still followed the file in 1 of 2 calls in our check. |
 | Are secrets masked? | Yes, before the text reaches the database, the LLM, a log or an export. |
 | What does it cost? | The default daily limits are 300 cards and $1.00. With `codex-cli`, the money is an estimate, and a call uses the limits of the user's plan. Search makes no LLM call. |
 | Which network ports? | The local API and the panel listen on `127.0.0.1` only. |
@@ -217,6 +217,10 @@ An agent with the MCP server connected does not always search the memory. A shor
 instruction file of the agent makes the search a habit.
 
 Warning: ask the user before you change an instruction file.
+
+Warning: with `codex-cli`, each card call loads `~/.codex/AGENTS.md`. The text of the file goes to
+OpenAI without masking, uses tokens and can change the cards. The guard text of memortex is not
+reliable: the model still followed the file in 1 of 2 calls in our check. Tell the user before you add the block to this file.
 
 1. Choose the file:
 

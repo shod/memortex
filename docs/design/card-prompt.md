@@ -210,11 +210,12 @@ JSON that matches `card.schema.json`:
   ```text
   codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules
     --sandbox read-only --web-search disabled --no-read-memories --no-subagents
-    [--output-schema <schema file>] [-m <model>] [<system prompt>]
+    [--output-schema <schema file>] [-m <model>] <prompt>
   ```
 
-  - The input goes through stdin. The system prompt is the last argument. The time limit is `llm.timeout_s`.
-  - For a `.cmd` or `.bat` command on Windows, there is no prompt argument. The system prompt goes on stdin, before a `<stdin>` block with the input.
+  - The input goes through stdin. The prompt is the last argument: a fixed guard text, an empty line and the system prompt. The time limit is `llm.timeout_s`.
+  - Codex still loads the global `AGENTS.md` of the user; the tested version has no option to turn this off. The guard text tells the model to ignore such files. This lowers the risk. It is not reliable: 1 of 2 calls in the manual check. Only `codex-cli` adds the text; the shared card prompt and `prompt_version` do not change.
+  - For a `.cmd` or `.bat` command on Windows, there is no prompt argument. The prompt goes on stdin, before a `<stdin>` block with the input.
   - The schema file holds a strict copy of the schema: each optional key becomes required and can be `null`. The daemon removes these `null` keys from the answer.
   - The answer is JSON event lines. The answer text is in the last `agent_message` item, and the tokens are in the `usage` of `turn.completed`. An `error` or `turn.failed` event fails the call: it can be a limit, a missing login or another error.
   - The command gets a reduced environment: the daemon removes the variables of Claude and memortex and the variables that look like secrets. The full rule is in the [command contract](../../specs/043-codex-cli-provider/contracts/codex-command.md).

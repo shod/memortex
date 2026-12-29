@@ -29,6 +29,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 - The timer now starts the full sync of a source on time, also when its files change all the time.
   Before, each run of the file watcher moved the next full sync.
 
+### Known issues
+
+- With `codex-cli`, Codex loads your global `AGENTS.md` file in card calls. Instructions in that
+  file can change the cards. A guard text lowers this risk, but it is not reliable.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

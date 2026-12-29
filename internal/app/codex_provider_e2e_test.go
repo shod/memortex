@@ -158,7 +158,8 @@ func runUntilCard(t *testing.T, cfg config.Config) {
 		done <- runCommand(runCtx, cmdEnv{Config: cfg, Stderr: &stderr, Getenv: os.Getenv}, nil)
 	}()
 
-	deadline := time.Now().Add(30 * time.Second)
+	wait := perfslack.Scale(30 * time.Second)
+	deadline := time.Now().Add(wait)
 	for {
 		select {
 		case code := <-done:
@@ -176,7 +177,7 @@ func runUntilCard(t *testing.T, cfg config.Config) {
 		}
 		if time.Now().After(deadline) {
 			stopDaemon(t, cancel, done, &stderr)
-			t.Fatalf("no card within 30s\nstderr: %s", stderr.String())
+			t.Fatalf("no card within %v\nstderr: %s", wait, stderr.String())
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
@@ -221,6 +222,8 @@ func newCodexDaemon(t *testing.T, fixture string) (cfg config.Config, home, reco
 	t.Setenv("MEMORTEX_TEST_CODEX_COMMAND", buildFakeCodex(t))
 	t.Setenv("MEMORTEX_TEST_CLAUDE_COMMAND", "brain-test-no-such-claude-command")
 	t.Setenv("MEMORTEX_TEST_TICK", "20ms")
+	// A wrong provider choice must not start a real API call.
+	t.Setenv("ANTHROPIC_API_KEY", "")
 
 	// The daemon adds default sources; keep them away from the real home folder.
 	home = shortTempDir(t)
@@ -251,7 +254,8 @@ func runUntilCarderState(t *testing.T, cfg config.Config, want string) (store.Ca
 	}()
 
 	var last store.CarderStatus
-	deadline := time.Now().Add(30 * time.Second)
+	wait := perfslack.Scale(30 * time.Second)
+	deadline := time.Now().Add(wait)
 	for {
 		select {
 		case code := <-done:
@@ -266,8 +270,8 @@ func runUntilCarderState(t *testing.T, cfg config.Config, want string) (store.Ca
 		}
 		if time.Now().After(deadline) {
 			stopDaemon(t, cancel, done, &stderr)
-			t.Fatalf("no carder state %s within 30s: state %q, reason %q, failed segments %d\nstderr: %s",
-				want, last.State.State, last.State.Reason, last.Queue.Failed, stderr.String())
+			t.Fatalf("no carder state %s within %v: state %q, reason %q, failed segments %d\nstderr: %s",
+				want, wait, last.State.State, last.State.Reason, last.Queue.Failed, stderr.String())
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
@@ -458,6 +462,17 @@ func TestCodexProviderLimitPausesQueue(t *testing.T) {
 	}
 }
 
+// noonZone sets a local zone where it is noon now, so the budget day does not
+// end during the test.
+//
+// @created-by T020
+func noonZone(t *testing.T) {
+	t.Helper()
+	old := time.Local
+	time.Local = time.FixedZone("noon", (12-time.Now().UTC().Hour())*60*60)
+	t.Cleanup(func() { time.Local = old })
+}
+
 // TestCodexProviderDailyLimits goes through the real path with a daily limit of
 // one card and two segments: one card is made, the carder pauses until the next
 // local midnight and the second segment waits.
@@ -465,11 +480,7 @@ func TestCodexProviderLimitPausesQueue(t *testing.T) {
 // @created-by T011
 // @spec FR-003
 func TestCodexProviderDailyLimits(t *testing.T) {
-	// A zone where it is noon now, so the budget day does not end during the test.
-	old := time.Local
-	time.Local = time.FixedZone("noon", (12-time.Now().UTC().Hour())*60*60)
-	t.Cleanup(func() { time.Local = old })
-
+	noonZone(t)
 	cfg, home, _ := newCodexDaemon(t, "ok.jsonl")
 	seedCodexSegment(t, cfg, home,
 		"The demo app fails on an empty config file, "+codexSegmentMarker,
