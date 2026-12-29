@@ -88,6 +88,13 @@ const tickEnv = "MEMORTEX_TEST_TICK"
 // @spec FR-001
 const claudeCommandEnv = "MEMORTEX_TEST_CLAUDE_COMMAND"
 
+// codexCommandEnv is a test-only variable like claudeCommandEnv, for the command
+// of the codex-cli provider.
+//
+// @created-by T010
+// @spec FR-001
+const codexCommandEnv = "MEMORTEX_TEST_CODEX_COMMAND"
+
 // minTestTick is the lowest accepted MEMORTEX_TEST_TICK. A lower value would make
 // the planning loop query the store in a tight loop; it is ignored with a
 // warning and the default tick is kept.
@@ -166,12 +173,18 @@ type runHooks struct {
 	//
 	// @created-by T029
 	afterStart func(sched *scheduler.Scheduler, st *store.Store)
-	// provider is a test-only carder provider (nil = claude-cli, as in
-	// production), so a test can run the carder with a fake.
+	// provider is a test-only carder provider (nil = the provider of the
+	// llm.provider setting, as in production), so a test can run the carder
+	// with a fake.
 	provider carder.Provider
 	// claudeCommand is the test-only command of the claude-cli provider
 	// ("" = claude from PATH), MEMORTEX_TEST_CLAUDE_COMMAND.
 	claudeCommand string
+	// codexCommand is the test-only command of the codex-cli provider
+	// ("" = codex from PATH), MEMORTEX_TEST_CODEX_COMMAND.
+	//
+	// @created-by T010
+	codexCommand string
 	// exportClock is a test-only clock of the export Runner (nil = real
 	// clock), so a test does not wait the real 30 s debounce. Production code
 	// leaves it nil.
@@ -222,6 +235,7 @@ type runHooks struct {
 // @modified-by T030
 // @modified-by T051
 // @modified-by T003
+// @modified-by T010
 // @spec FR-003
 // @spec FR-018
 // @spec NFR-03
@@ -242,6 +256,7 @@ func runCommand(ctx context.Context, env cmdEnv, _ []string) int {
 			hooks.tick = d
 		}
 		hooks.claudeCommand = env.Getenv(claudeCommandEnv)
+		hooks.codexCommand = env.Getenv(codexCommandEnv)
 	}
 	sigs := make(chan os.Signal, 2)
 	signal.Notify(sigs, os.Interrupt, syscall.SIGTERM)
@@ -543,7 +558,7 @@ func runDaemonWith(ctx context.Context, cfg config.Config, stderr io.Writer, hoo
 	}
 	var contradictDeps *carder.Deps
 	if hooks.provider == nil {
-		d := providerDeps(cfg, hooks.claudeCommand, logger)
+		d := hooks.providerDeps(cfg, logger)
 		contradictDeps = &d
 	}
 	contradictRun := buildContradictRunner(st, provider, contradictDeps, contradictClock, pause.Paused, logger)
@@ -608,10 +623,12 @@ func runDaemonWith(ctx context.Context, cfg config.Config, stderr io.Writer, hoo
 		profileFn = profileRun.Profile
 		group = append(group, profileRun)
 	}
+	var wakeCarder func() // nil without a carder
 	if cr := buildCarderRunner(ctx, st, provider, cfg, logger, hooks, hub, pause.Paused, wakeCards, profileFn, modHooks); cr != nil {
 		group = append(group, cr)
 		if w, ok := cr.(interface{ Wake() }); ok {
 			pause.setWake(w.Wake)
+			wakeCarder = w.Wake
 		}
 	}
 	if expRunner != nil {
@@ -726,7 +743,8 @@ func runDaemonWith(ctx context.Context, cfg config.Config, stderr io.Writer, hoo
 		sched: sched, pause: pause, settings: st, outcomes: st, instOpt: instOpt,
 		exchange: exchRunner, inst: inst, wakeCards: wakeCards, modHooks: modHooks, quality: qualityRun,
 		stopper: stopRequester{logger: logger, cancel: cancelRun}, host: hooks.host,
-		edition: editionOf(hooks.moduleNames),
+		wakeCarder: wakeCarder,
+		edition:    editionOf(hooks.moduleNames),
 	})
 	if apiSt.State != apiproto.APIOff {
 		if err := publishAPIState(runPath, apiSt); err != nil {

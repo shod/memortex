@@ -1,6 +1,6 @@
 # PRD: memortex — a second brain for AI agents
 
-> Version: 0.1.26 · Updated: 2026-12-10 · Owner: Oleg Shmyk
+> Version: 0.1.27 · Updated: 2026-12-29 · Owner: Oleg Shmyk
 > Layer: constitution → intent → **PRD** → specs. Why and the success criteria: [`intent.md`](intent.md) (G-n, SC-n).
 > Design details: [`design/`](design/). Specs refer to the IDs of this document (US-n, FR-nn, NFR-nn, §n).
 
@@ -65,7 +65,7 @@ to browse the database. Architecture: [`design/architecture.md`](design/architec
 ### §3.5 Card generation
 
 - **FR-40**: The card maker builds the input and the system prompt per [`design/card-prompt.md`](design/card-prompt.md) and accepts only an answer that is valid against [`design/card.schema.json`](design/card.schema.json).
-- **FR-41**: Providers: `claude-cli` (`claude -p`, subscription) and `anthropic-api` (a cheap model). The choice is in the settings. The interface allows other providers.
+- **FR-41**: Providers: `claude-cli` (`claude -p`, subscription), `anthropic-api` (a cheap model) and `codex-cli` (`codex exec`, the user's Codex login). The choice is in the settings (`llm.provider`) and applies without a restart. The interface allows other providers.
 - **FR-42**: An invalid answer gets one retry with the error text. Then the backoff is 15 min → 1 h → 6 h between attempts, and the final status is `failed` after 4 attempts.
 - **FR-43**: Daily limits on the number of cards and on the cost. At the limit, the daemon pauses until midnight and raises the `budget.exhausted` event.
 - **FR-44**: The model, the prompt version, the tokens and the cost of each card are recorded.
@@ -176,6 +176,7 @@ The order follows the dependencies. M1 is the MVP (agents get memory), M2 is the
 | 033 | `033-due-items` | M4 | FR-87, FR-10, FR-50, FR-53 | 006, 031 |
 | 034 | `034-scope-mcp-profiles` | M4 | FR-94…FR-97, FR-50, FR-70 | 006, 030 |
 | 042 | `042-agent-collector-switch` | M3 | FR-33, FR-11 | 004 |
+| 043 | `043-codex-cli-provider` | M3 | FR-41 | 005 |
 | 044 | `044-open-core-split` | M6 | FR-02, FR-10, FR-20, FR-50, FR-60, FR-61, FR-87 | 006, 007, 030, 032 |
 
 The M2 order for the interface: 007 → 014 → 008 → 009. All clients use one Go stack, and the panel is built last.
@@ -225,6 +226,7 @@ Copy it into the command as it is. For details, follow the links.
 - **033**: "Due items for memortex: an MCP tool `list_due(scope?, owner?, days?)` and a CLI command `memortex due` list cards from markdown sources (feature 031) whose frontmatter date field (`next_action_date` by default, the field name is in the config) is on or before today plus N days, and items with no change for more than a configured number of days, sorted by date; each item has title, owner, next action, date and file path. No LLM. `status` shows one line with the count of overdue items. The tool respects scope (feature 030). Covers FR-87, FR-10, FR-50, FR-53."
 - **034**: "Scope in MCP and client profiles for memortex: every MCP tool that returns data takes an optional `scope` (`personal` | `team` | `all`) and returns a `scope` field on every item; the default scope is in the config. A client profile has `max_scope` and `default_scope`; the effective scope is the intersection of the requested scope and the ceiling, and a parameter cannot widen it. An instance mode `team-only` indexes only allowlisted sources, so personal data never enters its database. New tools: `explain_scope` (the scope of a source or an item, the normalized origin and the matched rule or 'no match') and `list_sources` (a client with the ceiling `team` does not see personal sources, even by name). The tray shows item counts per scope, the allowlist state and the time of its last successful read. Out of scope: MCP over HTTP and tokens (FR-54). Covers FR-94…FR-97, FR-50, FR-70; intent G-6, SC-8."
 - **042**: "A config switch for each agent session collector of memortex: Claude Code, Codex and Cursor, default on. An off collector starts no watcher and no scan, reads no session files and creates no segments or queue entries; segments of this agent already in the card queue wait with no LLM call until the switch is on again. Stored data is never deleted and stays in search, MCP and exports; a switch that goes on again continues from the saved read positions with no duplicates. An off agent with no source gets no default source. `status`, the TUI and the panel show the source as `disabled (config)` with no new warnings. The switch can only turn a collector off, never force a disabled source on. A change applies after a restart. The Cursor key is reserved for the Cursor collector; feature 013 must honor the Codex key. Out of scope: config roots for collectors and live reload. Covers FR-33, FR-11; backlog #71."
+- **043**: "A third card provider for memortex: `codex-cli` runs `codex exec` with the user's own Codex login. The user selects it with `llm.provider`; the default stays `claude-cli`. It serves card calls, contradiction checks and `doctor --llm`. A missing command, a missing login and a usage limit keep the segments waiting. The call runs in a read-only sandbox with no web search, no subagents and a reduced environment. Out of scope: a local LLM provider, a provider for each source and a filter by project at collection. Covers FR-41, FR-40…FR-46, FR-10."
 - **044**: "Open-core split for memortex: a public extension API (`ext`, `ext/extmain`, `ext/exttest`) through which a module adds tools, routes, commands, jobs, migration tracks, derived card kinds, bundle folders, events, status and hooks; the config table `[modules.<name>]`; `bundle check`; the `edition` line of `version`. The core builds and works with no module and ships no workflow or case code; workflows and cases become the first Enterprise module in the Enterprise area. The core documents, the architecture and the OpenAPI file lose the case text. Covers FR-02, FR-10, FR-20, FR-50, FR-60, FR-61, FR-87; intent G-7 and the section \"Open source and Enterprise\"."
 
 Features 011–013 are specified after M1, when it is clear which sources give more value.
@@ -270,3 +272,4 @@ See intent: OOS-1…OOS-5 and OOS-7 (OOS-6 was removed in intent 0.2; OOS-1 was 
 - 2026-12-04 0.1.24 — an Enterprise module feature: FR-60 got read endpoints (moved to the Enterprise area in 0.1.26)
 - 2026-12-05 0.1.25 — an Enterprise module feature: FR-106 is implemented; FR-50, FR-10 and FR-60 changed and got the error code `conflict` (the module parts moved to the Enterprise area in 0.1.26)
 - 2026-12-10 0.1.26 — feature 044 `044-open-core-split` (intent 0.6): FR-02 allows module migration tracks; FR-10 drops the case commands and adds `bundle check` and the `edition` line of `version`; FR-20 names `pkg/redact`; FR-50 has fourteen tools; FR-60 and FR-61 drop the case routes and events; §3.11 becomes a pointer to the Enterprise area; US-16…US-19 and NFR-10 move to the Enterprise area; §5 loses the rows and inputs of the Enterprise module, stage M6 and row and input 044 added
+- 2026-12-29 0.1.27 — feature 043 `043-codex-cli-provider` (intent 0.7): FR-41 names three providers; §5 row and input 043

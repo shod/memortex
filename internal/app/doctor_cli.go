@@ -101,7 +101,12 @@ func doctorLLM(ctx context.Context, env cmdEnv, out doctorOutside) error {
 	if out.provider != nil {
 		p = out.provider(env.Config)
 	} else {
-		deps := providerDeps(env.Config, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
+		// An empty value keeps the real command of the provider.
+		var claude, codex string
+		if env.Getenv != nil {
+			claude, codex = env.Getenv(claudeCommandEnv), env.Getenv(codexCommandEnv)
+		}
+		deps := providerDeps(env.Config, claude, codex, slog.New(slog.NewTextHandler(io.Discard, nil)))
 		p = carder.NewProvider(set.Provider, deps)
 	}
 	name := p.Name()

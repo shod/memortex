@@ -167,10 +167,27 @@ func TestCarderNotReadyKeepsDaemonRunning(t *testing.T) {
 }
 
 // TestCarderSelectsProviderFromSettings checks that the real wiring registers
-// both providers: llm.provider = anthropic-api without a key gives not_ready
-// with the key reason.
+// every provider: llm.provider = anthropic-api without a key gives not_ready
+// with the key reason, and codex-cli without its command gives not_ready with
+// the command reason.
+//
+// @modified-by T010
 func TestCarderSelectsProviderFromSettings(t *testing.T) {
 	t.Setenv("ANTHROPIC_API_KEY", "")
+	for provider, reason := range map[string]string{
+		"anthropic-api": "ANTHROPIC_API_KEY",
+		"codex-cli":     "codex command not found",
+	} {
+		t.Run(provider, func(t *testing.T) { checkProviderNotReady(t, provider, reason) })
+	}
+}
+
+// checkProviderNotReady runs the daemon with llm.provider = provider and checks
+// that the carder is not_ready by that provider with the reason.
+//
+// @created-by T010
+func checkProviderNotReady(t *testing.T, provider, reason string) {
+	t.Helper()
 	dataDir := t.TempDir()
 	cfg := config.Config{DataDir: dataDir, LogLevel: "info"}
 	seedClosedSegments(t, dataDir, cfg)
@@ -179,7 +196,7 @@ func TestCarderSelectsProviderFromSettings(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open store: %v", err)
 	}
-	if err := st.SetSetting(t.Context(), "llm.provider", "anthropic-api"); err != nil {
+	if err := st.SetSetting(t.Context(), "llm.provider", provider); err != nil {
 		t.Fatalf("set llm.provider: %v", err)
 	}
 	if err := st.Close(); err != nil {
@@ -195,9 +212,9 @@ func TestCarderSelectsProviderFromSettings(t *testing.T) {
 
 	s := waitNotReady(t, dataDir, done, &stderr, cancel)
 	stopDaemon(t, cancel, done, &stderr)
-	if s.State.Provider != "anthropic-api" || !strings.Contains(s.State.Reason, "ANTHROPIC_API_KEY") {
-		t.Errorf("state = %q / provider %q / reason %q, want not_ready by anthropic-api with the key reason",
-			s.State.State, s.State.Provider, s.State.Reason)
+	if s.State.Provider != provider || !strings.Contains(s.State.Reason, reason) {
+		t.Errorf("state = %q / provider %q / reason %q, want not_ready by %s with the reason %q",
+			s.State.State, s.State.Provider, s.State.Reason, provider, reason)
 	}
 }
 

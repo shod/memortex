@@ -21,8 +21,15 @@ For other systems and CPUs, [build from source](#build-from-source).
 
 ## Before you start
 
-- Install [Claude Code](https://claude.com/claude-code) and sign in. The daemon reads the Claude
-  Code session history. By default, it also calls the `claude` command to make the search cards.
+- The daemon reads the session history of Claude Code and Codex, and your Markdown folders.
+- Prepare one of these three to make the search cards:
+  - The `claude` command from [Claude Code](https://claude.com/claude-code), signed in with your
+    Claude login. This is the default (`claude-cli`).
+  - An Anthropic API key in the `ANTHROPIC_API_KEY` variable (`anthropic-api`).
+  - The `codex` command, signed in with your Codex (ChatGPT) login (`codex-cli`).
+- The provider decides where the masked text goes. To use another provider than the default, read
+  the warning in [First start](#first-start) before you start the daemon. See also
+  [LLM for cards](https://github.com/shod/memortex/blob/main/README.md#llm-for-cards).
 - Use the latest stable release. A tag with `-rc` (for example `v0.2.0-rc1`) is a pre-release
   for tests. The install scripts and the package managers ignore pre-releases.
 
@@ -200,8 +207,26 @@ Windows developer setup (git hooks, Spec Kit, checks): [`setup.md`](https://gith
 
 ## First start
 
-1. Start the daemon: `memortex run`. On the first start, the daemon creates the config file
-   with comments and the database. It then reads the Claude Code history.
+> **Warning:** the daemon starts with `claude-cli`. If the `claude` command is installed, the daemon
+> sends text to Anthropic until you select another provider. To start with another provider, turn
+> the collectors off in the config file for the first start, set `llm.provider` in the panel
+> settings, then turn the collectors on and restart the daemon.
+>
+> The config file does not exist before the first start. Create it at the path in the table below,
+> with these lines:
+>
+> ```toml
+> [collectors]
+> claude_code = false
+> codex = false
+> ```
+>
+> A change of the provider applies from the next card call, without a restart.
+
+1. Start the daemon: `memortex run`. On the first start, the daemon creates the database. It also
+   creates the config file with comments, if the file does not exist. With the default config, it
+   then reads the Claude Code and Codex history and makes cards with the default provider
+   `claude-cli`.
 2. In a second terminal, check the state: `memortex status`.
 3. Connect the MCP server to your agent: [`mcp-setup.md`](https://github.com/shod/memortex/blob/main/docs/mcp-setup.md).
 4. Optional, Windows only: turn on autostart at login with `memortex install-autostart`.
@@ -320,6 +345,20 @@ runs. Check it with `memortex status`.
 
 ### No cards appear
 
-1. Run `claude --version`. The command must work in the same terminal as the daemon.
-2. Run `memortex status`. Check the queue and the `Quality:` line.
-3. Read the log in the `logs/` folder of the data folder.
+1. Run `memortex status`. Check the `provider:` line, the `carder:` line, the queue and the
+   `Quality:` line.
+2. For `claude-cli`, run `claude --version`. The command must work in the same terminal as the
+   daemon. For `codex-cli`, run `codex --version` there.
+3. Run `memortex doctor --llm`. It tests the selected provider with one small call. The call uses
+   the limits of your plan or costs a small amount of money.
+4. Read the log in the `logs/` folder of the data folder.
+
+These states are specific to `codex-cli`:
+
+| State | What to do |
+|---|---|
+| `not_ready — codex command not found` | Install Codex, or select another provider. |
+| `not_ready — sign in to Codex: run codex login` | Run `codex login`. |
+| Paused after a usage limit | Wait, or select another provider. The pause belongs to the provider that reported the limit. |
+
+In the two `not_ready` states, the text segments wait. memortex does not mark them as failed.

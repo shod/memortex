@@ -550,6 +550,20 @@ func TestTickSkipsWhenMaxPairsZero(t *testing.T) {
 	}
 }
 
+func TestTickCallNotReadyUsesNoAttempt(t *testing.T) {
+	f := newDetFix(t, 1)
+	f.prov.pushErr(carder.NotReady("sign in first"))
+
+	res, err := f.det.Tick(t.Context(), 10)
+	if !errors.Is(err, carder.ErrNotReady) || res.Failed != 0 || f.prov.callCount() != 1 {
+		t.Fatalf("tick = %+v, error = %v, calls %d; want ErrNotReady after one call", res, err, f.prov.callCount())
+	}
+	queued, _ := f.st.ScanQueue(t.Context(), f.clock.Now(), 10)
+	if len(queued) != 2 || queued[0].Attempts != 0 {
+		t.Errorf("queue = %+v, want both cards with 0 attempts", queued)
+	}
+}
+
 func TestTickProviderNotReady(t *testing.T) {
 	f := newDetFix(t, 1)
 	f.prov.readyErr = carder.NotReady("no key")
@@ -658,5 +672,33 @@ func TestTickMaxPairsZeroStillReappliesVerdicts(t *testing.T) {
 	links, _ = f.st.ListCardLinks(t.Context(), again[0].ID)
 	if len(links) != 1 {
 		t.Errorf("links after the tick = %d, want 1", len(links))
+	}
+}
+
+// namedScript records another model name than the llm.model setting.
+type namedScript struct{ *scriptProvider }
+
+func (namedScript) ModelName(string) string { return "own-model" }
+
+// A failed call has no response: the row takes the model name of the provider,
+// or the llm.model setting for a provider without one.
+func TestScanOneFailedCallModel(t *testing.T) {
+	for _, tc := range []struct {
+		namer bool
+		want  string
+	}{{false, "haiku"}, {true, "own-model"}} {
+		f := newDetFix(t, 1)
+		f.prov.pushErr(&carder.CallError{Kind: "timeout", SafeMsg: "call timed out"})
+		if tc.namer {
+			f.det.Provider = namedScript{f.prov}
+		}
+		res, err := f.det.ScanOne(t.Context(), f.scanCard(0))
+		var failed *FailedError
+		if !errors.As(err, &failed) {
+			t.Fatalf("error = %v, want *FailedError", err)
+		}
+		if len(res.Calls) != 1 || res.Calls[0].Model != tc.want {
+			t.Errorf("namer %v: calls = %+v, want the model %q", tc.namer, res.Calls, tc.want)
+		}
 	}
 }

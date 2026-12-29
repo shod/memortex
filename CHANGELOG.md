@@ -7,10 +7,32 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The `codex-cli` provider: cards through the `codex` command with your own Codex login. Select it
+  with the setting `llm.provider`.
+
+### Changed
+
+- A change of an `llm.*` or `budget.*` setting applies at once, not after a wait of up to one
+  minute.
+- A usage limit pause belongs to the provider that reported it. It does not hold after a change of
+  `llm.provider`.
+- A provider that reports "not ready" during a call (for example, not signed in) keeps the text
+  segments waiting. memortex does not mark them as failed.
+- On Linux and macOS, memortex also stops the child processes of the `claude` and `codex` commands.
+- A failed call of `codex-cli` records the model name of that provider, for example
+  `codex-default`.
+
 ### Fixed
 
 - The timer now starts the full sync of a source on time, also when its files change all the time.
   Before, each run of the file watcher moved the next full sync.
+
+### Known issues
+
+- With `codex-cli`, Codex loads your global `AGENTS.md` file in card calls. Instructions in that
+  file can change the cards. A guard text lowers this risk, but it is not reliable.
 
 ## [0.1.0] - 2026-12-27
 

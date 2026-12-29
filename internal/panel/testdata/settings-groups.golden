@@ -48,10 +48,10 @@
 <div id="setting-llm.provider" class="setting">
 <div class="setting-text">
 <label for="field-llm.provider">llm.provider</label>
-<p class="meta mono muted">Default: claude-cli · Values: claude-cli, anthropic-api</p>
+<p class="meta mono muted">Default: claude-cli · Values: claude-cli, anthropic-api, codex-cli</p>
 </div>
 <div class="setting-control">
-<select id="field-llm.provider" name="llm.provider"><option value="claude-cli" selected>claude-cli</option><option value="anthropic-api">anthropic-api</option></select>
+<select id="field-llm.provider" name="llm.provider"><option value="claude-cli" selected>claude-cli</option><option value="anthropic-api">anthropic-api</option><option value="codex-cli">codex-cli</option></select>
 <input type="hidden" name="shown.llm.provider" value="claude-cli">
 <button type="submit" name="reset" value="llm.provider" class="ghost" disabled>Reset to default</button>
 </div>

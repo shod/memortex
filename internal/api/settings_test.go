@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -27,7 +29,7 @@ type settingSpec struct {
 }
 
 var settingSpecs = []settingSpec{
-	{key: "llm.provider", typ: "enum", def: "claude-cli", values: []string{"claude-cli", "anthropic-api"}},
+	{key: "llm.provider", typ: "enum", def: "claude-cli", values: []string{"claude-cli", "anthropic-api", "codex-cli"}},
 	{key: "llm.model", typ: "text", def: "haiku", min: "1", max: "100"},
 	{key: "llm.timeout_s", typ: "int", def: "300", min: "30", max: "1800"},
 	{key: "llm.max_card_chars", typ: "int", def: "12000", min: "2000", max: "100000"},
@@ -659,5 +661,60 @@ func TestPanelSettingsFixtureHasEveryKey(t *testing.T) {
 	sort.Strings(want)
 	if strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Errorf("panel fixture keys differ from the registry:\n got %v\nwant %v", got, want)
+	}
+}
+
+// providerValues are the values of llm.provider in contracts/settings.md,
+// written out as literals so the tests do not trust the registry they check.
+var providerValues = []any{"claude-cli", "anthropic-api", "codex-cli"}
+
+// @created-by T012
+// @spec FR-010
+func TestSettingsListShowsProviderValues(t *testing.T) {
+	e := newControlEnv(t)
+
+	got := settingsOf(t, doBody(t, e.h, http.MethodGet, "/settings", nil))
+	if v := got["llm.provider"].Values; !slices.Equal(v, providerValues) {
+		t.Errorf("llm.provider values = %v, want %v", v, providerValues)
+	}
+}
+
+// The carder reads llm.provider from the same store (carder.ReadSettings), so
+// the stored text is what it gets; this package may not import it.
+//
+// @created-by T012
+// @spec FR-010
+func TestPatchSettingsCodexProviderIsStored(t *testing.T) {
+	e := newControlEnv(t)
+
+	got := settingsOf(t, e.send(t, http.MethodPatch, "/settings", `{"llm.provider":"codex-cli"}`))
+	if v := got["llm.provider"].Value; v != "codex-cli" {
+		t.Errorf("PATCH answer: llm.provider value = %v, want codex-cli", v)
+	}
+	again := settingsOf(t, doBody(t, e.h, http.MethodGet, "/settings", nil))
+	if v := again["llm.provider"].Value; v != "codex-cli" {
+		t.Errorf("GET after PATCH: llm.provider value = %v, want codex-cli", v)
+	}
+	if v, ok := e.storedSetting(t, "llm.provider"); !ok || v != "codex-cli" {
+		t.Errorf("stored llm.provider = %q (found %v), want codex-cli", v, ok)
+	}
+}
+
+// @created-by T012
+// @spec FR-010
+func TestPatchSettingsUnknownProviderListsValues(t *testing.T) {
+	e := newControlEnv(t)
+	if err := e.st.SetSetting(t.Context(), "llm.provider", "anthropic-api"); err != nil {
+		t.Fatalf("SetSetting: %v", err)
+	}
+
+	rec := e.send(t, http.MethodPatch, "/settings", `{"llm.provider":"codex"}`)
+	apiErr := wantErrorCode(t, rec, http.StatusUnprocessableEntity, apiproto.CodeInvalidSettings)
+	want := []apiproto.FieldProblem{{Name: "llm.provider", Problem: "must be one of: claude-cli, anthropic-api, codex-cli"}}
+	if !slices.Equal(apiErr.Fields, want) {
+		t.Errorf("fields = %+v, want %+v", apiErr.Fields, want)
+	}
+	if v, _ := e.storedSetting(t, "llm.provider"); v != "anthropic-api" {
+		t.Errorf("stored llm.provider = %q, want the old anthropic-api", v)
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -508,5 +509,56 @@ func TestRunTakesNoSecondBatchWhileACallRuns(t *testing.T) {
 	})
 	if n := f.prov.callCount(); n != 2 {
 		t.Errorf("provider calls = %d, want 2", n)
+	}
+}
+
+// TestRunCallNotReadyKeepsBatchPending checks that a not-ready error of Call is
+// handled like a failed Ready check, for every provider: the state is
+// not_ready, the segment waits without an attempt, the carder does not call
+// again at once and it logs the error one time.
+//
+// @spec 043-codex-cli-provider/FR-012
+func TestRunCallNotReadyKeepsBatchPending(t *testing.T) {
+	f := newFixture(t)
+	item := f.item("login", nil, carderBase.Add(-time.Minute))
+	seg := f.segment(item, 1, "dialog", exampleSegment, 1)
+	for range 3 {
+		f.prov.pushErr(NotReady("sign in to the demo provider"))
+	}
+	var logs bytes.Buffer
+	c := New(f.st, f.prov, WithClock(f.clock), WithLogger(slog.New(slog.NewTextHandler(&logs, nil))))
+
+	for pass := 1; pass <= 2; pass++ {
+		took, err := c.RunOnce(t.Context())
+		if err != nil || took {
+			t.Fatalf("pass %d: took %v, err %v; want an idle wait without an error", pass, took, err)
+		}
+		if n := f.prov.callCount(); n != pass {
+			t.Fatalf("pass %d: provider calls = %d, want %d", pass, n, pass)
+		}
+		if g := f.status(seg); g.Status != "pending" || g.Attempts != 0 || g.LastError != "" {
+			t.Errorf("pass %d: segment = %q, attempts %d, error %q; want pending without an attempt",
+				pass, g.Status, g.Attempts, g.LastError)
+		}
+	}
+	status, err := f.st.CarderStatus(t.Context(), "2000-01-01")
+	if err != nil {
+		t.Fatalf("CarderStatus: %v", err)
+	}
+	if status.State.State != "not_ready" || status.State.Reason != "sign in to the demo provider" {
+		t.Errorf("state = %q / %q, want not_ready with the reason", status.State.State, status.State.Reason)
+	}
+	if n := strings.Count(logs.String(), "level=ERROR"); n != 1 {
+		t.Errorf("error log records = %d, want 1\n%s", n, logs.String())
+	}
+
+	// The login is back: the same carder cards the segment.
+	f.prov.script = nil
+	f.ok(readAnswer(t, "example.json"))
+	if took, err := c.RunOnce(t.Context()); err != nil || !took {
+		t.Fatalf("after the login: took %v, err %v", took, err)
+	}
+	if g := f.status(seg); g.Status != "carded" {
+		t.Errorf("segment = %q, want carded", g.Status)
 	}
 }

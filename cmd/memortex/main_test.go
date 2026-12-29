@@ -95,9 +95,11 @@ func testEnv(t *testing.T) map[string]string {
 		"TEMP":              tmp,
 		"TMP":               tmp,
 		"TMPDIR":            tmp,
-		// A missing claude command keeps the carder off: subprocess tests
-		// never make a paid LLM call (tasks.md 005, "No paid calls in tests").
+		// A missing claude or codex command keeps the carder off: subprocess
+		// tests never make a paid LLM call (tasks.md 005, "No paid calls in
+		// tests").
 		"MEMORTEX_TEST_CLAUDE_COMMAND": "brain-test-no-such-claude-command",
+		"MEMORTEX_TEST_CODEX_COMMAND":  "brain-test-no-such-codex-command",
 	}
 	for _, k := range []string{"PATH", "SYSTEMROOT", "SystemRoot", "COMSPEC"} {
 		if v, ok := os.LookupEnv(k); ok {

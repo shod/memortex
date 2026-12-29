@@ -116,7 +116,8 @@ type scanRun struct {
 //
 // The error is nil, or a *FailedError (a failed attempt; the result holds the calls),
 // or a *PausedError (a limit or a budget cap; the result holds the calls made so far),
-// or another error (a store error or a stop of ctx). Calls are in the result in every case.
+// or another error (a store error, a stop of ctx, or a provider that is not ready at
+// the call, which wraps carder.ErrNotReady). Calls are in the result in every case.
 //
 // @created-by T016
 // @spec FR-001, FR-002, FR-006, FR-007, FR-013
@@ -207,6 +208,10 @@ func (d *Detector) judge(ctx context.Context, run *scanRun, older store.Card, ne
 				return store.PairVerdict{}, d.limitPause(le)
 			}
 			run.calls = append(run.calls, call)
+			if errors.Is(err, carder.ErrNotReady) {
+				// Not a failed attempt of the card: the provider cannot answer now.
+				return store.PairVerdict{}, fmt.Errorf("contradict: provider: %w", err)
+			}
 			return store.PairVerdict{}, d.failure(run, err.Error())
 		}
 		run.spent += call.CostUSD
@@ -238,7 +243,7 @@ func (d *Detector) judge(ctx context.Context, run *scanRun, older store.Card, ne
 func (d *Detector) callRow(run *scanRun, olderUID string, attempt int, resp carder.Response, started, ended time.Time) store.ContradictionCall {
 	model := resp.Model
 	if model == "" {
-		model = run.set.Model
+		model = carder.ModelName(run.prov, run.set.Model)
 	}
 	return store.ContradictionCall{
 		OlderUID:      olderUID,
@@ -341,6 +346,12 @@ func (d *Detector) Tick(ctx context.Context, limit int) (TickResult, error) {
 			out.Failed++
 			d.log().Warn("contradict: scan attempt failed", "card_id", sc.ID, "attempt", sc.Attempts+1,
 				"retry", failed.Next != nil, "error", failed.Cause)
+		case errors.Is(err, carder.ErrNotReady):
+			// Like a failed Ready check: the calls are kept, the scan row is not changed.
+			if kerr := d.keepCosts(ctx, res); kerr != nil {
+				return out, kerr
+			}
+			return out, err
 		case errors.Is(err, store.ErrNotFound):
 			// The card was deleted after the queue was read: nothing to scan.
 		default:

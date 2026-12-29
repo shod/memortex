@@ -66,7 +66,8 @@ Phase reviews found most CRITICAL bugs in code that existed but nothing called.
 ## Tests
 
 - Do not start real external programs or LLMs in tests. Daemon tests set
-  `MEMORTEX_TEST_CLAUDE_COMMAND` to a missing command.
+  `MEMORTEX_TEST_CLAUDE_COMMAND` and `MEMORTEX_TEST_CODEX_COMMAND` to a missing command,
+  or to a fake command built from `testdata/`. A test never starts the real `claude` or `codex`.
 - Do not use fixed ports. Listen on `127.0.0.1:0`; the live daemon holds port 47821.
 - Use a short temp dir (`os.MkdirTemp("", "kb")`) when the path goes through `pkg/redact`.
   A long `t.TempDir()` name looks like a secret (`high_entropy`).

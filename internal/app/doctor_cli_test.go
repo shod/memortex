@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"flag"
 	"os"
+	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 	"time"
@@ -13,6 +15,8 @@ import (
 	"github.com/shod/memortex/internal/carder"
 	"github.com/shod/memortex/internal/config"
 	"github.com/shod/memortex/internal/doctor"
+	"github.com/shod/memortex/internal/store"
+	"github.com/shod/memortex/internal/store/storetest"
 )
 
 // stubDoctor replaces the Deps factory and the report builder for one test.
@@ -209,11 +213,22 @@ func (f *fakeDoctorProvider) Call(_ context.Context, req carder.Request) (carder
 
 // runDoctorLLMCheck builds the real doctor Deps with the fake provider and runs
 // only the llm check, with or without --llm.
+//
+// @modified-by T013
 func runDoctorLLMCheck(t *testing.T, p carder.Provider, llm bool) doctor.Result {
 	t.Helper()
-	deps := buildDoctorDeps(cmdEnv{Getenv: func(string) string { return "" }}, doctorOutside{
-		now: time.Now, shell: runShellCommand, cmd: execCommand,
-		provider: func(config.Config) carder.Provider { return p },
+	return runLLMCheck(t, cmdEnv{Getenv: func(string) string { return "" }},
+		func(config.Config) carder.Provider { return p }, llm)
+}
+
+// runLLMCheck builds the real doctor Deps of env and runs only the llm check.
+// A nil provider keeps the provider of the settings.
+//
+// @created-by T013
+func runLLMCheck(t *testing.T, env cmdEnv, provider func(config.Config) carder.Provider, llm bool) doctor.Result {
+	t.Helper()
+	deps := buildDoctorDeps(env, doctorOutside{
+		now: time.Now, shell: runShellCommand, cmd: execCommand, provider: provider,
 	})
 	// The other checks need a daemon; give them empty answers.
 	deps.Agents = func(context.Context) []doctor.Agent { return nil }
@@ -285,5 +300,188 @@ func TestDoctorLLMOnCallsReadyOnceAndCallOnce(t *testing.T) {
 	}
 	if res.Status != doctor.StatusOK {
 		t.Fatalf("status = %v, want ok; message: %s", res.Status, res.Message)
+	}
+}
+
+// TestDoctorLLMBuildsCodexProvider checks that the --llm check can build the
+// codex-cli provider from the setting. TestMain points codexCommand at a missing
+// command, so no call is made.
+//
+// @created-by T010
+// @spec FR-001
+func TestDoctorLLMBuildsCodexProvider(t *testing.T) {
+	cfg := config.Config{DataDir: t.TempDir()}
+	selectCodexProvider(t, cfg)
+
+	err := doctorLLM(t.Context(), cmdEnv{Config: cfg}, doctorOutside{})
+	if err == nil || !strings.Contains(err.Error(), "provider codex-cli is not ready") ||
+		!strings.Contains(err.Error(), "codex command not found") {
+		t.Fatalf("doctorLLM() = %v, want codex-cli not ready: codex command not found", err)
+	}
+}
+
+// selectCodexProvider stores llm.provider = codex-cli in the database of cfg.
+//
+// @created-by T011
+// @modified-by T013
+func selectCodexProvider(t *testing.T, cfg config.Config) {
+	t.Helper()
+	selectProvider(t, cfg, "codex-cli")
+}
+
+// selectProvider stores llm.provider = name in the database of cfg.
+//
+// @created-by T013
+func selectProvider(t *testing.T, cfg config.Config, name string) {
+	t.Helper()
+	st, err := store.Open(t.Context(), config.StorePath(cfg.DataDir), store.ReadWrite, storetest.WithInstance())
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	if err := st.SetSetting(t.Context(), "llm.provider", name); err != nil {
+		t.Fatalf("set llm.provider: %v", err)
+	}
+	if err := st.Close(); err != nil {
+		t.Fatalf("close store: %v", err)
+	}
+}
+
+// TestDoctorLLMUsesTestCommand checks that the --llm check runs the command of
+// MEMORTEX_TEST_CODEX_COMMAND, as the daemon does.
+//
+// @created-by T011
+// @spec FR-001
+func TestDoctorLLMUsesTestCommand(t *testing.T) {
+	cfg, _, record := newCodexDaemon(t, "ok.jsonl")
+	selectCodexProvider(t, cfg)
+
+	if err := doctorLLM(t.Context(), cmdEnv{Config: cfg, Getenv: os.Getenv}, doctorOutside{}); err != nil {
+		t.Fatalf("doctorLLM() = %v, want success with the fake command", err)
+	}
+	if _, err := os.Stat(filepath.Join(record, "args.json")); err != nil {
+		t.Fatalf("the fake command was not called: %v", err)
+	}
+}
+
+// TestDoctorLLMCodexAuthError checks that a login error of the codex command
+// gives the fixed sign-in text in the report, without the text of the doctor
+// request or of the event of the command.
+//
+// @created-by T013
+// @spec FR-013, FR-014
+func TestDoctorLLMCodexAuthError(t *testing.T) {
+	cfg, _, record := newCodexDaemon(t, "auth.jsonl")
+	selectCodexProvider(t, cfg)
+	// The event quotes the doctor input, so the check below can find a leak.
+	events := filepath.Join(shortTempDir(t), "auth-echo.jsonl")
+	line := `{"type":"error","message":` + jsonString("Not logged in. Run codex login. "+doctorLLMPrompt) + "}\n"
+	if err := os.WriteFile(events, []byte(line), 0o600); err != nil {
+		t.Fatalf("write events: %v", err)
+	}
+	t.Setenv("FAKECODEX_OUT", events)
+
+	res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv}, nil, true)
+
+	if res.Status != doctor.StatusFail {
+		t.Fatalf("status = %v, want fail; message: %s", res.Status, res.Message)
+	}
+	if !strings.Contains(res.Message, "provider codex-cli") || !strings.Contains(res.Message, "sign in to Codex") {
+		t.Errorf("message = %q, want codex-cli: sign in to Codex", res.Message)
+	}
+	stdin, err := os.ReadFile(filepath.Join(record, "stdin.txt"))
+	if err != nil || !strings.Contains(string(stdin), doctorLLMPrompt) {
+		t.Fatalf("the fake command did not get the doctor input (err %v)", err)
+	}
+	for _, raw := range []string{doctorLLMPrompt, "Reply with", `"answer"`, "Not logged in", "Run codex login."} {
+		if strings.Contains(res.Message+res.Hint, raw) {
+			t.Errorf("report holds %q: %q", raw, res.Message)
+		}
+	}
+}
+
+// TestDoctorLLMCodexCommandMissing checks the report without a codex command.
+//
+// @spec FR-012, FR-013
+func TestDoctorLLMCodexCommandMissing(t *testing.T) {
+	cfg, _, _ := newCodexDaemon(t, "ok.jsonl")
+	t.Setenv(codexCommandEnv, "brain-test-no-such-codex-command")
+	selectCodexProvider(t, cfg)
+
+	res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv}, nil, true)
+
+	want := "the LLM provider call failed: provider codex-cli is not ready: provider not ready: codex command not found"
+	if res.Status != doctor.StatusFail || res.Message != want {
+		t.Errorf("result = %v %q, want fail %q", res.Status, res.Message, want)
+	}
+	if res.Hint == "" {
+		t.Error("no hint")
+	}
+}
+
+// TestDoctorLLMCodexOK checks the report of a working codex command.
+//
+// @spec FR-013
+func TestDoctorLLMCodexOK(t *testing.T) {
+	cfg, _, _ := newCodexDaemon(t, "ok.jsonl")
+	selectCodexProvider(t, cfg)
+
+	if res := runLLMCheck(t, cmdEnv{Config: cfg, Getenv: os.Getenv}, nil, true); res.Status != doctor.StatusOK {
+		t.Errorf("result = %v %q, want ok", res.Status, res.Message)
+	}
+}
+
+// TestEmbeddedCodexProviderNotReady checks that an embedded daemon with
+// llm.provider = codex-cli never uses the real codex command. codexCommand
+// points at a working fake here, so only the missing command of StartEmbedded
+// gives the state not_ready.
+//
+// @created-by T011
+// @spec FR-001
+func TestEmbeddedCodexProviderNotReady(t *testing.T) {
+	cfg, _, record := newCodexDaemon(t, "ok.jsonl")
+	old := codexCommand
+	codexCommand = os.Getenv(codexCommandEnv)
+	t.Cleanup(func() { codexCommand = old })
+	selectCodexProvider(t, cfg)
+
+	configPath := filepath.Join(shortTempDir(t), "config.toml")
+	if err := os.WriteFile(configPath, []byte("api_port = 0\nshutdown_timeout = \"5s\"\n"), 0o600); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+	// The run command sets the process-wide memory limit; put the old one back.
+	limit := debug.SetMemoryLimit(-1)
+	t.Cleanup(func() { debug.SetMemoryLimit(limit) })
+	emb, err := StartEmbedded(t.Context(), EmbeddedOptions{ConfigPath: configPath, DataDir: cfg.DataDir})
+	if err != nil {
+		t.Fatalf("StartEmbedded: %v", err)
+	}
+	defer emb.Stop()
+
+	var last store.CarderStatus
+	deadline := time.Now().Add(10 * time.Second)
+	for last.State.State != "not_ready" {
+		if time.Now().After(deadline) {
+			t.Fatalf("no state not_ready: state %q, reason %q", last.State.State, last.State.Reason)
+		}
+		time.Sleep(20 * time.Millisecond)
+		if s, ok := readStatus(cfg.DataDir); ok {
+			last = s
+		}
+	}
+	if last.State.Provider != "codex-cli" || last.State.Reason != "codex command not found" {
+		t.Errorf("state = %q / %q, want codex-cli / codex command not found", last.State.Provider, last.State.Reason)
+	}
+	if _, err := os.Stat(filepath.Join(record, "args.json")); err == nil {
+		t.Error("the codex command was called")
+	}
+}
+
+// TestEmbeddedEnvHidesRealCodex checks that an embedded daemon and its CLI calls
+// never get the real codex command.
+//
+// @created-by T010
+func TestEmbeddedEnvHidesRealCodex(t *testing.T) {
+	if got := embeddedEnv("claude-x")(codexCommandEnv); got != missingCodexCommand {
+		t.Fatalf("codex command = %q, want %q", got, missingCodexCommand)
 	}
 }

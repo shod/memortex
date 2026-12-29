@@ -17,6 +17,7 @@ import (
 
 	"github.com/shod/memortex/internal/brainsync"
 	"github.com/shod/memortex/internal/carder"
+	"github.com/shod/memortex/internal/carder/codexcli"
 	"github.com/shod/memortex/internal/config"
 	"github.com/shod/memortex/internal/exthost"
 	"github.com/shod/memortex/internal/mcpserver"
@@ -1240,7 +1241,7 @@ func buildCarderReport(ctx context.Context, s *store.Store) (CarderReport, error
 		State:    cs.State.State,
 		Reason:   cs.State.Reason,
 		Provider: set.Provider,
-		Model:    set.Model,
+		Model:    statusModel(set),
 		Queue: CarderQueue{
 			Pending: cs.Queue.Pending, Processing: cs.Queue.Processing,
 			Failed: cs.Queue.Failed, FailedFinal: cs.Queue.FailedFinal,
@@ -1253,6 +1254,17 @@ func buildCarderReport(ctx context.Context, s *store.Store) (CarderReport, error
 		rep.ResumeAt = &local
 	}
 	return rep, nil
+}
+
+// statusModel returns the model that the report shows: the name that the calls
+// of the provider record.
+//
+// @created-by T011
+func statusModel(set carder.Settings) string {
+	if set.Provider == "codex-cli" {
+		return carder.ModelName(codexcli.New(codexCommand, ""), set.Model)
+	}
+	return set.Model
 }
 
 // carderStateText describes the carder state for the first carder text line.
