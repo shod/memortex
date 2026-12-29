@@ -34,7 +34,9 @@ so that the user learns it without reading the docs.
    `doctor --llm`: `doctorLLMSettings`).
 3. The Codex home folder is the value of `CODEX_HOME` when it is not empty, else `.codex` in the
    home folder of the user. The global instruction files are `AGENTS.override.md` and `AGENTS.md`
-   in that folder. A file counts when it is a regular file with a size above 0.
+   in that folder. A file counts when it is a regular file with a size above 0. A file that
+   memortex cannot check (a stat error that is not "not exist") also counts. The Codex home folder
+   is unknown when there is no home folder, or when `CODEX_HOME` is a relative path.
 4. Results:
    - The provider is not `codex-cli` → `SKIP`, message `the provider is not codex-cli`.
    - The provider is `codex-cli` and no file counts → `OK`, message
@@ -45,6 +47,8 @@ so that the user learns it without reading the docs.
      or select another provider; see the README, section `codex-cli`.
    - The provider cannot be read (the database exists but cannot be read, or it has another
      schema version) → `SKIP`, message `the provider is unknown; the check did not run`.
+   - The provider is `codex-cli` and the Codex home folder is unknown (no home folder, or a
+     relative `CODEX_HOME`) → `SKIP`, message `the provider is unknown; the check did not run`.
    - The function in `Deps` is nil → `SKIP`.
 5. The messages and the hint are fixed texts. They do not contain the path or the text of the
    file. The check does not read the content of the file.

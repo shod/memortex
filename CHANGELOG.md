@@ -13,6 +13,8 @@ This project uses [Semantic Versioning](https://semver.org/).
   with the setting `llm.provider`.
 - The config key `[llm] provider` selects the provider in `config.toml`, also before the first
   start. The daemon applies each new value one time at the start (#11).
+- A new `memortex doctor` check, `codex instructions`. With `codex-cli`, it warns when the global
+  instruction file of Codex is not empty (#10).
 
 ### Changed
 
@@ -38,6 +40,7 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 - With `codex-cli`, Codex loads your global `AGENTS.md` file in card calls. Instructions in that
   file can change the cards. A guard text lowers this risk, but it is not reliable.
+  `memortex doctor` warns about the file.
 
 ## [0.1.0] - 2026-12-27
 

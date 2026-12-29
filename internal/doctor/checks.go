@@ -20,15 +20,19 @@ import (
 //
 // @created-by T011
 const (
-	IDDaemon        = "daemon"
-	IDDatabase      = "database"
-	IDWriteProbe    = "write_probe"
-	IDCollector     = "collector"
-	IDLLM           = "llm"
-	SuffixEntry     = "mcp_entry"
-	SuffixHandshake = "mcp_handshake"
-	SuffixHook      = "hook"
-	SuffixRetention = "retention"
+	IDDaemon     = "daemon"
+	IDDatabase   = "database"
+	IDWriteProbe = "write_probe"
+	IDCollector  = "collector"
+	IDLLM        = "llm"
+	// IDCodexInstructions is the id of the Codex instruction file check.
+	//
+	// @created-by T001
+	IDCodexInstructions = "codex_instructions"
+	SuffixEntry         = "mcp_entry"
+	SuffixHandshake     = "mcp_handshake"
+	SuffixHook          = "hook"
+	SuffixRetention     = "retention"
 )
 
 // Limits and thresholds used by the checks.
@@ -67,13 +71,13 @@ type Options struct {
 // Checks returns the checks in the fixed order of research R10: daemon,
 // database, then per agent the MCP entry and the MCP handshake, then the write
 // probe, then per agent the hook and the retention, then the collector, then
-// the LLM check. It calls Deps.Agents once, to build the agent checks. The
+// the LLM check, then the Codex instruction file check. It calls Deps.Agents once, to build the agent checks. The
 // result is passed to Run. A check that depends on another check shares its
 // outcome through the list (check 4 needs check 3, checks 5 and 8 need check 1).
 // A collector switch that is off turns its collection checks into SKIP.
 //
 // @created-by T011
-// @modified-by T017, T025
+// @modified-by T017, T025, T001
 func Checks(ctx context.Context, d Deps, opts Options) []Check {
 	var agents []Agent
 	if d.Agents != nil {
@@ -128,6 +132,9 @@ func Checks(ctx context.Context, d Deps, opts Options) []Check {
 	}})
 	list = append(list, Check{ID: IDLLM, Name: "llm provider", Limit: LLMLimit, Run: func(c context.Context) Result {
 		return checkLLM(c, d, opts)
+	}})
+	list = append(list, Check{ID: IDCodexInstructions, Name: "codex instructions", Limit: DefaultLimit, Run: func(c context.Context) Result {
+		return checkCodexInstructions(c, d)
 	}})
 	return list
 }
@@ -428,6 +435,32 @@ func checkLLM(ctx context.Context, d Deps, opts Options) Result {
 		return fail("the LLM provider call failed: "+safe(err.Error()), "check the provider settings and the credentials, then run `memortex doctor --llm` again.")
 	}
 	return Result{Status: StatusOK, Message: "the provider answers"}
+}
+
+// checkCodexInstructions is check 10. It warns when Codex loads the global
+// instruction file of the user in the card calls. All texts are fixed: no path
+// and no file text goes into the report.
+//
+// @created-by T001
+func checkCodexInstructions(ctx context.Context, d Deps) Result {
+	if d.CodexInstructions == nil {
+		return skip("the check is not available")
+	}
+	switch d.CodexInstructions(ctx) {
+	case CodexInstructionsNotCodex:
+		return skip("the provider is not codex-cli")
+	case CodexInstructionsNoFile:
+		return Result{Status: StatusOK, Message: "no global instruction file of Codex"}
+	case CodexInstructionsFound:
+		return Result{
+			Status:  StatusWarn,
+			Message: "Codex loads the global instruction file in each card call; its text goes to OpenAI without masking",
+			Hint: "remove from the file the text that must not go to OpenAI or change the cards, " +
+				"or select another provider; see the README, section `codex-cli`.",
+		}
+	case CodexInstructionsUnknown:
+	}
+	return skip("the provider is unknown; the check did not run")
 }
 
 // daemonDown is the FAIL result of a check that needs the daemon.

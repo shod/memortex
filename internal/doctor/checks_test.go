@@ -443,3 +443,90 @@ func TestChecksLLMOn(t *testing.T) {
 		})
 	}
 }
+
+// codexReport runs the checks with the given CodexInstructions state.
+//
+// @created-by T001
+func codexReport(t *testing.T, state CodexInstructionsState) Report {
+	t.Helper()
+	d := newFake().deps()
+	d.CodexInstructions = func(context.Context) CodexInstructionsState { return state }
+	opts := Options{Exists: func(string) bool { return true }}
+	return Run(t.Context(), Checks(t.Context(), d, opts))
+}
+
+// Each state gives its own fixed result; only WARN has a hint.
+//
+// @created-by T001
+func TestChecksCodexInstructions(t *testing.T) {
+	const unknown = "the provider is unknown; the check did not run"
+	cases := []struct {
+		name    string
+		state   CodexInstructionsState
+		want    Status
+		message string
+		hint    string
+	}{
+		{name: "not codex", state: CodexInstructionsNotCodex, want: StatusSkip, message: "the provider is not codex-cli"},
+		{name: "no file", state: CodexInstructionsNoFile, want: StatusOK, message: "no global instruction file of Codex"},
+		{
+			name: "file found", state: CodexInstructionsFound, want: StatusWarn,
+			message: "Codex loads the global instruction file in each card call; its text goes to OpenAI without masking",
+			hint: "remove from the file the text that must not go to OpenAI or change the cards, " +
+				"or select another provider; see the README, section `codex-cli`.",
+		},
+		{name: "provider unknown", state: CodexInstructionsUnknown, want: StatusSkip, message: unknown},
+		{name: "state out of range", state: CodexInstructionsState(99), want: StatusSkip, message: unknown},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rep := codexReport(t, tc.state)
+			res := find(t, rep, IDCodexInstructions)
+			if res.Status != tc.want || res.Message != tc.message || res.Hint != tc.hint {
+				t.Errorf("result = %s %q, hint %q; want %s %q, hint %q",
+					res.Status, res.Message, res.Hint, tc.want, tc.message, tc.hint)
+			}
+			if rep.ExitCode != 0 {
+				t.Errorf("exit code = %d, want 0", rep.ExitCode)
+			}
+		})
+	}
+}
+
+// Without the function the check is SKIP.
+//
+// @created-by T001
+func TestChecksCodexInstructionsNilFunction(t *testing.T) {
+	res := find(t, runChecks(t, newFake(), Options{}), IDCodexInstructions)
+	if res.Status != StatusSkip || res.Message != "the check is not available" || res.Hint != "" {
+		t.Errorf("result = %s %q, hint %q; want SKIP", res.Status, res.Message, res.Hint)
+	}
+}
+
+// The check is the last one, and it runs without Options.LLM.
+//
+// @created-by T001
+func TestChecksCodexInstructionsIsLastAndNeedsNoLLM(t *testing.T) {
+	d := newFake().deps()
+	calls, llmCalls := 0, 0
+	d.CodexInstructions = func(context.Context) CodexInstructionsState {
+		calls++
+		return CodexInstructionsFound
+	}
+	d.LLM = func(context.Context) error {
+		llmCalls++
+		return nil
+	}
+	rep := Run(t.Context(), Checks(t.Context(), d, Options{Exists: func(string) bool { return true }}))
+
+	n := len(rep.Results)
+	if n < 2 || rep.Results[n-2].ID != IDLLM || rep.Results[n-1].ID != "codex_instructions" {
+		t.Fatalf("last results are not llm and codex_instructions: %+v", rep.Results)
+	}
+	if last := rep.Results[n-1]; last.Name != "codex instructions" || last.Status != StatusWarn {
+		t.Errorf("last result = %q %s, want \"codex instructions\" WARN", last.Name, last.Status)
+	}
+	if calls != 1 || llmCalls != 0 {
+		t.Errorf("calls = %d, LLM calls = %d, want 1 and 0", calls, llmCalls)
+	}
+}

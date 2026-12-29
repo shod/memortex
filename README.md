@@ -277,6 +277,8 @@ failed.
   - memortex adds a guard text that tells the model to ignore such files. In our check with the
     tested version, the model still followed the file in 1 of 2 calls. So do not rely on the text.
   - If your `AGENTS.md` has instructions that must not change the cards, use another provider.
+  - `memortex doctor` warns when `AGENTS.md` or `AGENTS.override.md` in the Codex home folder is
+    not empty.
 - A reduced environment. memortex removes the variables of Claude and memortex and the variables
   that look like secrets of other tools. Proxy variables stay, also with a password in the address.
   `OPENAI_*` and `CODEX_*` variables stay, unless the value is a URL with a password.

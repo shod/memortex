@@ -372,8 +372,8 @@ Errors and warnings:
 ## 12. Troubleshooting with `memortex doctor`
 
 Run `memortex doctor` when the agent does not see your memory. The command checks the daemon,
-the database, the agent setup and the collector. It only reads data. It never changes the agent
-configuration or a card.
+the database, the agent setup, the collector, the LLM provider (with `--llm`) and the Codex
+instruction file. It only reads data. It never changes the agent configuration or a card.
 
 Example:
 
@@ -389,7 +389,8 @@ WARN  claude-code: session hook       not found in ~/.claude/settings.json
 OK    claude-code: retention          cleanupPeriodDays = 365
 OK    collector                       last session 2 hours ago
 SKIP  llm provider                    not checked; use --llm
-Result: 6 ok, 1 warn, 1 fail, 1 skipped
+SKIP  codex instructions              the provider is not codex-cli
+Result: 6 ok, 1 warn, 1 fail, 2 skipped
 ```
 
 Read the output:
@@ -415,6 +416,26 @@ Flags:
 
 Warning: `--llm` makes one call to the LLM provider. The call costs a small amount of money.
 Without the flag, the `llm provider` check shows `SKIP`.
+
+The `codex instructions` check:
+
+The check applies to the provider `codex-cli`. It looks for `AGENTS.override.md` and `AGENTS.md`
+in the Codex home folder. This folder is `CODEX_HOME`, or `.codex` in your home folder. The check
+runs without `--llm` and does not read the content of the files. The check uses `CODEX_HOME` of
+the terminal where `memortex doctor` runs; the daemon can have another value.
+
+It shows `SKIP` with `the provider is unknown; the check did not run` when the Codex home folder is
+unknown: there is no home folder, or `CODEX_HOME` is a relative path. It shows the same message when
+memortex cannot read the provider.
+
+It shows `WARN` when one of the files is not empty, or when memortex cannot check the file:
+`Codex loads the global instruction file in each card call; its text goes to OpenAI without masking`.
+To fix this, do one of these steps:
+
+- Remove from the file the text that must not go to OpenAI or change the cards.
+- Select another provider. See [the `codex-cli` provider](../README.md#the-codex-cli-provider).
+
+A `WARN` does not change the exit code.
 
 Exit codes:
 
