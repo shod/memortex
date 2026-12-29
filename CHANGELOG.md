@@ -11,9 +11,14 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 - The `codex-cli` provider: cards through the `codex` command with your own Codex login. Select it
   with the setting `llm.provider`.
+- The config key `[llm] provider` selects the provider in `config.toml`, also before the first
+  start. The daemon applies each new value one time at the start (#11).
 
 ### Changed
 
+- `memortex doctor --llm` tests the provider that the next daemon start will use. When the database
+  file exists but cannot be opened or read, the check now fails and tests no provider. Before, it
+  tested `claude-cli` without a message.
 - A change of an `llm.*` or `budget.*` setting applies at once, not after a wait of up to one
   minute.
 - A usage limit pause belongs to the provider that reported it. It does not hold after a change of

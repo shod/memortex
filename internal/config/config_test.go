@@ -1128,3 +1128,54 @@ func TestStopLimit(t *testing.T) {
 		}
 	}
 }
+
+// TestLLMProvider checks that [llm] provider accepts the three provider names
+// and stays empty when the key is not set.
+//
+// @created-by T001
+func TestLLMProvider(t *testing.T) {
+	for _, tc := range []struct{ name, content, want string }{
+		{"no file content", "", ""},
+		{"empty table", "[llm]\n", ""},
+		{"claude-cli", "[llm]\nprovider = 'claude-cli'\n", "claude-cli"},
+		{"anthropic-api", "[llm]\nprovider = 'anthropic-api'\n", "anthropic-api"},
+		{"codex-cli", "[llm]\nprovider = 'codex-cli'\n", "codex-cli"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg, path, err := writeWorktreeConfig(t, tc.content)
+			if err != nil {
+				t.Fatalf("Resolve error = %v", err)
+			}
+			if cfg.LLMProvider != tc.want {
+				t.Errorf("LLMProvider = %q, want %q", cfg.LLMProvider, tc.want)
+			}
+			file, err := Load(path)
+			if err != nil {
+				t.Fatalf("Load error = %v", err)
+			}
+			if file.LLMProvider != tc.want {
+				t.Errorf("File.LLMProvider = %q, want %q", file.LLMProvider, tc.want)
+			}
+		})
+	}
+}
+
+// TestLLMProviderInvalid checks that another value or an unknown key in [llm]
+// stops the load with an error that names the key and the allowed values.
+//
+// @created-by T001
+func TestLLMProviderInvalid(t *testing.T) {
+	for _, tc := range []struct{ name, content, key string }{
+		{"other value", "[llm]\nprovider = 'openai'\n", "llm.provider"},
+		{"empty value", "[llm]\nprovider = ''\n", "llm.provider"},
+		{"other case", "[llm]\nprovider = 'Codex-CLI'\n", "llm.provider"},
+		{"unknown key", "[llm]\nmodel = 'x'\n", "unknown key llm.model"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, path, err := writeWorktreeConfig(t, tc.content)
+			for _, want := range []string{tc.key, "provider", "claude-cli", "anthropic-api", "codex-cli"} {
+				wantError(t, err, path, 2, 0, want)
+			}
+		})
+	}
+}

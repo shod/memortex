@@ -397,6 +397,19 @@ func checkCollector(ctx context.Context, d Deps) Result {
 	return Result{Status: StatusOK, Message: "last session " + ago(age)}
 }
 
+// NotRunError is an error of Deps.LLM that stopped the check before a provider
+// call. The result shows Message and Hint as they are, without the text of a
+// failed call. Both are fixed texts of the program.
+//
+// @created-by T003
+type NotRunError struct {
+	Message string
+	Hint    string
+}
+
+// Error returns the message.
+func (e *NotRunError) Error() string { return e.Message }
+
 // checkLLM is check 9. It makes one provider call, and only with the --llm flag.
 //
 // @created-by T017
@@ -408,6 +421,10 @@ func checkLLM(ctx context.Context, d Deps, opts Options) Result {
 		return fail("the LLM provider call is not available", "reinstall memortex, then run `memortex doctor --llm` again.")
 	}
 	if err := d.LLM(ctx); err != nil {
+		var notRun *NotRunError
+		if errors.As(err, &notRun) {
+			return fail(safe(notRun.Message), notRun.Hint)
+		}
 		return fail("the LLM provider call failed: "+safe(err.Error()), "check the provider settings and the credentials, then run `memortex doctor --llm` again.")
 	}
 	return Result{Status: StatusOK, Message: "the provider answers"}

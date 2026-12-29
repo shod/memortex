@@ -2,10 +2,13 @@ package app
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
+	"os"
 	"time"
 
 	"github.com/shod/memortex/internal/carder"
@@ -94,9 +97,13 @@ const doctorLLMTimeout = doctor.LLMLimit - 5*time.Second
 // provider and never a key; the check engine masks secrets in the text too.
 //
 // @created-by T026
+// @modified-by T003
 // @spec FR-001
 func doctorLLM(ctx context.Context, env cmdEnv, out doctorOutside) error {
-	set := doctorLLMSettings(ctx, env.Config)
+	set, err := doctorLLMSettings(ctx, env.Config)
+	if err != nil {
+		return err
+	}
 	var p carder.Provider
 	if out.provider != nil {
 		p = out.provider(env.Config)
@@ -113,7 +120,7 @@ func doctorLLM(ctx context.Context, env cmdEnv, out doctorOutside) error {
 	if err := p.Ready(ctx); err != nil {
 		return fmt.Errorf("provider %s is not ready: %w", name, err)
 	}
-	_, err := p.Call(ctx, carder.Request{
+	_, err = p.Call(ctx, carder.Request{
 		Input: doctorLLMPrompt, Schema: []byte(doctorLLMSchema), Model: set.Model, Timeout: doctorLLMTimeout,
 	})
 	if err != nil {
@@ -122,19 +129,82 @@ func doctorLLM(ctx context.Context, env cmdEnv, out doctorOutside) error {
 	return nil
 }
 
-// doctorLLMSettings reads the carder settings (provider and model) from the
-// database with a read-only open. When the database cannot be opened, the
-// defaults of the carder apply.
+// errDoctorSettings and errDoctorSchema are the errors of the --llm check when
+// the database exists but its settings cannot be read. The texts are fixed, so
+// no value of the database appears in the report.
+//
+// @created-by T003
+var (
+	errDoctorSettings = &doctor.NotRunError{
+		Message: "cannot read the settings database; the llm check did not run",
+		Hint:    "make sure that this user can read the database file, then run `memortex doctor --llm` again.",
+	}
+	errDoctorSchema = &doctor.NotRunError{
+		Message: "the database has another schema version; the llm check did not run",
+		Hint: "start the daemon one time with this program, then run `memortex doctor --llm` again. " +
+			"If the daemon does not start, update memortex.",
+	}
+)
+
+// doctorLLMSettings returns the carder settings (provider and model) that the
+// next daemon start will use. It opens the database read-only and never writes
+// to it. The provider is the value of the config key [llm] provider when that
+// start applies it, else the stored value. Without a database file it is the
+// config key, then the default. A database that exists but cannot be read is an
+// error: a guess could test the wrong provider.
 //
 // @created-by T026
+// @modified-by T003
 // @spec FR-001
-func doctorLLMSettings(ctx context.Context, cfg config.Config) carder.Settings {
-	st, err := store.Open(ctx, config.StorePath(cfg.DataDir), store.ReadOnly)
+func doctorLLMSettings(ctx context.Context, cfg config.Config) (carder.Settings, error) {
+	path := config.StorePath(cfg.DataDir)
+	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+		return doctorFirstStartSettings(ctx, cfg)
+	}
+	st, err := store.Open(ctx, path, store.ReadOnly)
+	if errors.Is(err, store.ErrSchemaMismatch) {
+		return carder.Settings{}, errDoctorSchema
+	}
 	if err != nil {
-		return carder.Settings{Provider: "claude-cli"}
+		return carder.Settings{}, errDoctorSettings
 	}
 	defer func() { _ = st.Close() }()
-	return carder.ReadSettings(ctx, st)
+
+	marker, markerSet, err := st.GetSetting(ctx, providerMarkerKey)
+	if err != nil {
+		return carder.Settings{}, errDoctorSettings
+	}
+	// ReadSettings replaces a read error with the default, so check the read first.
+	stored, _, err := st.GetSetting(ctx, providerSettingKey)
+	if err != nil {
+		return carder.Settings{}, errDoctorSettings
+	}
+	set := carder.ReadSettings(ctx, st)
+	if configProviderPending(cfg.LLMProvider, stored, marker, markerSet) {
+		set.Provider = cfg.LLMProvider
+	}
+
+	return set, nil
+}
+
+// doctorFirstStartSettings returns the settings of the first daemon start. The
+// defaults come from a new database in memory, so the migrations stay the one
+// place that names them.
+//
+// @created-by T003
+func doctorFirstStartSettings(ctx context.Context, cfg config.Config) (carder.Settings, error) {
+	st, err := store.Open(ctx, ":memory:", store.ReadWrite, store.WithLogger(slog.New(slog.DiscardHandler)))
+	if err != nil {
+		return carder.Settings{}, fmt.Errorf("read the default settings: %w", err)
+	}
+	defer func() { _ = st.Close() }()
+
+	set := carder.ReadSettings(ctx, st)
+	if cfg.LLMProvider != "" {
+		set.Provider = cfg.LLMProvider
+	}
+
+	return set, nil
 }
 
 // writeDoctorReport prints the report as one JSON document (doctor.WriteJSON) or
