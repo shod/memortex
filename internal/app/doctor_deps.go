@@ -62,7 +62,7 @@ func newDoctorDeps(env cmdEnv) doctor.Deps {
 // and copies the collector switches of the config.
 //
 // @created-by T018
-// @modified-by T025
+// @modified-by T025, T002
 // @spec FR-001
 func buildDoctorDeps(env cmdEnv, out doctorOutside) doctor.Deps {
 	home := doctorHome(env)
@@ -81,6 +81,9 @@ func buildDoctorDeps(env cmdEnv, out doctorOutside) doctor.Deps {
 		LastSession: func(ctx context.Context) (time.Time, bool, error) { return doctorLastSession(ctx, env.Config.DataDir) },
 		LLM:         func(ctx context.Context) error { return doctorLLM(ctx, env, out) },
 		Now:         out.now,
+		CodexInstructions: func(ctx context.Context) doctor.CodexInstructionsState {
+			return doctorCodexInstructions(ctx, env)
+		},
 
 		ClaudeCodeOff: env.Config.Collectors.ClaudeCodeOff,
 		CodexOff:      env.Config.Collectors.CodexOff,
@@ -221,4 +224,66 @@ func doctorLastSession(ctx context.Context, dataDir string) (time.Time, bool, er
 	}
 	defer func() { _ = s.Close() }()
 	return s.NewestSegmentEnd(ctx)
+}
+
+// doctorCodexInstructions is Deps.CodexInstructions: it reports whether the card
+// calls of the next daemon start load the global instruction file of Codex. It
+// does not read the content of the file.
+//
+// @created-by T002
+// @modified-by review-fix
+func doctorCodexInstructions(ctx context.Context, env cmdEnv) doctor.CodexInstructionsState {
+	set, err := doctorLLMSettings(ctx, env.Config)
+	if err != nil {
+		return doctor.CodexInstructionsUnknown
+	}
+	if set.Provider != "codex-cli" {
+		return doctor.CodexInstructionsNotCodex
+	}
+	var codexHome string
+	if env.Getenv != nil {
+		codexHome = env.Getenv("CODEX_HOME")
+	}
+	dir, ok := codexHomeDir(codexHome, doctorHome(env))
+	if !ok {
+		return doctor.CodexInstructionsUnknown
+	}
+	if codexInstructionFile(dir, os.Stat) {
+		return doctor.CodexInstructionsFound
+	}
+	return doctor.CodexInstructionsNoFile
+}
+
+// codexHomeDir returns the Codex home folder: codexHome (CODEX_HOME) when it is
+// not empty, else ".codex" in home. ok is false when the folder is unknown: there
+// is no home folder, or codexHome is relative. The codex command runs in another
+// work folder, so a relative value cannot be checked here.
+//
+// @created-by review-fix
+func codexHomeDir(codexHome, home string) (dir string, ok bool) {
+	switch {
+	case codexHome != "":
+		return codexHome, filepath.IsAbs(codexHome)
+	case home == "":
+		return "", false
+	}
+	return filepath.Join(home, ".codex"), true
+}
+
+// codexInstructionFile reports whether dir holds a global instruction file of
+// Codex: a regular file with a size above 0, or a file that stat cannot check.
+//
+// @created-by review-fix
+func codexInstructionFile(dir string, stat func(string) (fs.FileInfo, error)) bool {
+	for _, name := range []string{"AGENTS.override.md", "AGENTS.md"} {
+		info, err := stat(filepath.Join(dir, name))
+		switch {
+		case errors.Is(err, fs.ErrNotExist):
+		// Any other error (no access) counts as a file: a warning is safer than
+		// a silent "OK".
+		case err != nil, info.Mode().IsRegular() && info.Size() > 0:
+			return true
+		}
+	}
+	return false
 }

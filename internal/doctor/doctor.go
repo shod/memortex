@@ -130,6 +130,27 @@ type ProbeAnswer struct {
 	Error      string
 }
 
+// CodexInstructionsState tells whether the next card calls load the global
+// instruction file of Codex.
+//
+// @created-by T001
+type CodexInstructionsState int
+
+// CodexInstructionsState values. The zero value is the unknown provider, so a
+// state that nobody set never reads as safe.
+//
+// @created-by T001
+const (
+	// CodexInstructionsUnknown means that the provider cannot be read.
+	CodexInstructionsUnknown CodexInstructionsState = iota
+	// CodexInstructionsNotCodex means that the provider is not codex-cli.
+	CodexInstructionsNotCodex
+	// CodexInstructionsNoFile means codex-cli with no global instruction file.
+	CodexInstructionsNoFile
+	// CodexInstructionsFound means codex-cli with a global instruction file.
+	CodexInstructionsFound
+)
+
 // Deps holds every outside call of the checks. The engine imports no API
 // client, store or SDK.
 //
@@ -137,7 +158,7 @@ type ProbeAnswer struct {
 // value means the collector is on.
 //
 // @created-by T003
-// @modified-by T025
+// @modified-by T025, T001
 type Deps struct {
 	Status        func(ctx context.Context) (DaemonState, error)
 	SchemaVersion func(ctx context.Context) (found, want int, err error)
@@ -159,6 +180,10 @@ type Deps struct {
 	// @created-by T025
 	// @spec FR-009
 	CodexOff bool
+	// CodexInstructions reports the state of the global instruction file of Codex.
+	//
+	// @created-by T001
+	CodexInstructions func(ctx context.Context) CodexInstructionsState
 }
 
 // Run executes the checks in the given order and builds the report. Each check

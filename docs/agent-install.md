@@ -236,6 +236,7 @@ Warning: ask the user before you change an instruction file.
 Warning: with `codex-cli`, each card call loads `~/.codex/AGENTS.md`. The text of the file goes to
 OpenAI without masking, uses tokens and can change the cards. The guard text of memortex is not
 reliable: the model still followed the file in 1 of 2 calls in our check. Tell the user before you add the block to this file.
+If the file is not empty, `memortex doctor` shows `WARN` for the `codex instructions` check.
 
 1. Choose the file:
 
