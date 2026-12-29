@@ -7,6 +7,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Added
 
 - The `codex-cli` provider: cards through the `codex` command with your own Codex login. Select it
@@ -83,5 +85,6 @@ This project uses [Semantic Versioning](https://semver.org/).
 - "Start daemon" and "Restart daemon" in the tray now show a message when the daemon stops right
   after the start (#50).
 
-[Unreleased]: https://github.com/shod/memortex/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/shod/memortex/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/shod/memortex/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/shod/memortex/releases/tag/v0.1.0
