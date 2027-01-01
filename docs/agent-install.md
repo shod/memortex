@@ -231,6 +231,10 @@ without a yes.
 An agent with the MCP server connected does not always search the memory. A short rule in the
 instruction file of the agent makes the search a habit.
 
+The MCP server already sends a short form of these rules to each client. The block below is
+optional. Add it if the client ignores the server instructions, or if the agent still does not
+search.
+
 Warning: ask the user before you change an instruction file.
 
 Warning: with `codex-cli`, each card call loads `~/.codex/AGENTS.md`. The text of the file goes to

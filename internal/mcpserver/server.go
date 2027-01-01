@@ -289,12 +289,13 @@ const scopeDescription = "Optional scope: personal, team or all; the client prof
 //
 // @created-by T007
 // @modified-by T006
+// @modified-by T001
 func New(open Opener, path string, version string, opts ...Option) *Server {
 	s := &Server{open: open, path: path, version: version, log: slog.New(slog.NewTextHandler(io.Discard, nil)), now: time.Now, stderr: os.Stderr, due: DefaultDueSettings()}
 	for _, o := range opts {
 		o(s)
 	}
-	s.mcp = mcp.NewServer(&mcp.Implementation{Name: "memortex", Version: version}, nil)
+	s.mcp = mcp.NewServer(&mcp.Implementation{Name: "memortex", Version: version}, &mcp.ServerOptions{Instructions: agentInstructions})
 	addTool(s, &mcp.Tool{
 		Name: "search",
 		Description: "Search the user's past work (decisions, fixed errors, how-tos, project context) " +

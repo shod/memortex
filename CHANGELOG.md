@@ -7,6 +7,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The MCP server sends usage instructions to each client at the start of a session. They say when
+  to read the memory, how to use a card and when to write. The block for `CLAUDE.md` or
+  `AGENTS.md` is now optional.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
