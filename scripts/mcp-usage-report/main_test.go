@@ -200,6 +200,70 @@ func TestScanBadLines(t *testing.T) {
 	wantCalls(t, result.sessions[0].periods[0].calls, []callRecord{{tool: "recent", position: 1, read: true}})
 }
 
+func TestScanSkippedFile(t *testing.T) {
+	dir := t.TempDir()
+	writeSession(t, dir, "proj/good.jsonl", testAfter, message("assistant", testBefore, mcp("c1", "recent")))
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }() // read-only handle
+
+	periods := [periodCount]span{{testStart, testMiddle}, {testMiddle, testEnd}}
+	result := readFiles(root, []string{"proj/missing.jsonl", "proj/good.jsonl"},
+		scanOptions{periods: periods})
+	if len(result.sessions) != 1 || result.skippedFiles != 1 || result.skippedLines != 0 {
+		t.Fatalf("result: %+v", result)
+	}
+	wantCalls(t, result.sessions[0].periods[0].calls, []callRecord{{tool: "recent", position: 1, read: true}})
+
+	var out bytes.Buffer
+	if err := write(&out, periods, result, testEnd); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "Skipped files: 1\n") {
+		t.Errorf("output:\n%s", out.String())
+	}
+}
+
+func TestScanBadContentList(t *testing.T) {
+	root := t.TempDir()
+	// A block with an object as its text makes the whole list fail to decode.
+	bad := obj{"type": "text", "text": obj{}}
+	noContent := message("assistant", testBefore)
+	noContent["message"] = obj{}
+	nullContent := message("assistant", testBefore)
+	nullContent["message"] = obj{"content": nil}
+	stringContent := func(kind, text string) obj {
+		line := message(kind, testBefore)
+		line["message"] = obj{"content": text}
+		return line
+	}
+	writeSession(t, root, "proj/id.jsonl", testAfter,
+		message("assistant", testAfter, mcp("lost", "search"), bad),
+		stringContent("assistant", "text"),
+		noContent,
+		nullContent,
+		message("assistant", testBefore, mcp("c1", "search")),
+		// The bytes "assistant" make the reader decode this user line.
+		stringContent("user", "assistant"),
+		message("user", testBefore, answer("c1", `{"cards":[{"id":1}]}`), bad),
+		message("user", testBefore, answer("c1", []any{bad})),
+	)
+
+	result := testScan(t, root, 0)
+	if len(result.sessions) != 1 || result.skippedLines != 2 {
+		t.Fatalf("result: %+v", result)
+	}
+	s := result.sessions[0]
+	if s.periods[1].active || s.periods[1].toolCalls != 0 {
+		t.Errorf("the bad line counts in its period: %+v", s.periods[1])
+	}
+	wantCalls(t, s.periods[0].calls, []callRecord{
+		{tool: "search", position: 1, read: true, answered: true, unreadable: true},
+	})
+}
+
 func TestScanNoRoot(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "secret-project")
 	_, err := scan(scanOptions{root: missing})

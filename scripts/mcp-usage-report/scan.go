@@ -110,23 +110,34 @@ type fileResult struct {
 // scan reads all session files below the root of the options.
 //
 // @created-by T001
+// @modified-by T001
 // @spec AC-FR-01, AC-FR-04
 func scan(opts scanOptions) (scanResult, error) {
-	if opts.maxLine <= 0 {
-		opts.maxLine = defaultMaxLine
-	}
 	root, err := os.OpenRoot(opts.root)
 	if err != nil {
 		return scanResult{}, errScan
 	}
 	defer func() { _ = root.Close() }() // read-only handle
 
-	var result scanResult
-	paths, err := sessionFiles(root, opts.periods[0].start, &result.skippedFiles)
+	var skipped int
+	paths, err := sessionFiles(root, opts.periods[0].start, &skipped)
 	if err != nil {
 		return scanResult{}, errScan
 	}
+	result := readFiles(root, paths, opts)
+	result.skippedFiles += skipped
+	return result, nil
+}
 
+// readFiles reads the files at the paths below the root with a few workers and collects
+// their records in the order of the paths.
+//
+// @created-by T001
+// @spec AC-FR-01
+func readFiles(root *os.Root, paths []string, opts scanOptions) scanResult {
+	if opts.maxLine <= 0 {
+		opts.maxLine = defaultMaxLine
+	}
 	files := make([]fileResult, len(paths))
 	jobs := make(chan int)
 	var wg sync.WaitGroup
@@ -146,6 +157,7 @@ func scan(opts scanOptions) (scanResult, error) {
 	close(jobs)
 	wg.Wait()
 
+	var result scanResult
 	for i, file := range files {
 		if file.failed {
 			result.skippedFiles++
@@ -159,7 +171,7 @@ func scan(opts scanOptions) (scanResult, error) {
 		s.subagent = isSubagent(paths[i])
 		result.sessions = append(result.sessions, s)
 	}
-	return result, nil
+	return result
 }
 
 // sessionFiles returns the session files that were changed at since or later, in path order.
@@ -253,13 +265,18 @@ type block struct {
 	Text      string          `json:"text"`
 }
 
-// blocks decodes a content list. A content that is a string has no blocks.
-func blocks(content json.RawMessage) []block {
-	var list []block
-	if len(content) == 0 || content[0] != '[' || json.Unmarshal(content, &list) != nil {
-		return nil
+// blocks decodes a content list. A content that is a string, is null or is missing has no
+// blocks. ok is false for a list that does not decode.
+//
+// @modified-by T002
+func blocks(content json.RawMessage) (list []block, ok bool) {
+	if len(content) == 0 || content[0] != '[' {
+		return nil, true
 	}
-	return list
+	if json.Unmarshal(content, &list) != nil {
+		return nil, false
+	}
+	return list, true
 }
 
 // callRef points to a call that waits for its answer.
@@ -338,7 +355,16 @@ func (s *sessionReader) answers(line []byte) bool {
 	return false
 }
 
+// assistant counts the tool calls of a line. A bad content list skips the whole line.
+//
+// @modified-by T002
 func (s *sessionReader) assistant(e entry) {
+	// The list is decoded first: a bad line changes nothing but the count of skipped lines.
+	content, ok := blocks(e.Message.Content)
+	if !ok {
+		s.out.skippedLines++
+		return
+	}
 	if e.Timestamp == "" {
 		return
 	}
@@ -353,7 +379,7 @@ func (s *sessionReader) assistant(e entry) {
 	if period >= 0 {
 		s.out.session.periods[period].active = true
 	}
-	for _, b := range blocks(e.Message.Content) {
+	for _, b := range content {
 		if b.Type != "tool_use" || b.ID == "" || s.seen[b.ID] {
 			continue
 		}
@@ -372,8 +398,16 @@ func (s *sessionReader) assistant(e entry) {
 	}
 }
 
+// user reads the answers of waiting calls. A bad content list skips the whole line.
+//
+// @modified-by T002
 func (s *sessionReader) user(e entry) {
-	for _, b := range blocks(e.Message.Content) {
+	content, ok := blocks(e.Message.Content)
+	if !ok {
+		s.out.skippedLines++
+		return
+	}
+	for _, b := range content {
 		ref, ok := s.pending[b.ToolUseID]
 		if b.Type != "tool_result" || !ok {
 			continue
@@ -389,13 +423,17 @@ func (s *sessionReader) user(e entry) {
 }
 
 // answerTexts returns the texts of an answer: the string, or the text of each block.
+// A list that does not decode has no texts: the answer is unreadable, and no line is skipped.
+//
+// @modified-by T002
 func answerTexts(content json.RawMessage) []string {
 	var text string
 	if json.Unmarshal(content, &text) == nil {
 		return []string{text}
 	}
 	var texts []string
-	for _, b := range blocks(content) {
+	list, _ := blocks(content)
+	for _, b := range list {
 		if b.Text != "" {
 			texts = append(texts, b.Text)
 		}
