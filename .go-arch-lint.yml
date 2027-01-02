@@ -51,6 +51,7 @@ components:
   exthost:    { in: internal/exthost/** }    # host side of the extension API (feature 044, T014)
   sigcheck:   { in: internal/sigcheck/** }   # shared signature gate for FR-005 and FR-019; used only by tests (feature 044, T037)
   pkgtests:   { in: pkg }                    # signature gate test of the public packages: only pkg/signature_test.go (feature 044, T037); the depguard rule sigcheck-tests-only in .golangci.yml enforces tests only
+  usagereport: { in: scripts/mcp-usage-report } # maintainer script: usage report of the MCP tools, no project dependencies (specs/tiny/270102-mcp-usage-report)
 
 commonComponents:
   - version
