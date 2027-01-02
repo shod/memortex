@@ -65,6 +65,17 @@ Use `record_note` for one fact: a decision with its reason, an agreement or a sh
 `record_outcome` for the result of an implementation: the outcome of a feature and its decisions.
 The CLI command `memortex note` does the same as `record_note`.
 
+### Instructions for the agent
+
+The server sends a short text to the agent at the start of a session. The text is in the
+`instructions` field of the MCP `initialize` answer. It covers these points:
+
+- when to read the memory;
+- how to use a card, for example an old or a superseded card;
+- when to write to the memory.
+
+No setup is necessary. A client can ignore this field.
+
 ### Mark the cards you used: `rate_card`
 
 Input of `rate_card`:
@@ -77,7 +88,8 @@ Input of `rate_card`:
 The marks change the search. A card with many `wrong` marks goes down in the results. A card with
 `useful` marks goes up.
 
-Add this note to the instructions of your agent, for example to `CLAUDE.md`:
+The server instructions already ask the agent to mark the cards. The note below is optional. Add it
+to the instructions of your agent, for example to `CLAUDE.md`, if the agent does not mark them:
 
 ```markdown
 After you use a card from memortex, mark it with `rate_card`: `useful` or `wrong`.

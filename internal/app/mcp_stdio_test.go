@@ -315,3 +315,40 @@ func hasTool(tools []any, name string) bool {
 	}
 	return false
 }
+
+// TestMCPStdioInstructions checks that the initialize answer of the real binary has the
+// instructions, with and without a database.
+//
+// @created-by T001
+func TestMCPStdioInstructions(t *testing.T) {
+	for _, withDB := range []bool{true, false} {
+		name := "no database"
+		if withDB {
+			name = "database"
+		}
+		t.Run(name, func(t *testing.T) {
+			env, dataDir := mcpStdioEnv(t)
+			if withDB {
+				if err := os.MkdirAll(dataDir, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				st, err := store.Open(t.Context(), filepath.Join(dataDir, "memortex.db"), store.ReadWrite, storetest.WithInstance())
+				if err != nil {
+					t.Fatalf("create database: %v", err)
+				}
+				if err := st.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			s := startMCP(t, env)
+			s.send(t, `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"stdio-test","version":"0"}}}`)
+			resp := s.recv(t)
+			res, _ := resp["result"].(map[string]any)
+			if text, _ := res["instructions"].(string); text == "" {
+				t.Errorf("initialize answer has no instructions: %v", resp)
+			}
+			s.closeAndWait(t)
+		})
+	}
+}
